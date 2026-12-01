@@ -5,17 +5,17 @@
 ## Tech Stack
 
 - **Runtime & Build:** Node 22 (`.nvmrc`), Vite 8, React 19, JavaScript (ESM + JSDoc, no TypeScript)
-- **Routing & State:** React Router v7 (`createBrowserRouter` + native `lazy` routes), TanStack Query v5, Zustand v5 (`sidebarStore` UI state only)
+- **Routing & State:** React Router v7 (`BrowserRouter` and protected Admin routes), TanStack Query v5, Zustand v5 (`sidebarStore` UI state only)
 - **Forms & Validation:** `react-hook-form` + Zod v4 + `@hookform/resolvers`
 - **Styling & UI:** Tailwind CSS v4 (`@layer components` semantic classes & design tokens in `src/index.css`), shadcn/ui (`radix-nova`), `lucide-react`
 - **i18n:** `i18next` (`vi` default, `en` mirrored, namespace `common`)
-- **Testing & Quality:** Vitest + React Testing Library (`6` test files, `13` passing tests), ESLint 10, Prettier
+- **Testing & Quality:** Vitest + React Testing Library, ESLint 10, Prettier
 
 ## Scripts
 
 ```bash
-npm install
-npm run dev           # Vite dev server (proxies /api -> http://localhost:8080)
+npm ci
+npm run dev -- --host 127.0.0.1 --port 5174 --strictPort
 npm run format        # Prettier write
 npm run format:check  # Prettier verify
 npm run lint          # ESLint
@@ -23,18 +23,26 @@ npm run test          # Vitest
 npm run build         # Production Vite build
 ```
 
-## Implemented Scope (2026-11-27, `b285031`)
+## Chạy User và Admin đồng thời
 
-- **App Shell & Infra:** `AppProviders`, `queryClient`, `AdminLayout` + `AdminSidebar` + `AdminHeader`, `src/lib/tokenStorage.js` (`moldy-market:admin:access-token`), `src/services/api/{ApiError,unwrap,client,apiErrorMessage}.js`, shared `common/` & `feedback/` components, `@layer components` CSS in `src/index.css`. _(Login/RequireAdmin guard is intentionally deferred per owner's request during local development.)_
+- Mở User Frontend tại `http://localhost:5173` và Admin Frontend tại `http://127.0.0.1:5174` để hai ứng dụng có cookie riêng.
+- Hai app dùng Vite proxy cho `/api`. Trong cấu hình dev, để trống `VITE_API_BASE_URL` và dùng `API_PROXY_TARGET` nếu Backend chạy ở địa chỉ khác mặc định `http://localhost:8080`.
+- Cấu hình Backend dev với `CORS_ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5174` để chấp nhận request từ cả hai origin.
+
+## Implemented Scope
+
+- **App Shell & Infra:** `AppProviders`, `queryClient`, `AdminLayout`, `src/lib/tokenStorage.js` (`moldy-market:admin:access-token`), `src/services/api/{ApiError,unwrap,client,apiErrorMessage}.js`, shared `common/` & `feedback/` components, `@layer components` CSS in `src/index.css`.
+- **Admin Auth:** `/login` checks `GET /api/v1/users/me` for `ADMIN`. Refresh and logout use the Backend's HttpOnly cookie.
 - **Group 2 Modules (Implemented & Tested):**
   - **Disputes** (`/disputes`, `/disputes/:disputeId`): list, detail, evidence gallery, approve/reject review form.
   - **Withdrawals** (`/withdrawals`): queue, process/complete/reject action dialogs with validation.
   - **Platform Vouchers** (`/vouchers`): create platform voucher form + table.
-- **Pending:** Admin Login / `RequireAdmin` guard + Group 1 MVP (`Users`, `Stores`, `Product Moderation`, `Categories`).
+- **Operations:** Users, stores, product moderation, categories, orders, appraiser profiles, and Dashboard counters.
 
 ## Documentation & Agent Onboarding
 
 - Agent rules & reading map: [`admin/AGENTS.md`](./admin/AGENTS.md) and `admin/.agents/skills/`
-- Admin handoff brief: [`Moldy-Market-Admin-Frontend/docs/HANDOFF-ADMIN-FRONTEND.md`](./Moldy-Market-Admin-Frontend/docs/HANDOFF-ADMIN-FRONTEND.md)
+- Current Admin handoff: [CODEX_HANDOFF.md](./CODEX_HANDOFF.md)
+- Earlier Admin handoff brief: [`Moldy-Market-Admin-Frontend/docs/HANDOFF-ADMIN-FRONTEND.md`](./Moldy-Market-Admin-Frontend/docs/HANDOFF-ADMIN-FRONTEND.md)
 - Routes & pages catalog: [`Moldy-Market-Admin-Frontend/docs/04-ROUTING-AND-PAGES.md`](./Moldy-Market-Admin-Frontend/docs/04-ROUTING-AND-PAGES.md)
 - Master 3-repo Codex onboarding doc: `CODEX_HANDOFF.md` in Backend repository (`Moldy-Market`).
