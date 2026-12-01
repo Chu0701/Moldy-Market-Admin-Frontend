@@ -7,6 +7,7 @@ import {
   Store,
   Package,
   Tags,
+  CircleDollarSign,
   BadgeCheck,
   ShoppingBag,
   AlertTriangle,
@@ -19,13 +20,14 @@ import {
   ChevronRight,
 } from 'lucide-react'
 import { signOut } from '@/features/auth/adminSession'
+import { LanguageSwitcher } from '@/components/common/LanguageSwitcher'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { cn } from '@/lib/utils'
 
 const NAV_ITEMS = [
   {
-    title: 'Dashboard',
+    titleKey: 'nav.dashboard',
     href: '/dashboard',
     icon: LayoutDashboard,
     badge: null,
@@ -37,18 +39,24 @@ const NAV_ITEMS = [
     badge: null,
   },
   {
-    title: 'Stores',
+    titleKey: 'nav.stores',
     href: '/stores',
     icon: Store,
     badge: null,
   },
   {
-    title: 'Products',
+    titleKey: 'nav.products',
     href: '/products',
     icon: Package,
     badge: null,
   },
   { titleKey: 'adminCategories.title', href: '/categories', icon: Tags },
+  {
+    titleKey: 'nav.referencePrices',
+    href: '/reference-prices',
+    icon: CircleDollarSign,
+    permission: 'ADMIN_PORTAL_ACCESS',
+  },
   {
     titleKey: 'nav.appraisers',
     href: '/appraisers',
@@ -62,7 +70,7 @@ const NAV_ITEMS = [
     badge: null,
   },
   {
-    title: 'Disputes',
+    titleKey: 'nav.disputes',
     href: '/disputes',
     icon: AlertTriangle,
     badge: null,
@@ -84,7 +92,7 @@ export default function AdminLayout() {
 
   // Get current section title from URL
   const currentNav = navItems.find((item) => location.pathname.startsWith(item.href)) || {
-    title: 'Admin Portal',
+    titleKey: 'nav.portal',
   }
 
   const initials = user?.fullName
@@ -110,15 +118,15 @@ export default function AdminLayout() {
               Moldy Market
             </span>
             <span className="text-[11px] text-muted-foreground flex items-center gap-1">
-              <Shield className="size-3 text-emerald-600" /> Admin Workspace
+              <Shield className="size-3 text-emerald-600" /> {t('nav.workspace')}
             </span>
           </div>
         </div>
 
         {/* Navigation items */}
-        <div className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+        <nav aria-label={t('nav.ariaLabel')} className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
           <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-            Core Modules
+            {t('nav.coreModules')}
           </p>
           {navItems.map((item) => {
             const Icon = item.icon
@@ -137,7 +145,7 @@ export default function AdminLayout() {
               >
                 <div className="flex items-center gap-3">
                   <Icon className="size-4 shrink-0" />
-                  <span>{item.titleKey ? t(item.titleKey) : item.title}</span>
+                  <span>{t(item.titleKey)}</span>
                 </div>
                 {item.badge && (
                   <span
@@ -154,7 +162,7 @@ export default function AdminLayout() {
               </NavLink>
             )
           })}
-        </div>
+        </nav>
 
         {/* User footer & logout */}
         <div className="p-4 border-t border-border flex items-center justify-between gap-3 bg-card">
@@ -183,7 +191,12 @@ export default function AdminLayout() {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-40 md:hidden flex">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('nav.ariaLabel')}
+          className="fixed inset-0 z-40 md:hidden flex"
+        >
           <div
             className="fixed inset-0 bg-background/80 backdrop-blur-xs transition-opacity"
             onClick={() => setMobileMenuOpen(false)}
@@ -194,14 +207,19 @@ export default function AdminLayout() {
                 <div className="size-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm">
                   MM
                 </div>
-                <span className="font-semibold text-foreground">Moldy Admin</span>
+                <span className="font-semibold text-foreground">{t('app.name')}</span>
               </div>
-              <Button variant="ghost" size="icon" onClick={() => setMobileMenuOpen(false)}>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={t('actions.close')}
+                onClick={() => setMobileMenuOpen(false)}
+              >
                 <X className="size-5" />
               </Button>
             </div>
 
-            <div className="mt-4 flex-1 space-y-1">
+            <nav aria-label={t('nav.ariaLabel')} className="mt-4 flex-1 overflow-y-auto space-y-1">
               {navItems.map((item) => {
                 const Icon = item.icon
                 return (
@@ -220,12 +238,12 @@ export default function AdminLayout() {
                   >
                     <div className="flex items-center gap-3">
                       <Icon className="size-4" />
-                      <span>{item.titleKey ? t(item.titleKey) : item.title}</span>
+                      <span>{t(item.titleKey)}</span>
                     </div>
                   </NavLink>
                 )
               })}
-            </div>
+            </nav>
 
             <div className="pt-4 border-t border-border">
               <Button
@@ -243,28 +261,31 @@ export default function AdminLayout() {
       {/* Main Container */}
       <div className="md:pl-64 flex flex-col flex-1 min-w-0">
         {/* Top Navbar */}
-        <header className="h-16 sticky top-0 z-20 bg-background/90 backdrop-blur-xs border-b border-border flex items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-3">
+        <header className="h-16 sticky top-0 z-20 bg-background/90 backdrop-blur-xs border-b border-border flex items-center justify-between gap-2 px-4 sm:px-6">
+          <div className="flex items-center gap-3 min-w-0">
             <Button
               variant="ghost"
               size="icon-sm"
-              className="md:hidden"
+              className="md:hidden shrink-0"
+              aria-label={t('nav.openMenu')}
               onClick={() => setMobileMenuOpen(true)}
             >
               <Menu className="size-5" />
             </Button>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <span>Admin</span>
-              <ChevronRight className="size-3.5" />
-              <span className="font-medium text-foreground">
-                {currentNav.titleKey ? t(currentNav.titleKey) : currentNav.title}
-              </span>
-            </div>
+            <nav
+              aria-label={t('nav.breadcrumb')}
+              className="flex items-center gap-2 text-sm text-muted-foreground min-w-0"
+            >
+              <span className="shrink-0">{t('nav.adminRoot')}</span>
+              <ChevronRight aria-hidden="true" className="size-3.5 shrink-0" />
+              <span className="font-medium text-foreground truncate">{t(currentNav.titleKey)}</span>
+            </nav>
           </div>
 
-          <div className="flex items-center gap-3">
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
-              Live Gateway
+          <div className="flex items-center gap-2 shrink-0">
+            <LanguageSwitcher />
+            <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
+              {t('nav.liveGateway')}
             </span>
           </div>
         </header>

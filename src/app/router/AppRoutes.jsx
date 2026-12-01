@@ -15,6 +15,8 @@ import OrderDetailPage from '@/features/orders/pages/OrderDetailPage'
 import OrdersPage from '@/features/orders/pages/OrdersPage'
 import ProductModerationDetailPage from '@/features/products/pages/ProductModerationDetailPage'
 import ProductsPage from '@/features/products/pages/ProductsPage'
+import ReferencePriceDetailPage from '@/features/referencePrices/pages/ReferencePriceDetailPage'
+import ReferencePricesPage from '@/features/referencePrices/pages/ReferencePricesPage'
 import StoreDetailPage from '@/features/stores/pages/StoreDetailPage'
 import StoresPage from '@/features/stores/pages/StoresPage'
 import { AdminUserDetailPage } from '@/features/users/pages/AdminUserDetailPage'
@@ -47,6 +49,11 @@ export default function AppRoutes() {
           <Route path="/products" element={<ProductsPage />} />
           <Route path="/products/:productId" element={<ProductModerationDetailPage />} />
           <Route path="/categories" element={<CategoryManagementPage />} />
+          <Route path="/reference-prices" element={<ReferencePricesPage />} />
+          <Route
+            path="/reference-prices/:referencePriceId"
+            element={<ReferencePriceDetailPage />}
+          />
           <Route path="/appraisers" element={<AppraisersPage />} />
           <Route path="/appraisers/:appraiserId" element={<AppraiserDetailPage />} />
           <Route path="/orders" element={<OrdersPage />} />

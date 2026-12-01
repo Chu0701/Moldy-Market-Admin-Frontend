@@ -36,14 +36,23 @@
   },
   "nav": {
     "ariaLabel": "Admin navigation",
+    "breadcrumb": "Current section",
     "openMenu": "Open navigation menu",
+    "adminRoot": "Admin",
+    "portal": "Admin Portal",
+    "workspace": "Admin Workspace",
+    "coreModules": "Core Modules",
+    "liveGateway": "Live Gateway",
     "dashboard": "Overview",
+    "stores": "Stores",
+    "products": "Products",
     "disputes": "Disputes & refunds",
     "withdrawals": "Withdrawals",
     "vouchers": "Platform vouchers",
     "users": "Users",
     "orders": "Orders",
-    "appraisers": "Appraisers"
+    "appraisers": "Appraisers",
+    "referencePrices": "Reference prices"
   },
   "dashboard": {
     "title": "Admin workspace",
@@ -51,6 +60,7 @@
     "openModule": "Open module",
     "confirmedOrders": "Orders ready to ship",
     "shippingOrders": "Orders in transit",
+    "pendingAppraisers": "Appraiser profiles awaiting review",
     "reviewableDisputes": "Disputes awaiting review",
     "requestedWithdrawals": "Withdrawal requests awaiting approval",
     "countUnavailable": "Could not load the count.",
@@ -86,7 +96,10 @@
     "CATEGORY_HAS_LISTINGS": "This category is still used by products.",
     "PRODUCT_RESERVED": "This product is reserved for checkout. Try again later.",
     "PRODUCT_ALREADY_REMOVED": "This product has already been removed.",
-    "PRODUCT_STATUS_LOCKED": "The product status has changed. Only active listings can be removed."
+    "PRODUCT_STATUS_LOCKED": "The product status has changed. Only active listings can be removed.",
+    "VALIDATION_ERROR": "Some fields are invalid. Please check your input.",
+    "CONCURRENT_MODIFICATION": "This record changed while you were editing. Reload and try again.",
+    "DATA_CONFLICT": "This record conflicts with existing data. Please check and try again."
   },
   "disputes": {
     "title": "Disputes & refunds",
@@ -656,6 +669,62 @@
           "confirm": "Resume appraisal activity for {{name}}?"
         }
       }
+    }
+  },
+  "adminReferencePrices": {
+    "title": "Reference prices",
+    "subtitle": "Manage reference prices by category, brand, and product model.",
+    "category": "Category",
+    "brand": "Brand",
+    "modelName": "Model",
+    "referencePrice": "Reference price",
+    "currency": "Currency",
+    "updatedAt": "Updated at",
+    "actions": "Actions",
+    "edit": "Edit",
+    "delete": "Delete",
+    "editItem": "Edit price for {{model}}",
+    "deleteItem": "Delete {{model}}",
+    "loadError": "Could not load reference prices",
+    "emptyTitle": "No reference prices yet",
+    "emptyDescription": "Add a reference price or go back a page if available.",
+    "pagination": "Reference price pagination",
+    "previous": "Previous page",
+    "next": "Next page",
+    "page": "Page {{page}}",
+    "form": {
+      "create": "Add reference price",
+      "edit": "Update reference price",
+      "editPriceOnlyHint": "Only the reference price is updated; category, brand, and model stay unchanged.",
+      "category": "Category",
+      "selectCategory": "Select a category",
+      "brand": "Brand",
+      "modelName": "Model",
+      "referencePrice": "Reference price",
+      "priceHint": "Enter a positive amount in {{currency}} (up to 2 decimal places).",
+      "categoryRequired": "Select a category.",
+      "brandRequired": "Enter a brand.",
+      "brandTooLong": "Brand must be 100 characters or fewer.",
+      "modelRequired": "Enter a model name.",
+      "modelTooLong": "Model name must be 200 characters or fewer.",
+      "priceRequired": "Enter a reference price.",
+      "priceInvalid": "Reference price must be a positive number with up to 2 decimal places."
+    },
+    "remove": {
+      "title": "Delete reference price",
+      "description": "Delete the reference price for {{brand}} {{model}}? This action cannot be undone.",
+      "confirm": "Delete reference price"
+    },
+    "detail": {
+      "title": "Reference price details",
+      "back": "Back to reference prices",
+      "notFound": "Reference price not found",
+      "notFoundDescription": "Check the URL or select an entry from the list.",
+      "loadError": "Could not load reference price details",
+      "unavailable": "No data available",
+      "id": "Record ID",
+      "createdAt": "Created at",
+      "updatedBy": "Updated by"
     }
   }
 }

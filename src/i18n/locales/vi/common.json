@@ -36,14 +36,23 @@
   },
   "nav": {
     "ariaLabel": "Điều hướng quản trị",
+    "breadcrumb": "Đường dẫn hiện tại",
     "openMenu": "Mở menu điều hướng",
+    "adminRoot": "Quản trị",
+    "portal": "Cổng quản trị",
+    "workspace": "Không gian quản trị",
+    "coreModules": "Phân hệ chính",
+    "liveGateway": "Kết nối trực tiếp",
     "dashboard": "Tổng quan",
+    "stores": "Gian hàng",
+    "products": "Sản phẩm",
     "disputes": "Khiếu nại & hoàn tiền",
     "withdrawals": "Duyệt rút tiền",
     "vouchers": "Voucher toàn sàn",
     "users": "Người dùng",
     "orders": "Đơn hàng",
-    "appraisers": "Chuyên gia thẩm định"
+    "appraisers": "Chuyên gia thẩm định",
+    "referencePrices": "Giá tham chiếu"
   },
   "dashboard": {
     "title": "Khu vực quản trị",
@@ -51,6 +60,7 @@
     "openModule": "Mở màn hình",
     "confirmedOrders": "Đơn chờ bắt đầu giao",
     "shippingOrders": "Đơn đang giao",
+    "pendingAppraisers": "Hồ sơ thẩm định chờ duyệt",
     "reviewableDisputes": "Khiếu nại chờ xử lý",
     "requestedWithdrawals": "Yêu cầu rút tiền chờ duyệt",
     "countUnavailable": "Không tải được số liệu.",
@@ -86,7 +96,10 @@
     "CATEGORY_HAS_LISTINGS": "Danh mục này đang được sản phẩm sử dụng.",
     "PRODUCT_RESERVED": "Sản phẩm đang được giữ chỗ cho một lượt thanh toán. Vui lòng thử lại sau.",
     "PRODUCT_ALREADY_REMOVED": "Sản phẩm này đã được gỡ.",
-    "PRODUCT_STATUS_LOCKED": "Trạng thái sản phẩm đã thay đổi. Chỉ bài đang bán mới có thể được gỡ."
+    "PRODUCT_STATUS_LOCKED": "Trạng thái sản phẩm đã thay đổi. Chỉ bài đang bán mới có thể được gỡ.",
+    "VALIDATION_ERROR": "Dữ liệu nhập chưa hợp lệ. Vui lòng kiểm tra lại.",
+    "CONCURRENT_MODIFICATION": "Dữ liệu vừa thay đổi. Vui lòng tải lại và thử lại.",
+    "DATA_CONFLICT": "Dữ liệu bị trùng hoặc xung đột. Vui lòng kiểm tra lại."
   },
   "disputes": {
     "title": "Xử lý khiếu nại & hoàn tiền",
@@ -656,6 +669,62 @@
           "confirm": "Khôi phục hoạt động thẩm định của {{name}}?"
         }
       }
+    }
+  },
+  "adminReferencePrices": {
+    "title": "Giá tham chiếu",
+    "subtitle": "Quản lý bảng giá tham chiếu theo danh mục, hãng và mẫu sản phẩm.",
+    "category": "Danh mục",
+    "brand": "Hãng",
+    "modelName": "Mẫu sản phẩm",
+    "referencePrice": "Giá tham chiếu",
+    "currency": "Đơn vị tiền",
+    "updatedAt": "Ngày cập nhật",
+    "actions": "Thao tác",
+    "edit": "Sửa",
+    "delete": "Xóa",
+    "editItem": "Sửa giá {{model}}",
+    "deleteItem": "Xóa {{model}}",
+    "loadError": "Không tải được danh sách giá tham chiếu",
+    "emptyTitle": "Chưa có giá tham chiếu",
+    "emptyDescription": "Thêm giá tham chiếu mới hoặc quay lại trang trước nếu có.",
+    "pagination": "Phân trang giá tham chiếu",
+    "previous": "Trang trước",
+    "next": "Trang sau",
+    "page": "Trang {{page}}",
+    "form": {
+      "create": "Thêm giá tham chiếu",
+      "edit": "Cập nhật giá tham chiếu",
+      "editPriceOnlyHint": "Hệ thống chỉ cập nhật mức giá tham chiếu; danh mục, hãng và mẫu sản phẩm được giữ nguyên.",
+      "category": "Danh mục",
+      "selectCategory": "Chọn danh mục",
+      "brand": "Hãng",
+      "modelName": "Mẫu sản phẩm",
+      "referencePrice": "Giá tham chiếu",
+      "priceHint": "Nhập số dương theo {{currency}}, tối đa 2 chữ số thập phân.",
+      "categoryRequired": "Vui lòng chọn danh mục.",
+      "brandRequired": "Vui lòng nhập tên hãng.",
+      "brandTooLong": "Tên hãng tối đa 100 ký tự.",
+      "modelRequired": "Vui lòng nhập tên mẫu sản phẩm.",
+      "modelTooLong": "Tên mẫu sản phẩm tối đa 200 ký tự.",
+      "priceRequired": "Vui lòng nhập giá tham chiếu.",
+      "priceInvalid": "Giá tham chiếu phải là số dương hợp lệ (tối đa 2 chữ số thập phân)."
+    },
+    "remove": {
+      "title": "Xóa giá tham chiếu",
+      "description": "Xóa giá tham chiếu cho {{brand}} {{model}}? Thao tác này không thể hoàn tác.",
+      "confirm": "Xóa giá tham chiếu"
+    },
+    "detail": {
+      "title": "Chi tiết giá tham chiếu",
+      "back": "Quay lại danh sách",
+      "notFound": "Không tìm thấy giá tham chiếu",
+      "notFoundDescription": "Kiểm tra đường dẫn hoặc chọn một mục từ danh sách.",
+      "loadError": "Không tải được chi tiết giá tham chiếu",
+      "unavailable": "Chưa có dữ liệu",
+      "id": "Mã bản ghi",
+      "createdAt": "Ngày tạo",
+      "updatedBy": "Người cập nhật"
     }
   }
 }
