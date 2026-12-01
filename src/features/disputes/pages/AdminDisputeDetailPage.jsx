@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { ArrowLeft, CheckCircle2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams } from 'react-router'
+import { Link, useLocation, useParams } from 'react-router'
 
 import { CopyableId } from '@/components/common/CopyableId'
 import { PageHeader } from '@/components/common/PageHeader'
@@ -25,6 +25,7 @@ import {
 
 export function AdminDisputeDetailPage() {
   const { disputeId } = useParams()
+  const { search } = useLocation()
   const { t, i18n } = useTranslation()
   const [successMessage, setSuccessMessage] = useState('')
 
@@ -70,7 +71,7 @@ export function AdminDisputeDetailPage() {
     return (
       <section className="admin-page">
         <Button asChild variant="ghost" size="sm" className="justify-self-start">
-          <Link to="/disputes">
+          <Link to={{ pathname: '/disputes', search }}>
             <ArrowLeft aria-hidden="true" className="size-4" />
             {t('disputes.detail.backToList')}
           </Link>
@@ -89,7 +90,7 @@ export function AdminDisputeDetailPage() {
     <section className="admin-page" aria-labelledby="dispute-detail-heading">
       <div className="space-y-2">
         <Button asChild variant="ghost" size="sm" className="-ml-2">
-          <Link to="/disputes">
+          <Link to={{ pathname: '/disputes', search }}>
             <ArrowLeft aria-hidden="true" className="size-4" />
             {t('disputes.detail.backToList')}
           </Link>

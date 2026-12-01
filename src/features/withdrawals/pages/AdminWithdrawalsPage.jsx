@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { CheckCircle2, RefreshCw, Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router'
 
 import { PageHeader } from '@/components/common/PageHeader'
 import { EmptyState } from '@/components/feedback/EmptyState'
@@ -27,13 +28,23 @@ const FILTER_TABS = [
     match: (w) => w.status === 'REJECTED' || w.status === 'FAILED' || w.status === 'CANCELLED',
   },
 ]
+const VALID_TAB_KEYS = new Set(FILTER_TABS.map((tab) => tab.key))
 
 export function AdminWithdrawalsPage() {
   const { t } = useTranslation()
-  const [activeTab, setActiveTab] = useState('ALL')
+  const [searchParams, setSearchParams] = useSearchParams()
   const [search, setSearch] = useState('')
   const [pendingAction, setPendingAction] = useState(null)
   const [successMessage, setSuccessMessage] = useState('')
+  const requestedStatus = searchParams.get('status')
+  const activeTab = VALID_TAB_KEYS.has(requestedStatus) ? requestedStatus : 'ALL'
+
+  function handleSelectTab(tabKey) {
+    const next = new URLSearchParams(searchParams)
+    if (tabKey === 'ALL') next.delete('status')
+    else next.set('status', tabKey)
+    setSearchParams(next)
+  }
 
   const {
     data: withdrawals = [],
@@ -129,7 +140,7 @@ export function AdminWithdrawalsPage() {
               type="button"
               role="tab"
               aria-selected={activeTab === tab.key}
-              onClick={() => setActiveTab(tab.key)}
+              onClick={() => handleSelectTab(tab.key)}
               className="admin-tab"
             >
               <span>{t(`withdrawals.tabs.${tab.key}`)}</span>

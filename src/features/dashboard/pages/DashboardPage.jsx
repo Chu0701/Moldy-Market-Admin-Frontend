@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link, useOutletContext } from 'react-router'
 
@@ -7,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { useAdminDisputes } from '@/features/disputes/hooks/useAdminDisputes'
 import { useAdminOrders } from '@/features/orders/hooks/useAdminOrders'
 import { useAdminWithdrawals } from '@/features/withdrawals/hooks/useAdminWithdrawals'
+import { getAdminAppraisers } from '@/services/appraisers/adminAppraiserService'
 import { isDisputeReviewable } from '@/services/disputes/adminDisputeService'
 
 function DashboardCountCard({ title, to, query, count }) {
@@ -62,6 +64,7 @@ export default function DashboardPage() {
   const profile = useOutletContext()
   const canViewOperations = profile?.permissions?.includes('ADMIN_PORTAL_ACCESS') === true
   const canReviewDisputes = profile?.permissions?.includes('DISPUTE_ADJUDICATE') === true
+  const canApproveAppraisers = profile?.permissions?.includes('APPRAISER_APPROVE') === true
 
   const orderOptions = {
     adminId: profile?.id,
@@ -72,10 +75,15 @@ export default function DashboardPage() {
 
   const confirmed = useAdminOrders({ ...orderOptions, status: 'CONFIRMED' })
   const shipping = useAdminOrders({ ...orderOptions, status: 'SHIPPING' })
+  const pendingAppraisers = useQuery({
+    queryKey: ['admin', 'appraisers', profile?.id, 'list', { page: 1, size: 1, status: 'PENDING' }],
+    queryFn: ({ signal }) => getAdminAppraisers({ page: 1, size: 1, status: 'PENDING', signal }),
+    enabled: canApproveAppraisers,
+  })
   const disputes = useAdminDisputes({ enabled: canReviewDisputes })
   const withdrawals = useAdminWithdrawals({ enabled: canViewOperations })
 
-  if (!canViewOperations && !canReviewDisputes) return <ForbiddenState />
+  if (!canViewOperations && !canReviewDisputes && !canApproveAppraisers) return <ForbiddenState />
 
   return (
     <section className="admin-page" aria-labelledby="dashboard-heading">
@@ -85,7 +93,7 @@ export default function DashboardPage() {
         description={t('dashboard.subtitle')}
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {canViewOperations && (
           <>
             <DashboardCountCard
@@ -103,10 +111,19 @@ export default function DashboardPage() {
           </>
         )}
 
+        {canApproveAppraisers && (
+          <DashboardCountCard
+            title={t('dashboard.pendingAppraisers')}
+            to="/appraisers?status=PENDING"
+            query={pendingAppraisers}
+            count={pendingAppraisers.data?.totalElements}
+          />
+        )}
+
         {canReviewDisputes && (
           <DashboardCountCard
             title={t('dashboard.reviewableDisputes')}
-            to="/disputes"
+            to="/disputes?status=PENDING"
             query={disputes}
             count={disputes.data?.filter(({ status }) => isDisputeReviewable(status)).length}
           />
@@ -115,7 +132,7 @@ export default function DashboardPage() {
         {canViewOperations && (
           <DashboardCountCard
             title={t('dashboard.requestedWithdrawals')}
-            to="/withdrawals"
+            to="/withdrawals?status=REQUESTED"
             query={withdrawals}
             count={withdrawals.data?.filter(({ status }) => status === 'REQUESTED').length}
           />

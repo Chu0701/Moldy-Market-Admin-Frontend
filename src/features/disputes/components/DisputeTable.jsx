@@ -1,6 +1,6 @@
 import { ArrowUpRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 
 import { CopyableId } from '@/components/common/CopyableId'
 import { ImageWithFallback } from '@/components/common/ImageWithFallback'
@@ -16,6 +16,7 @@ import { isDisputeReviewable } from '@/services/disputes/adminDisputeService'
  */
 export function DisputeTable({ disputes }) {
   const { t, i18n } = useTranslation()
+  const { search } = useLocation()
 
   return (
     <div className="kn-table-card">
@@ -72,7 +73,7 @@ export function DisputeTable({ disputes }) {
 
                   <td className="text-right">
                     <Button asChild variant={reviewable ? 'default' : 'outline'} size="sm">
-                      <Link to={`/disputes/${dispute.id}`}>
+                      <Link to={{ pathname: `/disputes/${dispute.id}`, search }}>
                         <span>
                           {reviewable ? t('disputes.actions.review') : t('disputes.actions.view')}
                         </span>
