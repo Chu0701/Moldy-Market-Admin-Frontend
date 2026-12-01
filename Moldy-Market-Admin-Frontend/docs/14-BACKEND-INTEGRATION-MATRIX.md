@@ -184,22 +184,22 @@ Danh sách đầy đủ nằm trong `ErrorCode.java`. Message của Backend là 
 
 ---
 
-## 4. Ma trận tính năng (Cập nhật 2026-11-22 — đồng bộ Backend `07ef520` + local)
+## 4. Ma trận tính năng (Cập nhật 2026-12-01 — đồng bộ Backend & Admin FE hiện hành)
 
-`Dùng bởi`: U = User Frontend, A = Admin Frontend. Toàn bộ dòng Admin FE hiện ở trạng thái `NOT_STARTED` (scaffold).
+`Dùng bởi`: U = User Frontend, A = Admin Frontend. *(Lịch sử: snapshot 2026-11-22 ghi nhận Admin FE ở trạng thái `NOT_STARTED` scaffold; các dòng dưới đã được cập nhật theo bằng chứng service & controller hiện hành.)*
 
 ### 4.1 Endpoints Admin MVP (`IMPLEMENTED` trên `main`)
 
 | Tính năng | Controller | Endpoint | Xác thực / permission | FE (A) |
 |---|---|---|---|---|
-| Đăng nhập / refresh / logout | `AuthController` | xem 3.1 (`X-Moldy-Auth: 1` + cookie) | công khai | `NOT_STARTED` |
-| Hồ sơ phiên hiện tại | `UserController` | `GET /api/v1/users/me` | đã đăng nhập (FE kiểm tra `roles.includes('ADMIN')`) | `NOT_STARTED` |
-| Quản lý user | `UserController` | `GET /api/v1/users` (`PagedResponse`), `GET /api/v1/users/{id}`, `PUT /api/v1/users/{id}/status` | `USER_STORE_MANAGE` | `NOT_STARTED` |
-| Quản lý store | `StoreController` | `GET /api/v1/stores` (`PagedResponse`), `GET /api/v1/stores/{id}`, `PUT /api/v1/stores/{id}/status` | `USER_STORE_MANAGE` | `NOT_STARTED` |
-| Kiểm duyệt sản phẩm | `ProductController` | `GET /api/v1/products/admin` (`PagedResponse`, lọc `status`), `GET /api/v1/products/{id}`, `PUT /api/v1/products/{id}/remove` (`{ reason }`), `PUT /api/v1/products/{id}/restore` | `PRODUCT_MODERATE` cho danh sách Admin và thao tác ghi. Chi tiết sản phẩm trả dữ liệu kiểm duyệt khi có quyền này. | Đã nối danh sách và chi tiết |
-| Quản lý danh mục | `CategoryController` | `GET /api/v1/categories`, `GET /{id}`, `POST`, `PUT /{id}`, `DELETE /{id}` (`204 Void`) | `CATEGORY_MANAGE` | `NOT_STARTED` |
+| Đăng nhập / refresh / logout | `AuthController` | xem 3.1 (`X-Moldy-Auth: 1` + cookie) | công khai (`POST /login`, `POST /refresh`, `POST /logout`) | `INTEGRATED` (`/login`, `adminSession.js`) |
+| Hồ sơ phiên hiện tại | `UserController` | `GET /api/v1/users/me` | đã đăng nhập (FE kiểm tra `roles.includes('ADMIN')`) | `INTEGRATED` (`ProtectedRoute`) |
+| Quản lý user | `AdminUserController` *(lịch sử: trước đây `UserController` `/api/v1/users`)* | `GET /api/v1/admin/users` (`PagedResponse`, lọc `keyword`, `status`, `role`), `GET /{id}`, `GET /{id}/status-history`, `PATCH /{id}/lock` (`{ reason }`), `PATCH /{id}/unlock` (`{ note? }`) | `USER_STORE_MANAGE`. Không bypass Email OTP cho `PENDING_VERIFICATION`. | `INTEGRATED` (`/users`, `/users/:userId`) |
+| Quản lý store | `StoreController` | `GET /api/v1/stores` (`PagedResponse`), `GET /api/v1/stores/admin/{id}`, `PUT /api/v1/stores/{id}/status` (`ACTIVE`/`BLOCKED`) | `USER_STORE_MANAGE` | `INTEGRATED` (`/stores`, `/stores/:storeId`) |
+| Kiểm duyệt sản phẩm | `ProductController` | `GET /api/v1/products/admin` (`PagedResponse`, lọc `status`), `GET /api/v1/products/{id}`, `PUT /api/v1/products/{id}/remove` (`{ reason }`), `PUT /api/v1/products/{id}/restore` | `PRODUCT_MODERATE` cho danh sách Admin và thao tác ghi. Chi tiết sản phẩm trả dữ liệu kiểm duyệt khi có quyền này. | `INTEGRATED` (`/products`, `/products/:productId`) |
+| Quản lý danh mục | `CategoryController` | `GET /api/v1/categories`, `GET /{id}`, `POST`, `PUT /{id}`, `DELETE /{id}` (`204 Void`) | `GET` công khai; `POST/PUT/DELETE` yêu cầu `CATEGORY_MANAGE` | `INTEGRATED` (`/categories`) |
 
-### 4.2 Endpoints Admin sau MVP (đã merge trên `main` / local, cần Audit trước khi nối)
+### 4.2 Endpoints Admin sau MVP (đã đối chiếu controller & service hiện hành)
 
 | Tính năng | Controller | Endpoint | Xác thực quan sát được & Lưu ý | FE (A) |
 |---|---|---|---|---|
@@ -211,9 +211,11 @@ Danh sách đầy đủ nằm trong `ErrorCode.java`. Message của Backend là 
 | Danh sách Appraiser | `AdminAppraiserController` | `GET /api/v1/admin/appraisers` (`status?`) | `APPRAISER_APPROVE`. Request `page` bắt đầu từ 1. Phản hồi là Spring `Page` có `number` bắt đầu từ 0, `content` và `totalPages`. | `INTEGRATED` (`/appraisers`) |
 | Chi tiết Appraiser | `AdminAppraiserController` | `GET /api/v1/admin/appraisers/{id}` | `APPRAISER_APPROVE`. Trả `profile` cùng `rejectionReason`, `suspensionReason`, `suspensionUntil`. Không có hồ sơ trả `404 APPRAISER_NOT_FOUND`. | `INTEGRATED` (`/appraisers/:appraiserId`) |
 | Duyệt và cập nhật Appraiser | `AdminAppraiserController` | `PATCH /api/v1/admin/appraisers/{id}/{approve,reject,suspend,resume}` | `APPRAISER_APPROVE`. `PENDING`: duyệt hoặc từ chối ({rejectionReason}). `ACTIVE`: đình chỉ ({reason, suspensionUntil}). `SUSPENDED`: khôi phục. Lý do tối đa 2.000 ký tự. `suspensionUntil` là ISO instant trong tương lai hoặc `null`. Khôi phục bằng thao tác `resume`. | `INTEGRATED` (`/appraisers/:appraiserId`) |
-| Voucher hệ thống | `VoucherController` | `POST/GET /api/admin/vouchers`, `GET /api/admin/vouchers/{code}` | `@IsAdmin` | `NOT_STARTED` |
-| Reference Price | `ReferencePriceController` | `GET/POST /api/admin/reference-prices` (Spring `Page`), `GET/PUT/DELETE /{id}` | `@IsAdmin` | `NOT_STARTED` |
-| Escrow & Rút tiền | `EscrowController`, `WithdrawalController` | `/api/v1/escrows/{hold,orders/{id}/capture,orders/{id}/release}`, `PATCH /api/v1/withdrawals/{id}/{approve,complete,reject,fail}` | **B2 MỞ:** chỉ yêu cầu `authenticated()`, chưa có `@PreAuthorize` | `NOT_STARTED` |
+| Khiếu nại & hoàn tiền (Disputes) | `DisputeController` | `GET /api/v1/disputes/admin`, `GET /api/v1/disputes/admin/{id}`, `PATCH /api/v1/disputes/admin/{id}/review` (`{ decision, note }`) | `DISPUTE_ADJUDICATE`. Trả danh sách `DisputeSummaryResponse[]` (không phân trang); tab `PENDING` gồm `OPEN` và `PENDING_APPROVAL` đồng bộ URL `?status=`. Chi tiết có `media[].viewUrl` (S3) fallback `imageUrls`. | `INTEGRATED` (`/disputes`, `/disputes/:disputeId`) |
+| Voucher hệ thống | `VoucherController` | `POST/GET /api/admin/vouchers`, `GET /api/admin/vouchers/{code}` | `VOUCHER_SYSTEM_MANAGE` *(lịch sử: trước đây ghi `@IsAdmin`)*. `GET` trả mảng `VoucherResponse[]`; tạo voucher hệ thống tự gán `issuer = PLATFORM`. | `INTEGRATED` (`/vouchers`) |
+| Reference Price | `ReferencePriceController` | `GET/POST /api/admin/reference-prices` (Spring `Page`, `page` request 1-based → `number` 0-based), `GET/PUT/DELETE /{id}` (DELETE trả `204` không body) | `ADMIN_PORTAL_ACCESS`. Request tạo/sửa cần `categoryId`, `brand` (1–100), `modelName` (1–200), `referencePrice` (>0, tối đa 2 chữ số thập phân). Lưu ý Backend: `PUT` chỉ lưu `referencePrice`/`updatedAt`/`updatedBy` (không đổi `categoryId`/`brand`/`modelName`); `IllegalArgumentException` (trùng brand+model hoặc không tìm thấy `id`) hiện rơi về `500 INTERNAL_SERVER_ERROR`. | `INTEGRATED` (`/reference-prices`, `/reference-prices/:referencePriceId`) |
+| Rút tiền (Withdrawals) | `WithdrawalController` | `GET /api/v1/withdrawals/admin`, `PATCH /api/v1/withdrawals/{id}/{approve,complete,reject,fail}` | `ADMIN_PORTAL_ACCESS` *(lịch sử: B2 đã khóa quyền trên `WithdrawalController`; các thao tác `EscrowController` vẫn cần rà riêng)*. Danh sách trả `WithdrawalResponse[]`; tab trạng thái đồng bộ URL `?status=`. | `INTEGRATED` (`/withdrawals`) |
+| Escrow | `EscrowController` | `/api/v1/escrows/{hold,orders/{id}/capture,orders/{id}/release}` | *(Lịch sử B2)* Cần rà riêng nếu mở màn hình thao tác trực tiếp; thống kê doanh thu và ký quỹ toàn sàn cần contract Admin riêng (`ANALYTICS_SYSTEM_VIEW` chưa có controller). | `NOT_STARTED` |
 | File Storage (Presigned URL) | `FileController` | `/api/v1/files/{presigned-url,{id}/confirm,{id}/download-url,{id}}` | đã đăng nhập; trả **RAW JSON** (không bọc `ApiResponse`) | `NOT_STARTED` |
 
 ### 4.3 Chưa có API (`NOT_FOUND` / `REQUIRES_BUSINESS_CLARIFICATION`)

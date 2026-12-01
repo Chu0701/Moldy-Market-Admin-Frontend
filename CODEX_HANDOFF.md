@@ -1,42 +1,28 @@
 # Bàn giao Admin Frontend
 
-Cập nhật 01/12/2026. Phạm vi là repo `Moldy-Market-Admin-Frontend`.
+Cập nhật 01/12/2026. Phạm vi là repo `Moldy-Market-Admin-Frontend` (nhánh `codex/admin-auth-contract`).
 
 ## Đọc trước khi làm
 
-1. Mở file này và `admin/AGENTS.md`. Chạy `git status --short --branch`. Nhánh lúc bàn giao là `codex/admin-auth-contract`, HEAD `e0aff39`, nhiều thay đổi nằm trong working tree, gồm cả file chưa được Git theo dõi. Giữ phần việc hiện có và tránh stage hàng loạt.
+1. Mở file này và `admin/AGENTS.md`. Chạy `git status --short --branch`. Tránh stage hàng loạt (chú ý `.env`, `.env.example`, `.vitest/`).
 2. Chọn gói cùng Chu qua popup có lựa chọn đề xuất. Cho Chu đọc code trước khi chép, trừ CSS hoặc khi Chu đã duyệt rõ việc sửa và kiểm thử cả gói. Chỉ commit hoặc push khi được yêu cầu riêng.
-3. Đọc các đường dẫn ghi dưới mục được chọn. Để xác minh API, tìm đúng endpoint trong `Moldy-Market-Admin-Frontend/docs/14-BACKEND-INTEGRATION-MATRIX.md` rồi kiểm tra phản hồi local hoặc lọc đúng path trong `/v3/api-docs` nếu cần. Một số dòng trạng thái trong tài liệu cũ đã lỗi thời. Ưu tiên code và phản hồi hiện tại. Giữ mọi thay đổi trong repo Admin Frontend.
+3. Để xác minh API, tìm đúng endpoint trong `Moldy-Market-Admin-Frontend/docs/14-BACKEND-INTEGRATION-MATRIX.md` rồi kiểm tra phản hồi local hoặc lọc đúng path trong `/v3/api-docs` nếu cần. Ưu tiên code và phản hồi hiện tại. Giữ mọi thay đổi trong repo Admin Frontend.
 
-## Phần đã làm
+## Phần đã làm (Gói 1–3 hoàn tất ngày 01/12/2026)
 
-- `/login` và guard Admin dùng session thật. `src/features/auth/adminSession.js`, `src/app/router/ProtectedRoute.jsx` và `src/lib/tokenStorage.js` là các mốc đọc về auth. Hồ sơ và quyền lấy từ `GET /api/v1/users/me`. Access token lưu theo namespace Admin, refresh token do Backend đặt trong cookie HttpOnly.
-- `/users` có danh sách, chi tiết, khóa/mở khóa và lịch sử. `/stores` có chi tiết và chặn/mở chặn. `/products` có bộ lọc, chi tiết và gỡ bài. Quy tắc gỡ đã duyệt áp dụng cho bài `ACTIVE` chưa được giữ chỗ. `/categories` có cây danh mục và thao tác tạo, sửa, xóa. Kích hoạt tài khoản qua email OTP theo luồng Backend.
-- `/orders` có danh sách, chi tiết và ba thao tác giao hàng. COD đã giao vẫn chờ thu. Sau khi thu, Backend cập nhật từng đơn. Đơn chuyển khoản chuyển sang `COMPLETED` khi đánh dấu đã giao.
-- `/appraisers` có danh sách, chi tiết, duyệt/từ chối, đình chỉ/khôi phục. Quyền `APPRAISER_APPROVE`. Backend lưu mốc đình chỉ. Admin dùng nút Khôi phục để đổi trạng thái.
-- `/disputes`, `/withdrawals`, `/vouchers` đã có màn hình và service. `/dashboard` đọc dữ liệu thật cho đơn chờ giao, đơn đang giao, khiếu nại chờ xử lý và yêu cầu rút tiền chờ duyệt.
-- Baseline Admin gần nhất có **74/74 test qua**, lint và build đạt. Chrome đã kiểm tra bốn thao tác Appraiser qua API thật trên hồ sơ mẫu.
+- **Auth & Shell:** `/login` và guard Admin dùng session thật (`src/features/auth/adminSession.js`, `src/app/router/ProtectedRoute.jsx`, `src/lib/tokenStorage.js`). Hồ sơ và quyền lấy từ `GET /api/v1/users/me`. Access token lưu theo namespace Admin, refresh token do Backend đặt trong cookie HttpOnly. `AdminLayout` đã Việt hóa toàn bộ menu, breadcrumb và mobile drawer, có gắn `LanguageSwitcher` (`VI`/`EN`) và đã rà khung nhìn `390px` (không tràn ngang).
+- **Quản trị lõi:** `/users` (danh sách, chi tiết, khóa/mở khóa, lịch sử; không bypass Email OTP), `/stores` (chi tiết, chặn/mở chặn), `/products` (bộ lọc, chi tiết, gỡ bài `ACTIVE` chưa giữ chỗ), `/categories` (cây danh mục + CRUD).
+- **Vận hành & Thẩm định:** `/orders` (danh sách, chi tiết, 3 thao tác giao hàng & thu COD), `/appraisers` (danh sách, chi tiết, duyệt/từ chối, đình chỉ/khôi phục theo quyền `APPRAISER_APPROVE`).
+- **Giá tham chiếu (Gói 1):** `/reference-prices` và `/reference-prices/:referencePriceId` nối đủ 5 endpoint `/api/admin/reference-prices` (`GET` phân trang Spring `Page`, `GET /{id}`, `POST`, `PUT /{id}`, `DELETE /{id}` `204`), map tên danh mục từ `getCategoryTree`, khóa read-only `categoryId`/`brand`/`modelName` khi sửa theo đúng hành vi Backend.
+- **Dashboard & Hàng chờ (Gói 2):** `/dashboard` hiển thị số liệu thật gồm cả thẻ **Hồ sơ thẩm định chờ duyệt** (`APPRAISER_APPROVE` → `/appraisers?status=PENDING`), dẫn thẳng `/orders?status=CONFIRMED`, `/orders?status=SHIPPING`, `/disputes?status=PENDING`, `/withdrawals?status=REQUESTED`. Tab `/disputes` và `/withdrawals` đồng bộ URL `?status=`, giữ query khi vào chi tiết/Back và fallback an toàn về `ALL` khi query sai.
+- **Tài liệu & Kiểm thử (Gói 3):** Đã đối chiếu và cập nhật `Moldy-Market-Admin-Frontend/docs/14-BACKEND-INTEGRATION-MATRIX.md` khớp service & controller hiện hành (Users, Stores, Categories, Disputes, Withdrawals, Vouchers, Reference Prices).
+- **Baseline mới nhất:** **91/91 tests (21/21 file) pass**, Prettier, ESLint, `vite build` và `git diff --check` đều xanh. Chrome đã kiểm thử trực tiếp trên `http://127.0.0.1:5174` với API thật: full CRUD Reference Prices (tạo/chi tiết/sửa/xóa + dọn dữ liệu mẫu), 5 thẻ Dashboard + URL sync reload/Back/invalid status, đổi `VI`/`EN`, mobile drawer `390px`, và luồng Orders/Appraisers (0 lỗi console).
 
-## Việc đề xuất theo thứ tự
+## Việc còn mở sau demo (nếu Chu mở rộng tiếp)
 
-### 1. Giá tham chiếu, gói nên làm tiếp
-
-- **Danh sách và chi tiết.** Thêm `/reference-prices` dưới `ProtectedRoute` và mục menu trong `AdminLayout`. Dùng cấu trúc của `src/features/appraisers/pages/AppraisersPage.jsx` và `src/services/appraisers/adminAppraiserService.js` cho bảng, phân trang và trạng thái tải/rỗng/lỗi. Hiện danh mục, hãng, mẫu, giá, đơn vị tiền và ngày cập nhật. Dùng `getCategoryTree` trong `src/services/categories/adminCategoryService.js` để hiển thị tên theo `categoryId` nếu cần.
-- **Tạo, sửa, xóa.** Sau khi phần đọc ổn, kiểm tra validation chính xác, quyền và mã lỗi trong contract rồi nối vào form và hộp thoại. Xóa bằng xác nhận có tên mẫu sản phẩm. Sau mỗi thao tác thành công, tải lại query liên quan. Kiểm thử ghi với dữ liệu mẫu.
-- **Contract đã xác minh ngày 01/12.** `GET /api/admin/reference-prices?page=1&size=1` trả `200`, `number: 0`. Trang 2 trả `number: 1`. Trong `ApiResponse.data` có `content` và `totalPages`. OpenAPI khai báo `GET /{id}`, `POST` tạo, `PUT /{id}`, `DELETE /{id}` cùng tiền tố `/api/admin/reference-prices`. Request tạo/sửa yêu cầu `categoryId`, `brand`, `modelName`, `referencePrice`. Response có thêm `id`, `currency`, `createdAt`, `updatedAt`, `updatedBy`. Các thao tác ghi mới đối chiếu OpenAPI. Xác nhận runtime trước khi nối.
-- **Chỉ mở thêm khi cần.** `src/app/router/AppRoutes.jsx`, `src/app/layouts/AdminLayout.jsx`, `src/features/categories/components/CategoryFormDialog.jsx` và mục `Reference Price` trong integration matrix.
-
-### 2. Dashboard dẫn thẳng đến hàng chờ xử lý
-
-- Thêm thẻ hồ sơ thẩm định chờ duyệt cho tài khoản có `APPRAISER_APPROVE`. Dùng `getAdminAppraisers({ page: 1, size: 1, status: 'PENDING' })`, đọc `totalElements` và dẫn đến `/appraisers?status=PENDING`. Giữ cách hiển thị `0`, lỗi và thử lại của các thẻ hiện tại.
-- Đồng bộ tab khiếu nại và rút tiền với URL, rồi đổi link Dashboard sang `/disputes?status=PENDING` và `/withdrawals?status=REQUESTED`. Tab `PENDING` của khiếu nại gồm `OPEN` và `PENDING_APPROVAL`. Test tải lại trang, nút Back và query status không hợp lệ.
-- **Đọc.** `src/features/dashboard/pages/DashboardPage.jsx`, `src/features/disputes/pages/AdminDisputesPage.jsx`, `src/features/withdrawals/pages/AdminWithdrawalsPage.jsx`, `src/services/appraisers/adminAppraiserService.js`.
-
-### 3. Hoàn thiện giao diện và rà trước demo
-
-- Việt hóa các mục menu và breadcrumb còn dùng chuỗi tiếng Anh. Thử đổi `vi`/`en` và mở menu ở khung nhìn 390 px. Chỉ đọc `src/app/layouts/AdminLayout.jsx` và `src/i18n/locales/{vi,en}/common.json` trước.
-- Kiểm tra Chrome theo luồng đăng nhập → Dashboard → danh sách → chi tiết → quay lại đúng bộ lọc. Ưu tiên Orders và Appraiser. Rà thêm lỗi thiếu quyền, danh sách rỗng và thao tác thử lại. Dùng hồ sơ/đơn mẫu cho thao tác đổi trạng thái.
-- Đối chiếu các dòng Users, Stores, Categories, Disputes, Withdrawals và Vouchers trong integration matrix với service hiện hành. Sửa từng dòng có bằng chứng, giữ ghi chú lịch sử. Thống kê doanh thu và ký quỹ toàn sàn cần contract Admin riêng.
+- **Backend Reference Prices (chưa sửa trong đợt Admin FE-only):** `ReferencePriceService` hiện chỉ lưu `referencePrice` khi `PUT` và ném `IllegalArgumentException` (trả `500 INTERNAL_SERVER_ERROR` thay vì `404`/`409` khi không tìm thấy hoặc trùng `brand` + `modelName`).
+- **Thống kê doanh thu & ký quỹ toàn sàn:** Cần contract Admin riêng ở Backend (`ANALYTICS_SYSTEM_VIEW` hiện chưa có controller).
+- **Đề xuất UI nhỏ:** Bảng `/reference-prices` (7 cột) có thanh cuộn ngang nhẹ ở `1280px` cho 3 cột cuối — có thể gộp gọn cột `Đơn vị tiền` nếu cần.
 
 ## Quy ước để khỏi mất thời gian
 
