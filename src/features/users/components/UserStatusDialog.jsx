@@ -105,7 +105,11 @@ export function UserStatusDialog({
             </div>
           )}
 
-          <FormField id="lock-preset" label={t('users.dialog.lock.presetLabel')} error={errors.preset?.message}>
+          <FormField
+            id="lock-preset"
+            label={t('users.dialog.lock.presetLabel')}
+            error={errors.preset?.message}
+          >
             <select
               id="lock-preset"
               aria-invalid={Boolean(errors.preset)}
@@ -121,7 +125,11 @@ export function UserStatusDialog({
             </select>
           </FormField>
 
-          <FormField id="lock-detail" label={t('users.dialog.lock.detailLabel')} error={errors.detail?.message}>
+          <FormField
+            id="lock-detail"
+            label={t('users.dialog.lock.detailLabel')}
+            error={errors.detail?.message}
+          >
             <textarea
               id="lock-detail"
               rows={3}
@@ -133,7 +141,11 @@ export function UserStatusDialog({
           </FormField>
         </div>
       ) : (
-        <FormField id="unlock-note" label={t('users.dialog.unlock.noteLabel')} error={errors.note?.message}>
+        <FormField
+          id="unlock-note"
+          label={t('users.dialog.unlock.noteLabel')}
+          error={errors.note?.message}
+        >
           <textarea
             id="unlock-note"
             rows={3}

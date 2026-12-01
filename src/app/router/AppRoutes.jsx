@@ -1,52 +1,64 @@
-import { Routes, Route, Navigate } from 'react-router';
-import AuthLayout from '@/app/layouts/AuthLayout';
-import AdminLayout from '@/app/layouts/AdminLayout';
-import ProtectedRoute from '@/app/router/ProtectedRoute';
+import { Routes, Route, Navigate, Outlet, useOutletContext } from 'react-router'
 
-import LoginPage from '@/features/auth/pages/LoginPage';
-import DashboardPage from '@/features/dashboard/pages/DashboardPage';
-import { AdminUsersPage } from '@/features/users/pages/AdminUsersPage';
-import { AdminUserDetailPage } from '@/features/users/pages/AdminUserDetailPage';
-import StoresPage from '@/features/stores/pages/StoresPage';
-import ProductsPage from '@/features/products/pages/ProductsPage';
-import OrdersPage from '@/features/orders/pages/OrdersPage';
-import { AdminDisputesPage } from '@/features/disputes/pages/AdminDisputesPage';
-import { AdminDisputeDetailPage } from '@/features/disputes/pages/AdminDisputeDetailPage';
-import { AdminWithdrawalsPage } from '@/features/withdrawals/pages/AdminWithdrawalsPage';
-import { AdminVouchersPage } from '@/features/vouchers/pages/AdminVouchersPage';
- 
+import AdminLayout from '@/app/layouts/AdminLayout'
+import AuthLayout from '@/app/layouts/AuthLayout'
+import ProtectedRoute from '@/app/router/ProtectedRoute'
+import { ForbiddenState } from '@/components/feedback/ForbiddenState'
+import AppraiserDetailPage from '@/features/appraisers/pages/AppraiserDetailPage'
+import AppraisersPage from '@/features/appraisers/pages/AppraisersPage'
+import LoginPage from '@/features/auth/pages/LoginPage'
+import CategoryManagementPage from '@/features/categories/pages/CategoryManagementPage'
+import DashboardPage from '@/features/dashboard/pages/DashboardPage'
+import { AdminDisputesPage } from '@/features/disputes/pages/AdminDisputesPage'
+import { AdminDisputeDetailPage } from '@/features/disputes/pages/AdminDisputeDetailPage'
+import OrderDetailPage from '@/features/orders/pages/OrderDetailPage'
+import OrdersPage from '@/features/orders/pages/OrdersPage'
+import ProductModerationDetailPage from '@/features/products/pages/ProductModerationDetailPage'
+import ProductsPage from '@/features/products/pages/ProductsPage'
+import StoreDetailPage from '@/features/stores/pages/StoreDetailPage'
+import StoresPage from '@/features/stores/pages/StoresPage'
+import { AdminUserDetailPage } from '@/features/users/pages/AdminUserDetailPage'
+import { AdminUsersPage } from '@/features/users/pages/AdminUsersPage'
+import { AdminVouchersPage } from '@/features/vouchers/pages/AdminVouchersPage'
+import { AdminWithdrawalsPage } from '@/features/withdrawals/pages/AdminWithdrawalsPage'
+
+function UserManagementRoutes() {
+  const profile = useOutletContext()
+  return profile?.permissions?.includes('USER_STORE_MANAGE') ? <Outlet /> : <ForbiddenState />
+}
 
 export default function AppRoutes() {
   return (
     <Routes>
-      {/* Auth Public Route */}
       <Route element={<AuthLayout />}>
         <Route path="/login" element={<LoginPage />} />
       </Route>
 
-      {/* Protected Admin Routes */}
-      <Route
-        element={
-          <ProtectedRoute>
-            <AdminLayout />
-          </ProtectedRoute>
-        }
-      >
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
-        <Route path="/dashboard" element={<DashboardPage />} />
-        <Route path="/users" element={<AdminUsersPage />} />
-        <Route path="/users/:userId" element={<AdminUserDetailPage />} />
-        <Route path="/stores" element={<StoresPage />} />
-        <Route path="/products" element={<ProductsPage />} />
-        <Route path="/orders" element={<OrdersPage />} />
-        <Route path="/disputes" element={<AdminDisputesPage />} />
-        <Route path="/disputes/:disputeId" element={<AdminDisputeDetailPage />} />
-        <Route path="/withdrawals" element={<AdminWithdrawalsPage />} />
-        <Route path="/vouchers" element={<AdminVouchersPage />} />
-        <Route path="/finance" element={<Navigate to="/withdrawals" replace />} />
+      <Route element={<ProtectedRoute />}>
+        <Route element={<AdminLayout />}>
+          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route element={<UserManagementRoutes />}>
+            <Route path="/users" element={<AdminUsersPage />} />
+            <Route path="/users/:userId" element={<AdminUserDetailPage />} />
+          </Route>
+          <Route path="/stores" element={<StoresPage />} />
+          <Route path="/stores/:storeId" element={<StoreDetailPage />} />
+          <Route path="/products" element={<ProductsPage />} />
+          <Route path="/products/:productId" element={<ProductModerationDetailPage />} />
+          <Route path="/categories" element={<CategoryManagementPage />} />
+          <Route path="/appraisers" element={<AppraisersPage />} />
+          <Route path="/appraisers/:appraiserId" element={<AppraiserDetailPage />} />
+          <Route path="/orders" element={<OrdersPage />} />
+          <Route path="/orders/:orderId" element={<OrderDetailPage />} />
+          <Route path="/disputes" element={<AdminDisputesPage />} />
+          <Route path="/disputes/:disputeId" element={<AdminDisputeDetailPage />} />
+          <Route path="/withdrawals" element={<AdminWithdrawalsPage />} />
+          <Route path="/vouchers" element={<AdminVouchersPage />} />
+          <Route path="/finance" element={<Navigate to="/withdrawals" replace />} />
+        </Route>
       </Route>
 
-      {/* Catch-all */}
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
   )

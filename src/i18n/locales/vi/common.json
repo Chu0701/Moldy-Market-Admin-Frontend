@@ -3,6 +3,21 @@
     "name": "Moldy Market Admin",
     "tagline": "Cổng quản trị sàn giao dịch đồ cũ ký quỹ."
   },
+  "auth": {
+    "signIn": "Đăng nhập quản trị",
+    "signingIn": "Đang đăng nhập…",
+    "signOut": "Đăng xuất",
+    "description": "Đăng nhập bằng tài khoản quản trị Moldy Market.",
+    "email": "Email",
+    "emailRequired": "Vui lòng nhập email.",
+    "emailInvalid": "Vui lòng nhập email hợp lệ.",
+    "password": "Mật khẩu",
+    "passwordRequired": "Vui lòng nhập mật khẩu.",
+    "showPassword": "Hiện mật khẩu",
+    "hidePassword": "Ẩn mật khẩu",
+    "signInError": "Không thể đăng nhập. Vui lòng thử lại.",
+    "sessionError": "Không thể kiểm tra phiên đăng nhập"
+  },
   "actions": {
     "buyNow": "Mua ngay",
     "save": "Lưu",
@@ -26,12 +41,20 @@
     "disputes": "Khiếu nại & hoàn tiền",
     "withdrawals": "Duyệt rút tiền",
     "vouchers": "Voucher toàn sàn",
-    "users": "Người dùng"
+    "users": "Người dùng",
+    "orders": "Đơn hàng",
+    "appraisers": "Chuyên gia thẩm định"
   },
   "dashboard": {
     "title": "Khu vực quản trị",
-    "subtitle": "Chọn một phân hệ bên dưới hoặc từ thanh điều hướng bên trái để thao tác.",
-    "openModule": "Mở màn hình"
+    "subtitle": "Theo dõi đơn hàng, khiếu nại và yêu cầu rút tiền cần xử lý.",
+    "openModule": "Mở màn hình",
+    "confirmedOrders": "Đơn chờ bắt đầu giao",
+    "shippingOrders": "Đơn đang giao",
+    "reviewableDisputes": "Khiếu nại chờ xử lý",
+    "requestedWithdrawals": "Yêu cầu rút tiền chờ duyệt",
+    "countUnavailable": "Không tải được số liệu.",
+    "retryCount": "Thử lại: {{title}}"
   },
   "feedback": {
     "loading": "Đang tải trang...",
@@ -50,7 +73,20 @@
     "WALLET_006": "Trạng thái yêu cầu rút tiền không hợp lệ cho thao tác này.",
     "VOUCHER_001": "Không tìm thấy mã voucher.",
     "VOUCHER_002": "Mã voucher này đã tồn tại trong hệ thống.",
-    "INVALID_REQUEST": "Dữ liệu gửi lên chưa hợp lệ. Vui lòng kiểm tra lại."
+    "INVALID_REQUEST": "Dữ liệu gửi lên chưa hợp lệ. Vui lòng kiểm tra lại.",
+    "FE_ADMIN_REQUIRED": "Tài khoản này cần quyền quản trị viên để truy cập.",
+    "AUTH_001": "Email hoặc mật khẩu không đúng.",
+    "AUTH_003": "Tài khoản đã bị khóa.",
+    "AUTH_004": "Tài khoản đã bị vô hiệu hóa.",
+    "AUTH_008": "Tài khoản chưa xác minh email.",
+    "CATEGORY_NAME_ALREADY_EXISTS": "Tên này đã được dùng trong cùng cấp danh mục.",
+    "CATEGORY_PARENT_NOT_ROOT": "Vui lòng chọn một danh mục gốc làm danh mục cha.",
+    "CATEGORY_NOT_FOUND": "Không tìm thấy danh mục. Vui lòng tải lại danh sách.",
+    "CATEGORY_HAS_CHILDREN": "Danh mục này còn mục con. Hãy xử lý các mục con trước khi xóa.",
+    "CATEGORY_HAS_LISTINGS": "Danh mục này đang được sản phẩm sử dụng.",
+    "PRODUCT_RESERVED": "Sản phẩm đang được giữ chỗ cho một lượt thanh toán. Vui lòng thử lại sau.",
+    "PRODUCT_ALREADY_REMOVED": "Sản phẩm này đã được gỡ.",
+    "PRODUCT_STATUS_LOCKED": "Trạng thái sản phẩm đã thay đổi. Chỉ bài đang bán mới có thể được gỡ."
   },
   "disputes": {
     "title": "Xử lý khiếu nại & hoàn tiền",
@@ -281,6 +317,93 @@
       "maxDiscountPositive": "Mức giảm tối đa phải lớn hơn 0."
     }
   },
+  "adminStores": {
+    "title": "Quản lý gian hàng",
+    "name": "Tên gian hàng",
+    "ownerId": "ID chủ gian hàng",
+    "statusLabel": "Trạng thái",
+    "createdAt": "Ngày tạo",
+    "pickupAddress": "Địa chỉ lấy hàng",
+    "description": "Mô tả",
+    "loadError": "Không thể tải dữ liệu gian hàng",
+    "emptyTitle": "Không có gian hàng trên trang này",
+    "emptyDescription": "Quay lại trang trước nếu danh sách còn trang khác.",
+    "pagination": "Phân trang gian hàng",
+    "previous": "Trang trước",
+    "next": "Trang sau",
+    "page": "Trang {{page}}",
+    "back": "Về danh sách gian hàng",
+    "notFound": "Không tìm thấy gian hàng",
+    "notFoundDescription": "Kiểm tra đường dẫn hoặc chọn gian hàng từ danh sách.",
+    "block": "Chặn gian hàng",
+    "unblock": "Mở chặn gian hàng",
+    "blockConfirm": "Chặn {{name}}? Người mua sẽ không thể mở trang công khai của gian hàng.",
+    "unblockConfirm": "Mở chặn {{name}} và chuyển gian hàng về trạng thái đang hoạt động?",
+    "status": {
+      "ACTIVE": "Đang hoạt động",
+      "BLOCKED": "Đã chặn"
+    }
+  },
+  "adminCategories": {
+    "title": "Quản lý danh mục",
+    "loadError": "Không thể tải danh mục",
+    "emptyTitle": "Chưa có danh mục đang hoạt động",
+    "emptyDescription": "Danh mục đang hoạt động sẽ xuất hiện tại đây.",
+    "form": {
+      "create": "Thêm danh mục",
+      "edit": "Sửa danh mục",
+      "name": "Tên danh mục",
+      "description": "Mô tả",
+      "parent": "Danh mục cha",
+      "root": "Không có — tạo danh mục gốc",
+      "nameRequired": "Vui lòng nhập tên danh mục.",
+      "nameTooLong": "Tên danh mục không được quá 100 ký tự.",
+      "descriptionTooLong": "Mô tả không được quá 500 ký tự.",
+      "invalidParent": "Vui lòng chọn danh mục cha hợp lệ."
+    },
+    "remove": {
+      "action": "Xóa",
+      "actionLabel": "Xóa {{name}}",
+      "title": "Xóa danh mục",
+      "description": "Xóa “{{name}}” khỏi cây danh mục?"
+    }
+  },
+  "adminProducts": {
+    "title": "Kiểm duyệt sản phẩm",
+    "name": "Tên sản phẩm",
+    "statusLabel": "Trạng thái",
+    "allStatuses": "Tất cả trạng thái",
+    "price": "Giá",
+    "createdAt": "Ngày đăng",
+    "loadError": "Không thể tải dữ liệu sản phẩm",
+    "emptyTitle": "Không có sản phẩm trên trang này",
+    "emptyDescription": "Thử chọn trạng thái khác hoặc quay lại trang trước.",
+    "pagination": "Phân trang sản phẩm",
+    "previous": "Trang trước",
+    "next": "Trang sau",
+    "page": "Trang {{page}}",
+    "back": "Về danh sách sản phẩm",
+    "notFound": "Không tìm thấy sản phẩm",
+    "notFoundDescription": "Kiểm tra đường dẫn hoặc chọn sản phẩm từ danh sách.",
+    "sellerId": "ID người bán",
+    "storeId": "ID gian hàng",
+    "description": "Mô tả",
+    "removalReason": "Lý do gỡ",
+    "photo": "Ảnh {{number}} của {{name}}",
+    "status": {
+      "ACTIVE": "Đang bán",
+      "HIDDEN": "Đã ẩn",
+      "SOLD": "Đã bán",
+      "REMOVED": "Đã gỡ"
+    },
+    "remove": {
+      "title": "Xác nhận gỡ sản phẩm",
+      "action": "Gỡ sản phẩm",
+      "description": "Gỡ “{{title}}” khỏi danh sách đang bán?",
+      "reasonRequired": "Vui lòng nhập lý do gỡ.",
+      "reasonTooLong": "Lý do gỡ không được quá 500 ký tự."
+    }
+  },
   "users": {
     "title": "Quản lý người dùng",
     "subtitle": "Tìm kiếm, xem chi tiết và khóa / mở khóa tài khoản vi phạm.",
@@ -377,6 +500,162 @@
       "historyTitle": "Lịch sử khóa / mở khóa",
       "historyEmpty": "Chưa có lịch sử.",
       "historyBy": "Bởi {{name}} · {{time}}"
+    }
+  },
+  "adminOrders": {
+    "title": "Đơn hàng",
+    "orderCode": "Mã đơn",
+    "statusLabel": "Trạng thái",
+    "totalAmount": "Tổng tiền",
+    "createdAt": "Ngày tạo",
+    "statusFilter": "Lọc theo trạng thái",
+    "allStatuses": "Tất cả trạng thái",
+    "loadError": "Không tải được đơn hàng",
+    "emptyTitle": "Không có đơn hàng phù hợp",
+    "emptyDescription": "Thử chọn trạng thái khác hoặc quay về trang trước.",
+    "pagination": "Phân trang đơn hàng",
+    "previous": "Trang trước",
+    "next": "Trang sau",
+    "page": "Trang {{page}}",
+    "status": {
+      "PENDING_PAYMENT": "Chờ thanh toán",
+      "PENDING_CONFIRMED": "Chờ xác nhận",
+      "CONFIRMED": "Đã xác nhận",
+      "SHIPPING": "Đang giao",
+      "DELIVERED": "Đã giao",
+      "COMPLETED": "Hoàn tất",
+      "CANCELLED": "Đã hủy",
+      "EXPIRED": "Hết hạn",
+      "DISPUTED": "Đang tranh chấp",
+      "REFUNDED": "Đã hoàn tiền"
+    },
+    "detail": {
+      "back": "Quay lại đơn hàng",
+      "notFound": "Không tìm thấy đơn hàng",
+      "notFoundDescription": "Kiểm tra đường dẫn hoặc mở lại đơn từ danh sách.",
+      "loadError": "Không tải được chi tiết đơn hàng",
+      "unknownPayment": "Chưa có dữ liệu",
+      "paymentMethodLabel": "Phương thức thanh toán",
+      "paymentStatusLabel": "Trạng thái thanh toán",
+      "items": "Sản phẩm trong đơn",
+      "noItems": "Đơn hàng chưa có sản phẩm.",
+      "product": "Sản phẩm",
+      "quantity": "Số lượng",
+      "unitPrice": "Đơn giá",
+      "milestonesTitle": "Các mốc xử lý đơn",
+      "paymentMethod": {
+        "COD": "Thanh toán khi nhận hàng (COD)",
+        "ONLINE_BANKING": "Chuyển khoản"
+      },
+      "paymentStatus": {
+        "PENDING": "Chờ thanh toán",
+        "PROCESSING": "Đang xử lý",
+        "SUCCESSFUL": "Thanh toán thành công",
+        "FAILED": "Thanh toán thất bại"
+      },
+      "milestones": {
+        "createdAt": "Tạo đơn",
+        "confirmedAt": "Xác nhận đơn",
+        "shippedAt": "Bắt đầu giao",
+        "deliveredAt": "Giao thành công",
+        "paidAt": "Thanh toán",
+        "completedAt": "Hoàn tất đơn",
+        "cancelledAt": "Hủy đơn"
+      }
+    },
+    "shipping": {
+      "start": "Bắt đầu giao",
+      "confirm": "Xác nhận bắt đầu giao đơn {{code}}?",
+      "success": "Đã cập nhật đơn sang Đang giao.",
+      "stateChanged": "Trạng thái đơn đã đổi. Kiểm tra lại thông tin đơn.",
+      "failed": "Không thể bắt đầu giao. Vui lòng thử lại."
+    },
+    "delivery": {
+      "start": "Đánh dấu đã giao",
+      "confirm": "Xác nhận đơn {{code}} đã được giao?",
+      "success": "Đã ghi nhận giao hàng.",
+      "failed": "Không thể đánh dấu đã giao. Vui lòng thử lại."
+    },
+    "cod": {
+      "start": "Xác nhận đã thu COD",
+      "confirm": "Xác nhận đã thu {{amount}} cho đơn {{code}}?",
+      "success": "Đã ghi nhận thu COD.",
+      "failed": "Không thể xác nhận đã thu COD. Vui lòng thử lại."
+    }
+  },
+  "adminAppraisers": {
+    "title": "Chuyên gia thẩm định",
+    "fullName": "Họ và tên",
+    "email": "Email",
+    "statusLabel": "Trạng thái",
+    "completedAppraisals": "Lượt đã thẩm định",
+    "createdAt": "Ngày tạo",
+    "statusFilter": "Lọc theo trạng thái",
+    "allStatuses": "Tất cả trạng thái",
+    "loadError": "Không tải được danh sách chuyên gia",
+    "emptyTitle": "Không có hồ sơ phù hợp",
+    "emptyDescription": "Thử chọn trạng thái khác hoặc quay lại trang trước nếu có.",
+    "pagination": "Phân trang chuyên gia thẩm định",
+    "previous": "Trang trước",
+    "next": "Trang sau",
+    "page": "Trang {{page}}",
+    "status": {
+      "PENDING": "Chờ duyệt",
+      "ACTIVE": "Đang hoạt động",
+      "SUSPENDED": "Đình chỉ",
+      "INACTIVE": "Ngưng hoạt động",
+      "REJECTED": "Đã từ chối"
+    },
+    "detail": {
+      "title": "Chi tiết chuyên gia thẩm định",
+      "back": "Quay lại danh sách",
+      "notFound": "Không tìm thấy hồ sơ",
+      "notFoundDescription": "Kiểm tra đường dẫn hoặc chọn một hồ sơ trong danh sách.",
+      "loadError": "Không tải được chi tiết hồ sơ",
+      "unavailable": "Chưa có dữ liệu",
+      "verificationLabel": "Mức xác minh",
+      "verification": {
+        "UNVERIFIED": "Chưa xác minh",
+        "BASIC": "Cơ bản",
+        "ADVANCED": "Nâng cao"
+      },
+      "rating": "Điểm đánh giá",
+      "reviews": "Lượt đánh giá",
+      "bio": "Giới thiệu",
+      "categories": "Danh mục chuyên môn",
+      "noCategories": "Chưa có danh mục chuyên môn.",
+      "verifiedCategory": "Đã xác minh",
+      "unverifiedCategory": "Chưa xác minh",
+      "rejectionReason": "Lý do từ chối",
+      "suspensionReason": "Lý do đình chỉ",
+      "until": "Thời điểm kết thúc đình chỉ",
+      "untilHint": "Theo giờ trên thiết bị. Để trống nếu đình chỉ vô thời hạn. Admin dùng nút Khôi phục để kết thúc đình chỉ.",
+      "indefinite": "Vô thời hạn",
+      "reason": "Lý do",
+      "reasonRequired": "Nhập lý do.",
+      "reasonTooLong": "Lý do tối đa 2.000 ký tự.",
+      "futureDate": "Chọn thời điểm trong tương lai.",
+      "updated": "Đã cập nhật trạng thái hồ sơ.",
+      "stateChanged": "Trạng thái hồ sơ đã đổi. Hãy kiểm tra lại trước khi thao tác.",
+      "actionFailed": "Không thể cập nhật hồ sơ. Vui lòng thử lại.",
+      "actions": {
+        "approve": {
+          "label": "Duyệt hồ sơ",
+          "confirm": "Duyệt hồ sơ của {{name}}?"
+        },
+        "reject": {
+          "label": "Từ chối hồ sơ",
+          "confirm": "Từ chối hồ sơ của {{name}}?"
+        },
+        "suspend": {
+          "label": "Đình chỉ",
+          "confirm": "Đình chỉ hoạt động thẩm định của {{name}}?"
+        },
+        "resume": {
+          "label": "Khôi phục",
+          "confirm": "Khôi phục hoạt động thẩm định của {{name}}?"
+        }
+      }
     }
   }
 }

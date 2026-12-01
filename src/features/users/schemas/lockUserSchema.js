@@ -1,7 +1,14 @@
 import { z } from 'zod'
 
 /** Lý do mẫu hiển thị trong hộp thoại khóa. Giá trị gửi lên Backend là text đã ghép. */
-export const LOCK_REASON_PRESETS = ['SPAM', 'SCAM', 'PROHIBITED_ITEMS', 'HARASSMENT', 'FAKE_ACCOUNT', 'OTHER']
+export const LOCK_REASON_PRESETS = [
+  'SPAM',
+  'SCAM',
+  'PROHIBITED_ITEMS',
+  'HARASSMENT',
+  'FAKE_ACCOUNT',
+  'OTHER',
+]
 
 export const LOCK_REASON_MIN = 10
 export const LOCK_REASON_MAX = 500

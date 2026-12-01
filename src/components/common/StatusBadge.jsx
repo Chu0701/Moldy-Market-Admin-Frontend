@@ -3,6 +3,9 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 
 const TONE_MAP = {
+  product: { ACTIVE: 'success', HIDDEN: 'muted', SOLD: 'info', REMOVED: 'destructive' },
+  store: { ACTIVE: 'success', BLOCKED: 'destructive' },
+  user: { ACTIVE: 'success', LOCKED: 'destructive', PENDING_VERIFICATION: 'warning' },
   dispute: {
     OPEN: 'warning',
     PENDING_APPROVAL: 'info',
@@ -28,29 +31,21 @@ const TONE_MAP = {
     PLATFORM: 'info',
     STORE: 'muted',
   },
-  user: {
-    ACTIVE: 'success',
-    LOCKED: 'destructive',
-    PENDING_VERIFICATION: 'warning',
-  },
-  store: {
-    ACTIVE: 'success',
-    BLOCKED: 'destructive',
-  },
 }
 
 const I18N_PREFIX = {
+  product: 'adminProducts.status',
+  store: 'adminStores.status',
+  user: 'users.status',
   dispute: 'disputes.status',
   withdrawal: 'withdrawals.status',
   voucher: 'vouchers.status',
   issuer: 'vouchers.issuer',
-  user: 'users.status',
-  store: 'users.storeStatus',
 }
 
 /**
  * @param {{
- *   type: 'dispute' | 'withdrawal' | 'voucher' | 'issuer' | 'user' | 'store',
+ *   type: 'product' | 'store' | 'user' | 'dispute' | 'withdrawal' | 'voucher' | 'issuer',
  *   value?: string | null,
  *   className?: string
  * }} props

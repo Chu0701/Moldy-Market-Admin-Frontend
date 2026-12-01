@@ -60,7 +60,10 @@ export function AdminUsersPage() {
   // Debounce ô tìm kiếm để không gọi API mỗi lần gõ phím
   useEffect(() => {
     if (keywordInput.trim() === filters.keyword) return undefined
-    const timer = setTimeout(() => updateFilters({ keyword: keywordInput.trim() }), SEARCH_DEBOUNCE_MS)
+    const timer = setTimeout(
+      () => updateFilters({ keyword: keywordInput.trim() }),
+      SEARCH_DEBOUNCE_MS,
+    )
     return () => clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [keywordInput])
@@ -93,8 +96,17 @@ export function AdminUsersPage() {
         title={t('users.title')}
         description={t('users.subtitle')}
         actions={
-          <Button type="button" variant="outline" size="sm" onClick={() => void refetch()} disabled={isFetching}>
-            <RefreshCw aria-hidden="true" className={cn('size-3.5', isFetching && 'animate-spin')} />
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => void refetch()}
+            disabled={isFetching}
+          >
+            <RefreshCw
+              aria-hidden="true"
+              className={cn('size-3.5', isFetching && 'animate-spin')}
+            />
             {t('actions.refresh')}
           </Button>
         }

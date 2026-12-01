@@ -11,10 +11,11 @@ export const adminDisputeKeys = {
   detail: (disputeId) => ['admin', 'disputes', 'detail', disputeId],
 }
 
-export function useAdminDisputes() {
+export function useAdminDisputes({ enabled = true } = {}) {
   return useQuery({
     queryKey: adminDisputeKeys.list(),
     queryFn: ({ signal }) => getAdminDisputes({ signal }),
+    enabled,
   })
 }
 

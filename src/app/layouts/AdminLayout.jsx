@@ -1,13 +1,16 @@
 import { useState } from 'react'
-import { Outlet, NavLink, useNavigate, useLocation } from 'react-router'
+import { useTranslation } from 'react-i18next'
+import { Outlet, NavLink, useLocation, useOutletContext } from 'react-router'
 import {
   LayoutDashboard,
   Users,
   Store,
   Package,
+  Tags,
+  BadgeCheck,
   ShoppingBag,
   AlertTriangle,
-  Wallet,
+  BanknoteArrowUp,
   TicketPercent,
   LogOut,
   Menu,
@@ -15,7 +18,7 @@ import {
   Shield,
   ChevronRight,
 } from 'lucide-react'
-import { useAuthStore } from '@/state/authStore'
+import { signOut } from '@/features/auth/adminSession'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { cn } from '@/lib/utils'
@@ -28,7 +31,7 @@ const NAV_ITEMS = [
     badge: null,
   },
   {
-    title: 'Users',
+    titleKey: 'nav.users',
     href: '/users',
     icon: Users,
     badge: null,
@@ -45,8 +48,15 @@ const NAV_ITEMS = [
     icon: Package,
     badge: null,
   },
+  { titleKey: 'adminCategories.title', href: '/categories', icon: Tags },
   {
-    title: 'Orders',
+    titleKey: 'nav.appraisers',
+    href: '/appraisers',
+    icon: BadgeCheck,
+    permission: 'APPRAISER_APPROVE',
+  },
+  {
+    titleKey: 'nav.orders',
     href: '/orders',
     icon: ShoppingBag,
     badge: null,
@@ -55,37 +65,27 @@ const NAV_ITEMS = [
     title: 'Disputes',
     href: '/disputes',
     icon: AlertTriangle,
-    badge: 'Urgent',
-  },
-  {
-    title: 'Withdrawals',
-    href: '/withdrawals',
-    icon: Wallet,
     badge: null,
   },
-  {
-    title: 'Vouchers',
-    href: '/vouchers',
-    icon: TicketPercent,
-    badge: null,
-  },
+  { titleKey: 'nav.withdrawals', href: '/withdrawals', icon: BanknoteArrowUp },
+  { titleKey: 'nav.vouchers', href: '/vouchers', icon: TicketPercent },
 ]
 
 export default function AdminLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const { user, logout } = useAuthStore()
-  const navigate = useNavigate()
+  const { t } = useTranslation()
+  const user = useOutletContext()
   const location = useLocation()
+  const navItems = NAV_ITEMS.filter(
+    (item) => !item.permission || user?.permissions?.includes(item.permission),
+  )
 
-  const handleLogout = () => {
-    logout()
-    navigate('/login')
-  }
+  const handleLogout = () => void signOut()
 
   // Get current section title from URL
-  const currentNav = NAV_ITEMS.find((item) =>
-    location.pathname.startsWith(item.href),
-  ) || { title: 'Admin Portal' }
+  const currentNav = navItems.find((item) => location.pathname.startsWith(item.href)) || {
+    title: 'Admin Portal',
+  }
 
   const initials = user?.fullName
     ? user.fullName
@@ -120,7 +120,7 @@ export default function AdminLayout() {
           <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
             Core Modules
           </p>
-          {NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const Icon = item.icon
             return (
               <NavLink
@@ -137,7 +137,7 @@ export default function AdminLayout() {
               >
                 <div className="flex items-center gap-3">
                   <Icon className="size-4 shrink-0" />
-                  <span>{item.title}</span>
+                  <span>{item.titleKey ? t(item.titleKey) : item.title}</span>
                 </div>
                 {item.badge && (
                   <span
@@ -164,18 +164,16 @@ export default function AdminLayout() {
             </Avatar>
             <div className="flex flex-col min-w-0">
               <p className="text-xs font-semibold text-foreground truncate">
-                {user?.fullName || 'Admin User'}
+                {user?.fullName || user?.email}
               </p>
-              <p className="text-[11px] text-muted-foreground truncate">
-                {user?.email || 'admin@moldy.market'}
-              </p>
+              <p className="text-[11px] text-muted-foreground truncate">{user?.email}</p>
             </div>
           </div>
           <Button
             variant="ghost"
             size="icon-sm"
             onClick={handleLogout}
-            title="Log out"
+            aria-label={t('auth.signOut')}
             className="text-muted-foreground hover:text-destructive shrink-0"
           >
             <LogOut className="size-4" />
@@ -198,17 +196,13 @@ export default function AdminLayout() {
                 </div>
                 <span className="font-semibold text-foreground">Moldy Admin</span>
               </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setMobileMenuOpen(false)}
-              >
+              <Button variant="ghost" size="icon" onClick={() => setMobileMenuOpen(false)}>
                 <X className="size-5" />
               </Button>
             </div>
 
             <div className="mt-4 flex-1 space-y-1">
-              {NAV_ITEMS.map((item) => {
+              {navItems.map((item) => {
                 const Icon = item.icon
                 return (
                   <NavLink
@@ -226,7 +220,7 @@ export default function AdminLayout() {
                   >
                     <div className="flex items-center gap-3">
                       <Icon className="size-4" />
-                      <span>{item.title}</span>
+                      <span>{item.titleKey ? t(item.titleKey) : item.title}</span>
                     </div>
                   </NavLink>
                 )
@@ -239,7 +233,7 @@ export default function AdminLayout() {
                 className="w-full justify-start gap-2 text-destructive"
                 onClick={handleLogout}
               >
-                <LogOut className="size-4" /> Log out
+                <LogOut className="size-4" /> {t('auth.signOut')}
               </Button>
             </div>
           </div>
@@ -263,7 +257,7 @@ export default function AdminLayout() {
               <span>Admin</span>
               <ChevronRight className="size-3.5" />
               <span className="font-medium text-foreground">
-                {currentNav.title}
+                {currentNav.titleKey ? t(currentNav.titleKey) : currentNav.title}
               </span>
             </div>
           </div>
@@ -277,7 +271,7 @@ export default function AdminLayout() {
 
         {/* Main Content Area */}
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
-          <Outlet />
+          <Outlet context={user} />
         </main>
       </div>
     </div>

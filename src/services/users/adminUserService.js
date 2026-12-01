@@ -1,5 +1,7 @@
+import { apiClient } from '@/services/api/client'
+import { unwrap } from '@/services/api/unwrap'
 
-import apiServer from '@/services/api/api';
+const ADMIN_USERS_PATH = '/api/v1/admin/users'
 
 /**
  * @typedef {'ACTIVE' | 'LOCKED' | 'PENDING_VERIFICATION'} UserStatus
@@ -69,14 +71,17 @@ export const USER_ROLES = /** @type {const} */ (['USER', 'OWNER', 'STAFF', 'APPR
  * @returns {Promise<PagedResponse<AdminUserSummary>>}
  */
 
-export async function getAdminUsers({ keyword, status, role, page = 1, size = 20 } = {}, { signal } = {}) {
+export async function getAdminUsers(
+  { keyword, status, role, page = 1, size = 20 } = {},
+  { signal } = {},
+) {
   const params = { page, size, sort: 'createdAt,desc' }
   if (keyword?.trim()) params.keyword = keyword.trim()
   if (status) params.status = status
   if (role) params.role = role
 
-  const data = await apiServer.get('/admin/users', { params, signal })
-  return data ?? { content: [], page, size, hasNext: false, totalElements: 0 }
+  const response = await apiClient.get(ADMIN_USERS_PATH, { params, signal })
+  return unwrap(response)
 }
 
 /**
@@ -84,7 +89,10 @@ export async function getAdminUsers({ keyword, status, role, page = 1, size = 20
  * @returns {Promise<AdminUserDetail>}
  */
 export async function getAdminUserDetail(userId, { signal } = {}) {
-  return apiServer.get(`/admin/users/${userId}`, { signal })
+  const response = await apiClient.get(`${ADMIN_USERS_PATH}/${encodeURIComponent(userId)}`, {
+    signal,
+  })
+  return unwrap(response)
 }
 
 /**
@@ -92,8 +100,11 @@ export async function getAdminUserDetail(userId, { signal } = {}) {
  * @returns {Promise<UserStatusHistoryItem[]>}
  */
 export async function getAdminUserStatusHistory(userId, { signal } = {}) {
-  const data = await apiServer.get(`/admin/users/${userId}/status-history`, { signal })
-  return data ?? []
+  const response = await apiClient.get(
+    `${ADMIN_USERS_PATH}/${encodeURIComponent(userId)}/status-history`,
+    { signal },
+  )
+  return unwrap(response)
 }
 
 /**
@@ -102,7 +113,10 @@ export async function getAdminUserStatusHistory(userId, { signal } = {}) {
  * @returns {Promise<AdminUserDetail>}
  */
 export async function lockAdminUser(userId, { reason }) {
-  return apiServer.patch(`/admin/users/${userId}/lock`, { reason })
+  const response = await apiClient.patch(`${ADMIN_USERS_PATH}/${encodeURIComponent(userId)}/lock`, {
+    reason,
+  })
+  return unwrap(response)
 }
 
 /**
@@ -112,5 +126,9 @@ export async function lockAdminUser(userId, { reason }) {
  */
 export async function unlockAdminUser(userId, { note } = {}) {
   const body = note?.trim() ? { note: note.trim() } : {}
-  return apiServer.patch(`/admin/users/${userId}/unlock`, body)
+  const response = await apiClient.patch(
+    `${ADMIN_USERS_PATH}/${encodeURIComponent(userId)}/unlock`,
+    body,
+  )
+  return unwrap(response)
 }
