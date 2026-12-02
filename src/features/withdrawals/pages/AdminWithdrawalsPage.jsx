@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { CheckCircle2, RefreshCw, Search } from 'lucide-react'
+import { CheckCircle2, Download, RefreshCw, Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 
@@ -15,6 +15,7 @@ import {
   useAdminWithdrawals,
   useWithdrawalAction,
 } from '@/features/withdrawals/hooks/useAdminWithdrawals'
+import { downloadCsv, formatCsvDateTime, toCsvNumber } from '@/lib/csvExport'
 import { cn } from '@/lib/utils'
 import { getApiErrorMessage } from '@/services/api/apiErrorMessage'
 
@@ -98,6 +99,35 @@ export function AdminWithdrawalsPage() {
     setPendingAction(null)
   }
 
+  function handleExportCsv() {
+    if (filteredWithdrawals.length === 0) return
+    downloadCsv({
+      filenamePrefix: 'withdrawals',
+      columns: [
+        { header: t('withdrawals.csv.id'), value: (row) => row.id },
+        { header: t('withdrawals.csv.walletId'), value: (row) => row.walletId },
+        { header: t('withdrawals.csv.bankName'), value: (row) => row.bankName },
+        { header: t('withdrawals.csv.bankAccountHolder'), value: (row) => row.bankAccountHolder },
+        {
+          header: t('withdrawals.csv.maskedBankAccountNumber'),
+          value: (row) => row.maskedBankAccountNumber,
+        },
+        { header: t('withdrawals.csv.amount'), value: (row) => toCsvNumber(row.amount) },
+        { header: t('withdrawals.csv.status'), value: (row) => row.status },
+        { header: t('withdrawals.csv.rejectionReason'), value: (row) => row.rejectionReason },
+        {
+          header: t('withdrawals.csv.requestedAt'),
+          value: (row) => formatCsvDateTime(row.requestedAt),
+        },
+        {
+          header: t('withdrawals.csv.processedAt'),
+          value: (row) => formatCsvDateTime(row.processedAt),
+        },
+      ],
+      rows: filteredWithdrawals,
+    })
+  }
+
   if (error?.status === 403) {
     return <ForbiddenState />
   }
@@ -109,19 +139,31 @@ export function AdminWithdrawalsPage() {
         title={t('withdrawals.title')}
         description={t('withdrawals.subtitle')}
         actions={
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => void refetch()}
-            disabled={isFetching}
-          >
-            <RefreshCw
-              aria-hidden="true"
-              className={cn('size-3.5', isFetching && 'animate-spin')}
-            />
-            {t('actions.refresh')}
-          </Button>
+          <>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleExportCsv}
+              disabled={isPending || filteredWithdrawals.length === 0}
+            >
+              <Download aria-hidden="true" className="size-3.5" />
+              {t('actions.exportCsv')}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void refetch()}
+              disabled={isFetching}
+            >
+              <RefreshCw
+                aria-hidden="true"
+                className={cn('size-3.5', isFetching && 'animate-spin')}
+              />
+              {t('actions.refresh')}
+            </Button>
+          </>
         }
       />
 

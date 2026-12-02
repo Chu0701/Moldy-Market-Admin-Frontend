@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMemo, useState } from 'react'
+import { Search, X } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useOutletContext, useSearchParams } from 'react-router'
 
@@ -26,6 +27,29 @@ import {
 
 const PAGE_SIZE = 20
 const MAX_PAGE = Math.floor(2_147_483_647 / PAGE_SIZE)
+const SEARCH_DEBOUNCE_MS = 400
+const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
+
+function parseFilters(searchParams) {
+  const requestedPage = Number(searchParams.get('page'))
+  const requestedCategoryId = searchParams.get('categoryId') ?? ''
+  return {
+    page:
+      Number.isInteger(requestedPage) && requestedPage >= 1 && requestedPage <= MAX_PAGE
+        ? requestedPage
+        : 1,
+    keyword: (searchParams.get('keyword') ?? '').trim(),
+    categoryId: UUID.test(requestedCategoryId) ? requestedCategoryId : '',
+  }
+}
+
+function buildSearchParams(next) {
+  const params = new URLSearchParams()
+  if (next.page > 1) params.set('page', String(next.page))
+  if (next.keyword) params.set('keyword', next.keyword)
+  if (next.categoryId) params.set('categoryId', next.categoryId)
+  return params
+}
 
 export default function ReferencePricesPage() {
   const { t, i18n } = useTranslation()
@@ -35,15 +59,22 @@ export default function ReferencePricesPage() {
   const [dialog, setDialog] = useState(null)
 
   const canView = profile?.permissions?.includes('ADMIN_PORTAL_ACCESS') === true
-  const requestedPage = Number(searchParams.get('page'))
-  const page =
-    Number.isInteger(requestedPage) && requestedPage >= 1 && requestedPage <= MAX_PAGE
-      ? requestedPage
-      : 1
+  const filters = parseFilters(searchParams)
+  const { page, keyword, categoryId } = filters
+
+  const [keywordInput, setKeywordInput] = useState(keyword)
+  const [prevKeyword, setPrevKeyword] = useState(keyword)
+  if (prevKeyword !== keyword) {
+    setPrevKeyword(keyword)
+    if (keywordInput.trim() !== keyword) {
+      setKeywordInput(keyword)
+    }
+  }
 
   const referencePrices = useQuery({
-    queryKey: ['admin', 'reference-prices', profile?.id, 'list', { page }],
-    queryFn: ({ signal }) => getAdminReferencePrices({ page, size: PAGE_SIZE, signal }),
+    queryKey: ['admin', 'reference-prices', profile?.id, 'list', { page, keyword, categoryId }],
+    queryFn: ({ signal }) =>
+      getAdminReferencePrices({ page, size: PAGE_SIZE, keyword, categoryId, signal }),
     enabled: canView,
   })
 
@@ -57,21 +88,40 @@ export default function ReferencePricesPage() {
   const categoryOptions = useMemo(() => flattenCategories(categories.data), [categories.data])
   const categoryMap = useMemo(() => buildCategoryNameMap(categories.data), [categories.data])
 
+  function updateFilters(patch) {
+    setSearchParams((prev) => {
+      const current = parseFilters(prev)
+      return buildSearchParams({ ...current, page: 1, ...patch })
+    })
+  }
+
+  function clearFilters() {
+    setKeywordInput('')
+    setSearchParams(new URLSearchParams())
+  }
+
+  useEffect(() => {
+    const trimmed = keywordInput.trim()
+    if (trimmed === keyword) return undefined
+    const timer = setTimeout(() => {
+      setSearchParams((prev) => {
+        const current = parseFilters(prev)
+        if (current.keyword === trimmed) return prev
+        return buildSearchParams({ ...current, page: 1, keyword: trimmed })
+      })
+    }, SEARCH_DEBOUNCE_MS)
+    return () => clearTimeout(timer)
+  }, [keywordInput, keyword, setSearchParams])
+
   const remove = useMutation({
     mutationFn: deleteReferencePrice,
     onSuccess: () => {
       const deletingLastOnPage = (referencePrices.data?.content?.length ?? 0) <= 1 && page > 1
       setDialog(null)
       void queryClient.invalidateQueries({ queryKey: ['admin', 'reference-prices', profile?.id] })
-      if (deletingLastOnPage) navigate(page - 1)
+      if (deletingLastOnPage) updateFilters({ page: page - 1 })
     },
   })
-
-  function navigate(nextPage) {
-    const params = new URLSearchParams()
-    if (nextPage > 1) params.set('page', String(nextPage))
-    setSearchParams(params)
-  }
 
   function handleSaved() {
     setDialog(null)
@@ -88,6 +138,7 @@ export default function ReferencePricesPage() {
   const rows = referencePrices.data?.content ?? []
   const currentPage = (referencePrices.data?.number ?? page - 1) + 1
   const hasNext = currentPage < (referencePrices.data?.totalPages ?? 0)
+  const hasActiveFilters = Boolean(keyword || categoryId)
 
   return (
     <section className="admin-page" aria-labelledby="reference-prices-heading">
@@ -105,6 +156,43 @@ export default function ReferencePricesPage() {
           </Button>
         }
       />
+
+      <div className="admin-toolbar">
+        <div className="admin-filter-group">
+          <select
+            aria-label={t('adminReferencePrices.filters.category')}
+            value={categoryId}
+            onChange={(event) => updateFilters({ categoryId: event.target.value })}
+            className="kn-input admin-select"
+          >
+            <option value="">{t('adminReferencePrices.filters.allCategories')}</option>
+            {categoryOptions.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+
+          {hasActiveFilters && (
+            <Button type="button" variant="outline" size="sm" onClick={clearFilters}>
+              <X aria-hidden="true" className="size-3.5" />
+              {t('actions.clearFilters')}
+            </Button>
+          )}
+        </div>
+
+        <div className="admin-search-wrap">
+          <Search aria-hidden="true" className="admin-search-icon" />
+          <input
+            type="search"
+            value={keywordInput}
+            onChange={(event) => setKeywordInput(event.target.value)}
+            aria-label={t('adminReferencePrices.searchPlaceholder')}
+            placeholder={t('adminReferencePrices.searchPlaceholder')}
+            className="kn-input admin-search-input"
+          />
+        </div>
+      </div>
 
       {referencePrices.isPending && <TableSkeleton columns={7} />}
       {referencePrices.isError && (
@@ -206,7 +294,7 @@ export default function ReferencePricesPage() {
             type="button"
             variant="outline"
             disabled={currentPage <= 1 || referencePrices.isFetching}
-            onClick={() => navigate(currentPage - 1)}
+            onClick={() => updateFilters({ page: currentPage - 1 })}
           >
             {t('adminReferencePrices.previous')}
           </Button>
@@ -215,7 +303,7 @@ export default function ReferencePricesPage() {
             type="button"
             variant="outline"
             disabled={!hasNext || currentPage >= MAX_PAGE || referencePrices.isFetching}
-            onClick={() => navigate(currentPage + 1)}
+            onClick={() => updateFilters({ page: currentPage + 1 })}
           >
             {t('adminReferencePrices.next')}
           </Button>

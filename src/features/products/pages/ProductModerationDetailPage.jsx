@@ -1,8 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { CheckCircle2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useParams } from 'react-router'
 
+import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { CopyableId } from '@/components/common/CopyableId'
 import { PageHeader } from '@/components/common/PageHeader'
 import { StatusBadge } from '@/components/common/StatusBadge'
@@ -16,7 +18,11 @@ import { useSession } from '@/features/auth/hooks/useSession'
 import { RemoveProductDialog } from '@/features/products/components/RemoveProductDialog'
 import { formatDateTime, formatVnd } from '@/lib/formatters'
 import { getApiErrorMessage } from '@/services/api/apiErrorMessage'
-import { getAdminProduct, removeAdminProduct } from '@/services/products/adminProductService'
+import {
+  getAdminProduct,
+  removeAdminProduct,
+  restoreAdminProduct,
+} from '@/services/products/adminProductService'
 
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 
@@ -29,6 +35,14 @@ export default function ProductModerationDetailPage() {
   const profileId = profile?.id
   const queryClient = useQueryClient()
   const [removalId, setRemovalId] = useState(null)
+  const [restoreId, setRestoreId] = useState(null)
+  const [successMessage, setSuccessMessage] = useState('')
+  const [prevProductId, setPrevProductId] = useState(productId)
+  if (prevProductId !== productId) {
+    setPrevProductId(productId)
+    setSuccessMessage('')
+  }
+
   const productsKey = ['admin', 'products', profileId]
   const detailKey = [...productsKey, 'detail', productId]
   const canModerate = profile?.permissions?.includes('PRODUCT_MODERATE') === true
@@ -50,6 +64,23 @@ export default function ProductModerationDetailPage() {
     },
     onError: (error, { id }) => {
       if (['PRODUCT_ALREADY_REMOVED', 'PRODUCT_STATUS_LOCKED'].includes(error?.code)) {
+        void queryClient.invalidateQueries({ queryKey: [...productsKey, 'detail', id] })
+        void queryClient.invalidateQueries({ queryKey: [...productsKey, 'list'] })
+      }
+    },
+  })
+
+  const restore = useMutation({
+    mutationFn: ({ id }) => restoreAdminProduct(id),
+    onSuccess: (updated, { id }) => {
+      if (!profileId || queryClient.getQueryData(meQueryKey)?.id !== profileId) return
+      queryClient.setQueryData([...productsKey, 'detail', id], updated)
+      setRestoreId((current) => (current === id ? null : current))
+      setSuccessMessage(t('adminProducts.restore.success', { title: updated?.title ?? '' }))
+      void queryClient.invalidateQueries({ queryKey: [...productsKey, 'list'] })
+    },
+    onError: (error, { id }) => {
+      if (['PRODUCT_NOT_REMOVED', 'CONCURRENT_MODIFICATION'].includes(error?.code)) {
         void queryClient.invalidateQueries({ queryKey: [...productsKey, 'detail', id] })
         void queryClient.invalidateQueries({ queryKey: [...productsKey, 'list'] })
       }
@@ -89,6 +120,7 @@ export default function ProductModerationDetailPage() {
 
   const product = detail.data
   const canRemove = product.status === 'ACTIVE'
+  const canRestore = product.status === 'REMOVED'
   const media = product.media?.map((item) => item.viewUrl).filter(Boolean) ?? []
   const photos = [...new Set(media.length ? media : (product.images ?? []))].filter(
     (url) => typeof url === 'string' && /^https?:\/\//i.test(url),
@@ -119,15 +151,37 @@ export default function ProductModerationDetailPage() {
                 disabled={detail.isFetching || remove.isPending}
                 onClick={() => {
                   remove.reset()
+                  setSuccessMessage('')
                   setRemovalId(product.id)
                 }}
               >
                 {t('adminProducts.remove.action')}
               </Button>
             )}
+            {canRestore && (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={detail.isFetching || restore.isPending}
+                onClick={() => {
+                  restore.reset()
+                  setSuccessMessage('')
+                  setRestoreId(product.id)
+                }}
+              >
+                {t('adminProducts.restore.action')}
+              </Button>
+            )}
           </>
         }
       />
+
+      {successMessage && (
+        <div role="status" className="admin-alert admin-alert-success">
+          <CheckCircle2 aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          <span>{successMessage}</span>
+        </div>
+      )}
 
       <div className="admin-card">
         <dl className="admin-dl">
@@ -165,6 +219,27 @@ export default function ProductModerationDetailPage() {
           onConfirm={(reason) => {
             if (!remove.isPending && canRemove && !detail.isFetching) {
               remove.mutate({ id: product.id, reason })
+            }
+          }}
+        />
+      )}
+
+      {restoreId === product.id && (
+        <ConfirmDialog
+          open
+          title={t('adminProducts.restore.title')}
+          description={t('adminProducts.restore.description', { title: product.title })}
+          confirmLabel={t('adminProducts.restore.confirm')}
+          confirmVariant="default"
+          confirmDisabled={!canRestore || detail.isFetching}
+          isSubmitting={restore.isPending}
+          errorMessage={restore.isError ? getApiErrorMessage(restore.error, t) : null}
+          onClose={() => {
+            if (!restore.isPending) setRestoreId(null)
+          }}
+          onConfirm={() => {
+            if (!restore.isPending && canRestore && !detail.isFetching) {
+              restore.mutate({ id: product.id })
             }
           }}
         />

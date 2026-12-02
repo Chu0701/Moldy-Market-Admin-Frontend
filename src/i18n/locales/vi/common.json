@@ -27,7 +27,10 @@
     "submitting": "Đang xử lý...",
     "close": "Đóng",
     "copied": "Đã sao chép",
-    "copyValue": "Sao chép {{value}}"
+    "copyValue": "Sao chép {{value}}",
+    "clearFilters": "Xóa bộ lọc",
+    "exportCsv": "Xuất CSV",
+    "exportingCsv": "Đang xuất CSV..."
   },
   "language": {
     "label": "Ngôn ngữ",
@@ -96,6 +99,8 @@
     "CATEGORY_HAS_LISTINGS": "Danh mục này đang được sản phẩm sử dụng.",
     "PRODUCT_RESERVED": "Sản phẩm đang được giữ chỗ cho một lượt thanh toán. Vui lòng thử lại sau.",
     "PRODUCT_ALREADY_REMOVED": "Sản phẩm này đã được gỡ.",
+    "PRODUCT_NOT_REMOVED": "Sản phẩm này không ở trạng thái đã gỡ.",
+    "PRODUCT_NOT_FOUND": "Không tìm thấy sản phẩm.",
     "PRODUCT_STATUS_LOCKED": "Trạng thái sản phẩm đã thay đổi. Chỉ bài đang bán mới có thể được gỡ.",
     "VALIDATION_ERROR": "Dữ liệu nhập chưa hợp lệ. Vui lòng kiểm tra lại.",
     "CONCURRENT_MODIFICATION": "Dữ liệu vừa thay đổi. Vui lòng tải lại và thử lại.",
@@ -187,6 +192,17 @@
       "reviewedBy": "Quản trị viên xử lý",
       "reviewedAt": "Thời điểm xử lý",
       "decisionNote": "Ghi chú quyết định"
+    },
+    "csv": {
+      "id": "ID khiếu nại",
+      "orderId": "ID đơn hàng",
+      "orderCode": "Mã đơn",
+      "firstItemTitle": "Sản phẩm",
+      "reason": "Lý do",
+      "totalAmount": "Giá trị đơn (VND)",
+      "status": "Trạng thái",
+      "decisionNote": "Ghi chú quyết định",
+      "createdAt": "Ngày tạo"
     }
   },
   "withdrawals": {
@@ -256,6 +272,18 @@
       "complete": "Đã xác nhận hoàn tất yêu cầu rút tiền #{{id}}.",
       "reject": "Đã từ chối yêu cầu rút tiền #{{id}} và hoàn tiền về ví.",
       "fail": "Đã đánh dấu thất bại yêu cầu rút tiền #{{id}} và hoàn tiền về ví."
+    },
+    "csv": {
+      "id": "ID yêu cầu",
+      "walletId": "ID ví",
+      "bankName": "Ngân hàng",
+      "bankAccountHolder": "Chủ tài khoản",
+      "maskedBankAccountNumber": "Số tài khoản",
+      "amount": "Số tiền (VND)",
+      "status": "Trạng thái",
+      "rejectionReason": "Lý do từ chối / thất bại",
+      "requestedAt": "Thời điểm yêu cầu",
+      "processedAt": "Thời điểm xử lý"
     }
   },
   "vouchers": {
@@ -332,6 +360,11 @@
   },
   "adminStores": {
     "title": "Quản lý gian hàng",
+    "searchPlaceholder": "Tìm theo tên gian hàng...",
+    "filters": {
+      "status": "Lọc theo trạng thái",
+      "allStatuses": "Tất cả trạng thái"
+    },
     "name": "Tên gian hàng",
     "ownerId": "ID chủ gian hàng",
     "statusLabel": "Trạng thái",
@@ -383,6 +416,7 @@
   },
   "adminProducts": {
     "title": "Kiểm duyệt sản phẩm",
+    "searchPlaceholder": "Tìm theo tên sản phẩm...",
     "name": "Tên sản phẩm",
     "statusLabel": "Trạng thái",
     "allStatuses": "Tất cả trạng thái",
@@ -415,6 +449,13 @@
       "description": "Gỡ “{{title}}” khỏi danh sách đang bán?",
       "reasonRequired": "Vui lòng nhập lý do gỡ.",
       "reasonTooLong": "Lý do gỡ không được quá 500 ký tự."
+    },
+    "restore": {
+      "title": "Khôi phục sản phẩm",
+      "action": "Khôi phục bài",
+      "description": "Khôi phục “{{title}}” về trạng thái đang bán?",
+      "confirm": "Khôi phục bài",
+      "success": "Đã khôi phục sản phẩm “{{title}}”."
     }
   },
   "users": {
@@ -517,6 +558,11 @@
   },
   "adminOrders": {
     "title": "Đơn hàng",
+    "searchPlaceholder": "Tìm theo mã đơn...",
+    "fromDate": "Từ ngày",
+    "toDate": "Đến ngày",
+    "invalidDateRange": "Ngày bắt đầu phải nhỏ hơn hoặc bằng ngày kết thúc.",
+    "exportTruncated": "Chỉ xuất tối đa {{limit}} đơn hàng đầu tiên. Vui lòng thu hẹp bộ lọc để xuất đầy đủ.",
     "orderCode": "Mã đơn",
     "statusLabel": "Trạng thái",
     "totalAmount": "Tổng tiền",
@@ -594,6 +640,13 @@
       "confirm": "Xác nhận đã thu {{amount}} cho đơn {{code}}?",
       "success": "Đã ghi nhận thu COD.",
       "failed": "Không thể xác nhận đã thu COD. Vui lòng thử lại."
+    },
+    "csv": {
+      "id": "ID đơn hàng",
+      "orderCode": "Mã đơn",
+      "status": "Trạng thái",
+      "totalAmount": "Tổng tiền (VND)",
+      "createdAt": "Ngày tạo"
     }
   },
   "adminAppraisers": {
@@ -674,6 +727,11 @@
   "adminReferencePrices": {
     "title": "Giá tham chiếu",
     "subtitle": "Quản lý bảng giá tham chiếu theo danh mục, hãng và mẫu sản phẩm.",
+    "searchPlaceholder": "Tìm theo hãng hoặc mẫu sản phẩm...",
+    "filters": {
+      "category": "Lọc theo danh mục",
+      "allCategories": "Tất cả danh mục"
+    },
     "category": "Danh mục",
     "brand": "Hãng",
     "modelName": "Mẫu sản phẩm",

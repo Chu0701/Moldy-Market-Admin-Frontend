@@ -14,7 +14,7 @@ const active = { id: productId, title: 'Máy ảnh', status: 'ACTIVE', media: []
 const listKey = ['admin', 'products', 'admin-id', 'list', { page: 1, status: 'ACTIVE' }]
 const originalAdapter = apiClient.defaults.adapter
 
-function installAdapter({ remove, getProduct = () => active }) {
+function installAdapter({ remove, restore, getProduct = () => active }) {
   apiClient.defaults.adapter = async (config) => {
     let data
     if (config.url === '/api/v1/users/me') {
@@ -23,6 +23,8 @@ function installAdapter({ remove, getProduct = () => active }) {
       data = getProduct()
     } else if (config.url === detailPath + '/remove' && config.method === 'put') {
       data = await remove(config)
+    } else if (config.url === detailPath + '/restore' && config.method === 'put') {
+      data = await restore(config)
     } else {
       throw new Error('Unexpected request: ' + config.url)
     }
@@ -123,4 +125,61 @@ it('refreshes a changed product after a status conflict and prevents another rem
   await user.click(dialog.getByRole('button', { name: 'Hủy' }))
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   expect(screen.queryByRole('button', { name: 'Gỡ sản phẩm' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Khôi phục bài' })).not.toBeInTheDocument()
+})
+
+it('shows restore only for REMOVED products, skips on cancel, and updates detail after confirmed restore', async () => {
+  const removedProduct = {
+    ...active,
+    status: 'REMOVED',
+    removalReason: 'Vi phạm chính sách',
+  }
+  const restore = vi.fn(() => ({ ...active, status: 'ACTIVE', removalReason: null }))
+  installAdapter({ restore, getProduct: () => removedProduct })
+  const user = userEvent.setup()
+  const { queryClient } = renderWithProviders(<AppRoutes />, { route: '/products/' + productId })
+  queryClient.setQueryData(listKey, { content: [removedProduct], hasNext: false })
+
+  const restoreButton = await screen.findByRole('button', { name: 'Khôi phục bài' })
+  expect(screen.queryByRole('button', { name: 'Gỡ sản phẩm' })).not.toBeInTheDocument()
+
+  await user.click(restoreButton)
+  let dialog = within(screen.getByRole('dialog'))
+  expect(dialog.getByText(/Máy ảnh/)).toBeInTheDocument()
+  await user.click(dialog.getByRole('button', { name: 'Hủy' }))
+  expect(restore).not.toHaveBeenCalled()
+
+  await user.click(screen.getByRole('button', { name: 'Khôi phục bài' }))
+  dialog = within(screen.getByRole('dialog'))
+  await user.click(dialog.getByRole('button', { name: 'Khôi phục bài' }))
+
+  expect(await screen.findByRole('status')).toHaveTextContent('Đã khôi phục sản phẩm “Máy ảnh”.')
+  expect(screen.getByText('Đang bán')).toBeInTheDocument()
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Khôi phục bài' })).not.toBeInTheDocument()
+  expect(restore).toHaveBeenCalledOnce()
+  expect(queryClient.getQueryState(listKey).isInvalidated).toBe(true)
+})
+
+it('refreshes detail and list on 409 PRODUCT_NOT_REMOVED during restore', async () => {
+  let current = { ...active, status: 'REMOVED', removalReason: 'Vi phạm' }
+  const restore = vi.fn((config) => {
+    current = { ...active, status: 'ACTIVE', removalReason: null }
+    return conflict(config, 'PRODUCT_NOT_REMOVED')
+  })
+  installAdapter({ restore, getProduct: () => current })
+  const user = userEvent.setup()
+  const { queryClient } = renderWithProviders(<AppRoutes />, { route: '/products/' + productId })
+  queryClient.setQueryData(listKey, { content: [current], hasNext: false })
+
+  await user.click(await screen.findByRole('button', { name: 'Khôi phục bài' }))
+  const dialog = within(screen.getByRole('dialog'))
+  await user.click(dialog.getByRole('button', { name: 'Khôi phục bài' }))
+
+  expect(await dialog.findByRole('alert')).toHaveTextContent(
+    'Sản phẩm này không ở trạng thái đã gỡ.',
+  )
+  expect(await screen.findByText('Đang bán')).toBeInTheDocument()
+  expect(dialog.getByRole('button', { name: 'Khôi phục bài' })).toBeDisabled()
+  expect(queryClient.getQueryState(listKey).isInvalidated).toBe(true)
 })

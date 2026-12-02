@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
@@ -104,3 +104,74 @@ it.each(['/products', '/products/' + removed.id])(
     )
   },
 )
+
+it('debounces keyword search, sends keyword to Backend, and clears filters', async () => {
+  const requests = installAdapter(['PRODUCT_MODERATE'])
+  const user = userEvent.setup()
+  renderWithProviders(<AppRoutes />, { route: '/products?status=ACTIVE' })
+
+  await screen.findByRole('link', { name: active.title })
+  const searchInput = screen.getByRole('searchbox', { name: 'Tìm theo tên sản phẩm...' })
+  await user.type(searchInput, 'Leica')
+
+  await waitFor(
+    () => {
+      const listParams = requests.mock.calls
+        .map(([config]) => config)
+        .filter((config) => config.url === '/api/v1/products/admin')
+        .map((config) => config.params)
+      expect(listParams).toContainEqual({
+        page: 1,
+        size: 20,
+        status: 'ACTIVE',
+        keyword: 'Leica',
+      })
+    },
+    { timeout: 2000 },
+  )
+
+  await user.click(screen.getByRole('button', { name: 'Xóa bộ lọc' }))
+  expect(screen.getByLabelText('Trạng thái')).toHaveValue('')
+  expect(searchInput).toHaveValue('')
+  expect(screen.queryByRole('button', { name: 'Xóa bộ lọc' })).not.toBeInTheDocument()
+
+  await waitFor(() => {
+    const listParams = requests.mock.calls
+      .map(([config]) => config)
+      .filter((config) => config.url === '/api/v1/products/admin')
+      .map((config) => config.params)
+    expect(listParams).toContainEqual({ page: 1, size: 20 })
+  })
+})
+
+it('preserves status changed during keyword debounce window without clobbering filters', async () => {
+  const requests = installAdapter(['PRODUCT_MODERATE'])
+  const user = userEvent.setup()
+  renderWithProviders(<AppRoutes />, { route: '/products' })
+
+  await screen.findByRole('link', { name: active.title })
+  fireEvent.change(screen.getByRole('searchbox', { name: 'Tìm theo tên sản phẩm...' }), {
+    target: { value: 'Canon' },
+  })
+  await user.selectOptions(screen.getByLabelText('Trạng thái'), 'REMOVED')
+
+  await waitFor(
+    () => {
+      const listParams = requests.mock.calls
+        .map(([config]) => config)
+        .filter((config) => config.url === '/api/v1/products/admin')
+        .map((config) => config.params)
+      expect(listParams).toContainEqual({
+        page: 1,
+        size: 20,
+        status: 'REMOVED',
+        keyword: 'Canon',
+      })
+    },
+    { timeout: 2000 },
+  )
+
+  expect(screen.getByLabelText('Trạng thái')).toHaveValue('REMOVED')
+  const link = await screen.findByRole('link', { name: removed.title })
+  expect(link).toHaveAttribute('href', `/products/${removed.id}?status=REMOVED&keyword=Canon`)
+})

@@ -1,8 +1,9 @@
-import { screen } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, expect, it } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import AppRoutes from '@/app/router/AppRoutes'
+import * as csvExport from '@/lib/csvExport'
 import { clearAccessToken, setAccessToken } from '@/lib/tokenStorage'
 import { ApiError } from '@/services/api/ApiError'
 import { apiClient } from '@/services/api/client'
@@ -43,6 +44,7 @@ function order(orderCode, status) {
 beforeEach(() => setAccessToken('test-admin-token'))
 
 afterEach(() => {
+  vi.restoreAllMocks()
   apiClient.defaults.adapter = originalAdapter
   clearAccessToken()
 })
@@ -220,4 +222,125 @@ it('blocks detail requests when the profile lacks order access', async () => {
   renderWithProviders(<AppRoutes />, { route: '/orders/' + detailId })
   expect(await screen.findByRole('alert')).toHaveTextContent('Không đủ quyền truy cập')
   expect(requests).toBe(0)
+})
+
+it('filters by debounced keyword and date range, blocks invalid date range, and clears filters', async () => {
+  const user = userEvent.setup()
+  const requests = []
+  installAdapter((params) => {
+    requests.push(params)
+    return { content: [order('ORD-2026', 'CONFIRMED')], page: 1, size: 20, hasNext: false }
+  })
+
+  renderWithProviders(<AppRoutes />, { route: '/orders' })
+  expect(await screen.findByText('ORD-2026')).toBeInTheDocument()
+
+  fireEvent.change(screen.getByLabelText('Từ ngày'), { target: { value: '2026-11-10' } })
+  fireEvent.change(screen.getByLabelText('Đến ngày'), { target: { value: '2026-11-20' } })
+  await user.type(screen.getByRole('searchbox', { name: 'Tìm theo mã đơn...' }), 'ORD-2026')
+
+  await waitFor(
+    () => {
+      expect(requests).toContainEqual({
+        page: 1,
+        size: 20,
+        keyword: 'ORD-2026',
+        from: '2026-11-10',
+        to: '2026-11-20',
+      })
+    },
+    { timeout: 2000 },
+  )
+
+  const countBeforeInvalid = requests.length
+  fireEvent.change(screen.getByLabelText('Từ ngày'), { target: { value: '2026-11-25' } })
+  expect(
+    await screen.findByText('Ngày bắt đầu phải nhỏ hơn hoặc bằng ngày kết thúc.'),
+  ).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Xuất CSV' })).toBeDisabled()
+  expect(requests.length).toBe(countBeforeInvalid)
+
+  await user.click(screen.getByRole('button', { name: 'Xóa bộ lọc' }))
+  expect(await screen.findByText('ORD-2026')).toBeInTheDocument()
+  expect(screen.getByLabelText('Từ ngày')).toHaveValue('')
+  expect(screen.getByLabelText('Đến ngày')).toHaveValue('')
+  expect(screen.getByRole('searchbox', { name: 'Tìm theo mã đơn...' })).toHaveValue('')
+})
+
+it('exports multi-page filtered orders with deduplication and displays truncated banner at 50-page cap', async () => {
+  const user = userEvent.setup()
+  const downloadSpy = vi.spyOn(csvExport, 'downloadCsv').mockReturnValue('orders-mock.csv')
+  const exportPages = []
+
+  installAdapter((params) => {
+    if (params.size === 20) {
+      return { content: [order('ORD-1', 'SHIPPING')], page: 1, size: 20, hasNext: true }
+    }
+    exportPages.push(params)
+    const rows = [order(`ORD-P${params.page}`, 'SHIPPING')]
+    if (params.page === 2) {
+      rows.push(order('ORD-P1', 'SHIPPING'))
+    }
+    return {
+      content: rows,
+      page: params.page,
+      size: 100,
+      hasNext: true,
+    }
+  })
+
+  renderWithProviders(<AppRoutes />, { route: '/orders?status=SHIPPING' })
+  expect(await screen.findByText('ORD-1')).toBeInTheDocument()
+
+  await user.click(screen.getByRole('button', { name: 'Xuất CSV' }))
+
+  expect(await screen.findByRole('status')).toHaveTextContent(
+    'Chỉ xuất tối đa 5000 đơn hàng đầu tiên.',
+  )
+  expect(exportPages).toHaveLength(50)
+  expect(exportPages[0]).toEqual({ page: 1, size: 100, status: 'SHIPPING' })
+  expect(exportPages[49]).toEqual({ page: 50, size: 100, status: 'SHIPPING' })
+  expect(downloadSpy).toHaveBeenCalledOnce()
+  const payload = downloadSpy.mock.calls[0][0]
+  expect(payload.filenamePrefix).toBe('orders')
+  expect(payload.rows).toHaveLength(50)
+})
+
+it('preserves status selected immediately after typing keyword before debounce fires', async () => {
+  const user = userEvent.setup()
+  const requests = []
+  installAdapter((params) => {
+    requests.push(params)
+    return { content: [order('ORD-RACE', 'SHIPPING')], page: 1, size: 20, hasNext: false }
+  })
+
+  renderWithProviders(<AppRoutes />, { route: '/orders' })
+  expect(await screen.findByText('ORD-RACE')).toBeInTheDocument()
+
+  // Type keyword then immediately change status before 400ms debounce timer fires
+  fireEvent.change(screen.getByRole('searchbox', { name: 'Tìm theo mã đơn...' }), {
+    target: { value: 'ORD-RACE' },
+  })
+  await user.selectOptions(
+    screen.getByRole('combobox', { name: 'Lọc theo trạng thái' }),
+    'SHIPPING',
+  )
+
+  await waitFor(
+    () => {
+      expect(requests).toContainEqual({
+        page: 1,
+        size: 20,
+        status: 'SHIPPING',
+        keyword: 'ORD-RACE',
+      })
+    },
+    { timeout: 2000 },
+  )
+
+  expect(screen.getByRole('combobox', { name: 'Lọc theo trạng thái' })).toHaveValue('SHIPPING')
+  expect(screen.getByRole('link', { name: 'ORD-RACE' })).toHaveAttribute(
+    'href',
+    '/orders/ORD-RACE?status=SHIPPING&keyword=ORD-RACE',
+  )
 })

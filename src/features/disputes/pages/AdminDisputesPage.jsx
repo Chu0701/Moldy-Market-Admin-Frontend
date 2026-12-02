@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { RefreshCw, Search } from 'lucide-react'
+import { Download, RefreshCw, Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 
@@ -11,6 +11,7 @@ import { TableSkeleton } from '@/components/feedback/TableSkeleton'
 import { Button } from '@/components/ui/button'
 import { DisputeTable } from '@/features/disputes/components/DisputeTable'
 import { useAdminDisputes } from '@/features/disputes/hooks/useAdminDisputes'
+import { downloadCsv, formatCsvDateTime, toCsvNumber } from '@/lib/csvExport'
 import { cn } from '@/lib/utils'
 import { getApiErrorMessage } from '@/services/api/apiErrorMessage'
 import { isDisputeReviewable } from '@/services/disputes/adminDisputeService'
@@ -64,6 +65,28 @@ export function AdminDisputesPage() {
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
   }, [disputes, activeTab, search])
 
+  function handleExportCsv() {
+    if (filteredDisputes.length === 0) return
+    downloadCsv({
+      filenamePrefix: 'disputes',
+      columns: [
+        { header: t('disputes.csv.id'), value: (row) => row.id },
+        { header: t('disputes.csv.orderId'), value: (row) => row.orderId },
+        { header: t('disputes.csv.orderCode'), value: (row) => row.orderCode },
+        { header: t('disputes.csv.firstItemTitle'), value: (row) => row.firstItemTitle },
+        { header: t('disputes.csv.reason'), value: (row) => row.reason },
+        { header: t('disputes.csv.totalAmount'), value: (row) => toCsvNumber(row.totalAmount) },
+        { header: t('disputes.csv.status'), value: (row) => row.status },
+        { header: t('disputes.csv.decisionNote'), value: (row) => row.decisionNote },
+        {
+          header: t('disputes.csv.createdAt'),
+          value: (row) => formatCsvDateTime(row.createdAt),
+        },
+      ],
+      rows: filteredDisputes,
+    })
+  }
+
   if (error?.status === 403) {
     return <ForbiddenState />
   }
@@ -75,19 +98,31 @@ export function AdminDisputesPage() {
         title={t('disputes.title')}
         description={t('disputes.subtitle')}
         actions={
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => void refetch()}
-            disabled={isFetching}
-          >
-            <RefreshCw
-              aria-hidden="true"
-              className={cn('size-3.5', isFetching && 'animate-spin')}
-            />
-            {t('actions.refresh')}
-          </Button>
+          <>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleExportCsv}
+              disabled={isPending || filteredDisputes.length === 0}
+            >
+              <Download aria-hidden="true" className="size-3.5" />
+              {t('actions.exportCsv')}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void refetch()}
+              disabled={isFetching}
+            >
+              <RefreshCw
+                aria-hidden="true"
+                className={cn('size-3.5', isFetching && 'animate-spin')}
+              />
+              {t('actions.refresh')}
+            </Button>
+          </>
         }
       />
 

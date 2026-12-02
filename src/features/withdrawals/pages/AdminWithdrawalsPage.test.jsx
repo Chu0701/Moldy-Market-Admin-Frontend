@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { AdminWithdrawalsPage } from '@/features/withdrawals/pages/AdminWithdrawalsPage'
+import * as csvExport from '@/lib/csvExport'
 import { ApiError } from '@/services/api/ApiError'
 import * as withdrawalService from '@/services/withdrawals/adminWithdrawalService'
 import { renderWithProviders } from '@/test/testUtils'
@@ -134,5 +135,30 @@ describe('AdminWithdrawalsPage', () => {
 
     renderWithProviders(<AdminWithdrawalsPage />)
     expect(await screen.findByText('Không đủ quyền truy cập')).toBeInTheDocument()
+  })
+
+  it('exports only filtered withdrawals to CSV and disables export when filtered list is empty', async () => {
+    vi.mocked(withdrawalService.getAdminWithdrawals).mockResolvedValue(sampleWithdrawals)
+    const downloadSpy = vi.spyOn(csvExport, 'downloadCsv').mockReturnValue('withdrawals-mock.csv')
+    const user = userEvent.setup()
+
+    renderWithProviders(<AdminWithdrawalsPage />, { route: '/withdrawals?status=REQUESTED' })
+
+    expect(await screen.findByText('Vietcombank')).toBeInTheDocument()
+    const exportButton = screen.getByRole('button', { name: 'Xuất CSV' })
+    expect(exportButton).toBeEnabled()
+
+    await user.click(exportButton)
+    expect(downloadSpy).toHaveBeenCalledOnce()
+    const payload = downloadSpy.mock.calls[0][0]
+    expect(payload.filenamePrefix).toBe('withdrawals')
+    expect(payload.rows).toHaveLength(1)
+    expect(payload.rows[0].id).toBe(101)
+    const amountColumn = payload.columns.find((col) => col.value(payload.rows[0]) === 500000)
+    expect(amountColumn).toBeDefined()
+
+    await user.click(screen.getByRole('tab', { name: /Hoàn tất/i }))
+    expect(screen.getByRole('button', { name: 'Xuất CSV' })).toBeDisabled()
+    downloadSpy.mockRestore()
   })
 })

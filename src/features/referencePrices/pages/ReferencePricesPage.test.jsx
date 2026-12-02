@@ -122,7 +122,8 @@ it('opens from the sidebar, maps category names, and paginates Spring Pages', as
     'href',
     '/reference-prices',
   )
-  expect(await screen.findByText('Máy ảnh / Máy ảnh phim')).toBeInTheDocument()
+  const table = await screen.findByRole('table', { name: 'Giá tham chiếu' })
+  expect(await within(table).findByText('Máy ảnh / Máy ảnh phim')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'WH-1000XM5' })).toHaveAttribute(
     'href',
     '/reference-prices/' + itemId1,
@@ -302,4 +303,50 @@ it('confirms with model name, skips delete on cancel, and refreshes after 204 de
   )
   expect(await screen.findByText('Chưa có giá tham chiếu')).toBeInTheDocument()
   expect(remove).toHaveBeenCalledOnce()
+})
+
+it('filters by debounced keyword and categoryId, ignores invalid UUID, and preserves filters', async () => {
+  const user = userEvent.setup()
+  const { listRequests } = installAdapter({
+    loadPage: () => ({ number: 0, totalPages: 1, content: [makeItem()] }),
+  })
+
+  renderWithProviders(<AppRoutes />, { route: '/reference-prices?categoryId=not-a-uuid' })
+  expect(await screen.findByText('WH-1000XM5')).toBeInTheDocument()
+  expect(new URLSearchParams(listRequests[0]).has('categoryId')).toBe(false)
+
+  await user.selectOptions(
+    screen.getByRole('combobox', { name: 'Lọc theo danh mục' }),
+    childCategoryId,
+  )
+  await user.type(
+    screen.getByRole('searchbox', { name: 'Tìm theo hãng hoặc mẫu sản phẩm...' }),
+    'Sony',
+  )
+
+  await waitFor(
+    () => {
+      const parsed = listRequests.map((query) => Object.fromEntries(new URLSearchParams(query)))
+      expect(parsed).toContainEqual(
+        expect.objectContaining({
+          page: '1',
+          size: '20',
+          categoryId: childCategoryId,
+          keyword: 'Sony',
+        }),
+      )
+    },
+    { timeout: 2000 },
+  )
+
+  expect(screen.getByRole('link', { name: 'WH-1000XM5' })).toHaveAttribute(
+    'href',
+    `/reference-prices/${itemId1}?keyword=Sony&categoryId=${childCategoryId}`,
+  )
+
+  await user.click(screen.getByRole('button', { name: 'Xóa bộ lọc' }))
+  expect(screen.getByRole('combobox', { name: 'Lọc theo danh mục' })).toHaveValue('')
+  expect(screen.getByRole('searchbox', { name: 'Tìm theo hãng hoặc mẫu sản phẩm...' })).toHaveValue(
+    '',
+  )
 })

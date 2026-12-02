@@ -258,11 +258,15 @@
 
   /* --- Users management --- */
   .admin-filter-group {
-    @apply flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center;
+    @apply flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center;
   }
 
   .admin-select {
     @apply w-full sm:w-44;
+  }
+
+  .admin-date-input {
+    @apply w-full sm:w-40;
   }
 
   .admin-pagination {

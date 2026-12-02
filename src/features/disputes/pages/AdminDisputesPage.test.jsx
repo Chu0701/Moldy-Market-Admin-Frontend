@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { AdminDisputesPage } from '@/features/disputes/pages/AdminDisputesPage'
+import * as csvExport from '@/lib/csvExport'
 import { ApiError } from '@/services/api/ApiError'
 import * as disputeService from '@/services/disputes/adminDisputeService'
 import { renderWithProviders } from '@/test/testUtils'
@@ -148,5 +149,30 @@ describe('AdminDisputesPage', () => {
 
     expect(await screen.findByText('Không thể tải danh sách khiếu nại')).toBeInTheDocument()
     expect(screen.queryByText('raw server error')).not.toBeInTheDocument()
+  })
+
+  it('exports only filtered disputes to CSV and disables export when filtered list is empty', async () => {
+    vi.mocked(disputeService.getAdminDisputes).mockResolvedValue(sampleDisputes)
+    const downloadSpy = vi.spyOn(csvExport, 'downloadCsv').mockReturnValue('disputes-mock.csv')
+    const user = userEvent.setup()
+
+    renderWithProviders(<AdminDisputesPage />, { route: '/disputes?status=APPROVED' })
+
+    expect(await screen.findByText('ORD-1002')).toBeInTheDocument()
+    const exportButton = screen.getByRole('button', { name: 'Xuất CSV' })
+    expect(exportButton).toBeEnabled()
+
+    await user.click(exportButton)
+    expect(downloadSpy).toHaveBeenCalledOnce()
+    const payload = downloadSpy.mock.calls[0][0]
+    expect(payload.filenamePrefix).toBe('disputes')
+    expect(payload.rows).toHaveLength(1)
+    expect(payload.rows[0].id).toBe('disp-2')
+    const amountColumn = payload.columns.find((col) => col.value(payload.rows[0]) === 1200000)
+    expect(amountColumn).toBeDefined()
+
+    await user.click(screen.getByRole('tab', { name: /Đã hủy/i }))
+    expect(screen.getByRole('button', { name: 'Xuất CSV' })).toBeDisabled()
+    downloadSpy.mockRestore()
   })
 })

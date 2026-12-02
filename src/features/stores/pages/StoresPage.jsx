@@ -1,4 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
+import { Search, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router'
 
@@ -13,12 +15,36 @@ import { Button } from '@/components/ui/button'
 import { useSession } from '@/features/auth/hooks/useSession'
 import { formatDateTime } from '@/lib/formatters'
 import { getApiErrorMessage } from '@/services/api/apiErrorMessage'
-import { getAdminStores } from '@/services/stores/adminStoreService'
+import { getAdminStores, STORE_STATUSES } from '@/services/stores/adminStoreService'
+
+const DEFAULT_PAGE_SIZE = 20
+const SEARCH_DEBOUNCE_MS = 400
 
 function readPositiveInt(value, fallback, max) {
   if (!value || !/^\d+$/.test(value)) return fallback
   const number = Number(value)
   return number >= 1 && number <= max ? number : fallback
+}
+
+function parseFilters(searchParams) {
+  const size = readPositiveInt(searchParams.get('size'), DEFAULT_PAGE_SIZE, 100)
+  const page = readPositiveInt(searchParams.get('page'), 1, Math.floor(2_147_483_647 / size))
+  const requestedStatus = searchParams.get('status')
+  return {
+    size,
+    page,
+    status: STORE_STATUSES.includes(requestedStatus) ? requestedStatus : '',
+    keyword: (searchParams.get('keyword') ?? '').trim(),
+  }
+}
+
+function buildSearchParams(next) {
+  const nextParams = new URLSearchParams()
+  if (next.page > 1) nextParams.set('page', String(next.page))
+  if (next.size !== DEFAULT_PAGE_SIZE) nextParams.set('size', String(next.size))
+  if (next.status) nextParams.set('status', next.status)
+  if (next.keyword) nextParams.set('keyword', next.keyword)
+  return nextParams
 }
 
 export default function StoresPage() {
@@ -27,26 +53,98 @@ export default function StoresPage() {
   const { profileQuery } = useSession()
   const profile = profileQuery.data
   const canManage = profile?.permissions?.includes('USER_STORE_MANAGE') === true
-  const size = readPositiveInt(searchParams.get('size'), 20, 100)
-  const page = readPositiveInt(searchParams.get('page'), 1, Math.floor(2_147_483_647 / size))
+
+  const filters = parseFilters(searchParams)
+  const { size, page, status, keyword } = filters
+  const [keywordInput, setKeywordInput] = useState(keyword)
+  const [prevKeyword, setPrevKeyword] = useState(keyword)
+  if (prevKeyword !== keyword) {
+    setPrevKeyword(keyword)
+    if (keywordInput.trim() !== keyword) {
+      setKeywordInput(keyword)
+    }
+  }
 
   const stores = useQuery({
-    queryKey: ['admin', 'stores', profile?.id, 'list', { page, size }],
-    queryFn: ({ signal }) => getAdminStores({ page, size, signal }),
+    queryKey: ['admin', 'stores', profile?.id, 'list', { page, size, keyword, status }],
+    queryFn: ({ signal }) => getAdminStores({ page, size, keyword, status, signal }),
     enabled: canManage,
   })
 
-  function changePage(nextPage) {
-    const next = new URLSearchParams(searchParams)
-    next.set('page', String(nextPage))
-    setSearchParams(next)
+  function updateFilters(patch) {
+    setSearchParams((prev) => {
+      const current = parseFilters(prev)
+      return buildSearchParams({ ...current, page: 1, ...patch })
+    })
   }
 
+  function clearFilters() {
+    setKeywordInput('')
+    setSearchParams((prev) => {
+      const current = parseFilters(prev)
+      const nextParams = new URLSearchParams()
+      if (current.size !== DEFAULT_PAGE_SIZE) nextParams.set('size', String(current.size))
+      return nextParams
+    })
+  }
+
+  useEffect(() => {
+    const trimmed = keywordInput.trim()
+    if (trimmed === keyword) return undefined
+    const timer = setTimeout(() => {
+      setSearchParams((prev) => {
+        const current = parseFilters(prev)
+        if (current.keyword === trimmed) return prev
+        return buildSearchParams({ ...current, page: 1, keyword: trimmed })
+      })
+    }, SEARCH_DEBOUNCE_MS)
+    return () => clearTimeout(timer)
+  }, [keywordInput, keyword, setSearchParams])
+
   if (!canManage || stores.error?.status === 403) return <ForbiddenState />
+
+  const hasActiveFilters = Boolean(keyword || status)
 
   return (
     <section className="admin-page" aria-labelledby="stores-heading">
       <PageHeader headingId="stores-heading" title={t('adminStores.title')} />
+
+      <div className="admin-toolbar">
+        <div className="admin-filter-group">
+          <select
+            aria-label={t('adminStores.filters.status')}
+            value={status}
+            onChange={(event) => updateFilters({ status: event.target.value })}
+            className="kn-input admin-select"
+          >
+            <option value="">{t('adminStores.filters.allStatuses')}</option>
+            {STORE_STATUSES.map((value) => (
+              <option key={value} value={value}>
+                {t(`adminStores.status.${value}`)}
+              </option>
+            ))}
+          </select>
+
+          {hasActiveFilters && (
+            <Button type="button" variant="outline" size="sm" onClick={clearFilters}>
+              <X aria-hidden="true" className="size-3.5" />
+              {t('actions.clearFilters')}
+            </Button>
+          )}
+        </div>
+
+        <div className="admin-search-wrap">
+          <Search aria-hidden="true" className="admin-search-icon" />
+          <input
+            type="search"
+            value={keywordInput}
+            onChange={(event) => setKeywordInput(event.target.value)}
+            aria-label={t('adminStores.searchPlaceholder')}
+            placeholder={t('adminStores.searchPlaceholder')}
+            className="kn-input admin-search-input"
+          />
+        </div>
+      </div>
 
       {stores.isPending && <TableSkeleton columns={4} />}
       {stores.isError && (
@@ -114,7 +212,7 @@ export default function StoresPage() {
               type="button"
               variant="outline"
               disabled={page <= 1 || stores.isFetching}
-              onClick={() => changePage(page - 1)}
+              onClick={() => updateFilters({ page: page - 1 })}
             >
               {t('adminStores.previous')}
             </Button>
@@ -123,7 +221,7 @@ export default function StoresPage() {
               type="button"
               variant="outline"
               disabled={!stores.data.hasNext || stores.isFetching}
-              onClick={() => changePage(page + 1)}
+              onClick={() => updateFilters({ page: page + 1 })}
             >
               {t('adminStores.next')}
             </Button>

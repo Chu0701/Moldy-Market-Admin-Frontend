@@ -1,12 +1,19 @@
 import { apiClient } from '@/services/api/client'
 import { unwrap } from '@/services/api/unwrap'
 
+export const STORE_STATUSES = ['ACTIVE', 'BLOCKED']
+
 /**
- * @param {{ page: number, size: number, signal?: AbortSignal }} options
+ * @param {{ page: number, size: number, keyword?: string, status?: string, signal?: AbortSignal }} options
  */
-export async function getAdminStores({ page, size, signal }) {
+export async function getAdminStores({ page, size, keyword, status, signal }) {
+  const params = { page, size, sort: 'createdAt,desc' }
+  const trimmedKeyword = keyword?.trim()
+  if (trimmedKeyword) params.keyword = trimmedKeyword
+  if (status) params.status = status
+
   const response = await apiClient.get('/api/v1/stores', {
-    params: { page, size, sort: 'createdAt,desc' },
+    params,
     signal,
   })
 

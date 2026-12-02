@@ -3,15 +3,25 @@ import { unwrap } from '@/services/api/unwrap'
 
 /**
  * Fetches paginated admin reference prices (Spring Page: 1-based request page, 0-based response number).
- * @param {{ page?: number, size?: number, signal?: AbortSignal }} [options]
+ * @param {{ page?: number, size?: number, keyword?: string, categoryId?: string, signal?: AbortSignal }} [options]
  */
-export async function getAdminReferencePrices({ page = 1, size = 20, signal } = {}) {
+export async function getAdminReferencePrices({
+  page = 1,
+  size = 20,
+  keyword,
+  categoryId,
+  signal,
+} = {}) {
   const params = new URLSearchParams({
     page: String(page),
     size: String(size),
     sort: 'updatedAt,desc',
   })
   params.append('sort', 'id,desc')
+
+  const trimmedKeyword = keyword?.trim()
+  if (trimmedKeyword) params.set('keyword', trimmedKeyword)
+  if (categoryId) params.set('categoryId', categoryId)
 
   const response = await apiClient.get('/api/admin/reference-prices', { params, signal })
   return unwrap(response)

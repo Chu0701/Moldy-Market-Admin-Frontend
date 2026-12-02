@@ -27,7 +27,10 @@
     "submitting": "Submitting...",
     "close": "Close",
     "copied": "Copied",
-    "copyValue": "Copy {{value}}"
+    "copyValue": "Copy {{value}}",
+    "clearFilters": "Clear filters",
+    "exportCsv": "Export CSV",
+    "exportingCsv": "Exporting CSV..."
   },
   "language": {
     "label": "Language",
@@ -96,6 +99,8 @@
     "CATEGORY_HAS_LISTINGS": "This category is still used by products.",
     "PRODUCT_RESERVED": "This product is reserved for checkout. Try again later.",
     "PRODUCT_ALREADY_REMOVED": "This product has already been removed.",
+    "PRODUCT_NOT_REMOVED": "This product is not in removed status.",
+    "PRODUCT_NOT_FOUND": "Product was not found.",
     "PRODUCT_STATUS_LOCKED": "The product status has changed. Only active listings can be removed.",
     "VALIDATION_ERROR": "Some fields are invalid. Please check your input.",
     "CONCURRENT_MODIFICATION": "This record changed while you were editing. Reload and try again.",
@@ -187,6 +192,17 @@
       "reviewedBy": "Reviewed by",
       "reviewedAt": "Reviewed at",
       "decisionNote": "Decision note"
+    },
+    "csv": {
+      "id": "Dispute ID",
+      "orderId": "Order ID",
+      "orderCode": "Order code",
+      "firstItemTitle": "Product",
+      "reason": "Reason",
+      "totalAmount": "Order amount (VND)",
+      "status": "Status",
+      "decisionNote": "Decision note",
+      "createdAt": "Created at"
     }
   },
   "withdrawals": {
@@ -256,6 +272,18 @@
       "complete": "Withdrawal #{{id}} marked as completed.",
       "reject": "Withdrawal #{{id}} rejected and funds returned to wallet.",
       "fail": "Withdrawal #{{id}} marked failed and funds returned to wallet."
+    },
+    "csv": {
+      "id": "Withdrawal ID",
+      "walletId": "Wallet ID",
+      "bankName": "Bank",
+      "bankAccountHolder": "Account holder",
+      "maskedBankAccountNumber": "Account number",
+      "amount": "Amount (VND)",
+      "status": "Status",
+      "rejectionReason": "Rejection / failure reason",
+      "requestedAt": "Requested at",
+      "processedAt": "Processed at"
     }
   },
   "vouchers": {
@@ -332,6 +360,11 @@
   },
   "adminStores": {
     "title": "Manage stores",
+    "searchPlaceholder": "Search by store name...",
+    "filters": {
+      "status": "Filter by status",
+      "allStatuses": "All statuses"
+    },
     "name": "Store name",
     "ownerId": "Store owner ID",
     "statusLabel": "Status",
@@ -383,6 +416,7 @@
   },
   "adminProducts": {
     "title": "Product moderation",
+    "searchPlaceholder": "Search by product title...",
     "name": "Product name",
     "statusLabel": "Status",
     "allStatuses": "All statuses",
@@ -415,6 +449,13 @@
       "description": "Remove “{{title}}” from active listings?",
       "reasonRequired": "Enter a removal reason.",
       "reasonTooLong": "The removal reason must be at most 500 characters."
+    },
+    "restore": {
+      "title": "Restore product",
+      "action": "Restore listing",
+      "description": "Restore “{{title}}” back to active listings?",
+      "confirm": "Restore listing",
+      "success": "Restored product “{{title}}”."
     }
   },
   "users": {
@@ -517,6 +558,11 @@
   },
   "adminOrders": {
     "title": "Orders",
+    "searchPlaceholder": "Search by order code...",
+    "fromDate": "From date",
+    "toDate": "To date",
+    "invalidDateRange": "Start date must be on or before end date.",
+    "exportTruncated": "Exported the first {{limit}} orders only. Narrow your filters to export all records.",
     "orderCode": "Order code",
     "statusLabel": "Status",
     "totalAmount": "Total",
@@ -594,6 +640,13 @@
       "confirm": "Confirm collection of {{amount}} for order {{code}}?",
       "success": "COD collection recorded.",
       "failed": "Could not confirm COD collection. Please try again."
+    },
+    "csv": {
+      "id": "Order ID",
+      "orderCode": "Order code",
+      "status": "Status",
+      "totalAmount": "Total amount (VND)",
+      "createdAt": "Created at"
     }
   },
   "adminAppraisers": {
@@ -674,6 +727,11 @@
   "adminReferencePrices": {
     "title": "Reference prices",
     "subtitle": "Manage reference prices by category, brand, and product model.",
+    "searchPlaceholder": "Search by brand or model...",
+    "filters": {
+      "category": "Filter by category",
+      "allCategories": "All categories"
+    },
     "category": "Category",
     "brand": "Brand",
     "modelName": "Model",
