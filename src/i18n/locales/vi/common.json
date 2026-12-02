@@ -726,5 +726,66 @@
       "createdAt": "Ngày tạo",
       "updatedBy": "Người cập nhật"
     }
+  },
+  "adminAnalytics": {
+    "title": "Thống kê kinh doanh & dòng tiền toàn sàn",
+    "subtitle": "Dữ liệu kỳ {{from}} đến {{to}} (giờ Việt Nam).",
+    "rangeLabel": "Chọn khoảng thời gian thống kê",
+    "ranges": {
+      "7d": "7 ngày",
+      "30d": "30 ngày",
+      "90d": "90 ngày"
+    },
+    "loadError": "Không tải được dữ liệu thống kê toàn sàn",
+    "emptySection": "Chưa có dữ liệu trong khoảng thời gian đã chọn.",
+    "ordersCount": "{{count}} đơn",
+    "kpi": {
+      "gmv": "Tổng giá trị giao dịch (GMV)",
+      "totalOrdersHint": "{{total}} đơn tạo mới · {{cancelled}} hủy/hết hạn",
+      "completedRevenue": "Doanh thu hoàn tất",
+      "aovHint": "{{completed}} đơn hoàn tất · TB {{aov}}/đơn",
+      "platformFee": "Phí nền tảng (Escrow)",
+      "disputedHint": "{{count}} đơn khiếu nại/hoàn tiền",
+      "marketplaceScale": "Quy mô sàn hoạt động",
+      "usersValue": "{{count}} người dùng",
+      "scaleHint": "+{{newUsers}} mới · {{stores}} shop · {{products}} sản phẩm"
+    },
+    "finance": {
+      "title": "Dòng tiền & ký quỹ hiện tại",
+      "escrowHeld": "Đang giữ ký quỹ (Escrow)",
+      "escrowDisputed": "Ký quỹ đang khiếu nại",
+      "pendingWithdrawals": "Chờ giải ngân rút tiền",
+      "completedWithdrawals": "Đã chi trả rút tiền",
+      "countHint": "{{count}} lệnh",
+      "escrowCapturedHint": "Đã tất toán ký quỹ: {{amount}}"
+    },
+    "trend": {
+      "title": "Xu hướng theo ngày",
+      "metricGroup": "Chọn chỉ số biểu đồ",
+      "chartAria": "Biểu đồ xu hướng theo ngày cho {{metric}}",
+      "empty": "Chưa có dữ liệu xu hướng theo ngày.",
+      "selectedSummary": "Ngày {{date}} · GMV {{gmv}} · Doanh thu {{revenue}} · {{orders}} đơn",
+      "metrics": {
+        "gmv": "GMV",
+        "completedRevenue": "Doanh thu",
+        "orderCount": "Số đơn"
+      }
+    },
+    "breakdown": {
+      "paymentMethods": "Cơ cấu phương thức thanh toán",
+      "orderStatuses": "Phân bổ trạng thái đơn hàng"
+    },
+    "paymentMethod": {
+      "ONLINE_BANKING": "Chuyển khoản (SePay)",
+      "COD": "Thanh toán khi nhận hàng (COD)"
+    },
+    "rankings": {
+      "topCategories": "Top danh mục theo doanh thu",
+      "topStores": "Top gian hàng theo doanh thu",
+      "category": "Danh mục",
+      "store": "Gian hàng",
+      "orders": "Đơn hoàn tất",
+      "revenue": "Doanh thu"
+    }
   }
 }

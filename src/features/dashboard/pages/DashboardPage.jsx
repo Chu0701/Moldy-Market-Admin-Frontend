@@ -5,6 +5,7 @@ import { Link, useOutletContext } from 'react-router'
 import { PageHeader } from '@/components/common/PageHeader'
 import { ForbiddenState } from '@/components/feedback/ForbiddenState'
 import { Button } from '@/components/ui/button'
+import { AdminAnalyticsSection } from '@/features/analytics/components/AdminAnalyticsSection'
 import { useAdminDisputes } from '@/features/disputes/hooks/useAdminDisputes'
 import { useAdminOrders } from '@/features/orders/hooks/useAdminOrders'
 import { useAdminWithdrawals } from '@/features/withdrawals/hooks/useAdminWithdrawals'
@@ -65,6 +66,7 @@ export default function DashboardPage() {
   const canViewOperations = profile?.permissions?.includes('ADMIN_PORTAL_ACCESS') === true
   const canReviewDisputes = profile?.permissions?.includes('DISPUTE_ADJUDICATE') === true
   const canApproveAppraisers = profile?.permissions?.includes('APPRAISER_APPROVE') === true
+  const canViewAnalytics = profile?.permissions?.includes('ANALYTICS_SYSTEM_VIEW') === true
 
   const orderOptions = {
     adminId: profile?.id,
@@ -83,7 +85,9 @@ export default function DashboardPage() {
   const disputes = useAdminDisputes({ enabled: canReviewDisputes })
   const withdrawals = useAdminWithdrawals({ enabled: canViewOperations })
 
-  if (!canViewOperations && !canReviewDisputes && !canApproveAppraisers) return <ForbiddenState />
+  if (!canViewOperations && !canReviewDisputes && !canApproveAppraisers && !canViewAnalytics) {
+    return <ForbiddenState />
+  }
 
   return (
     <section className="admin-page" aria-labelledby="dashboard-heading">
@@ -93,51 +97,55 @@ export default function DashboardPage() {
         description={t('dashboard.subtitle')}
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {canViewOperations && (
-          <>
+      {(canViewOperations || canApproveAppraisers || canReviewDisputes) && (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {canViewOperations && (
+            <>
+              <DashboardCountCard
+                title={t('dashboard.confirmedOrders')}
+                to="/orders?status=CONFIRMED"
+                query={confirmed}
+                count={confirmed.data?.totalElements}
+              />
+              <DashboardCountCard
+                title={t('dashboard.shippingOrders')}
+                to="/orders?status=SHIPPING"
+                query={shipping}
+                count={shipping.data?.totalElements}
+              />
+            </>
+          )}
+
+          {canApproveAppraisers && (
             <DashboardCountCard
-              title={t('dashboard.confirmedOrders')}
-              to="/orders?status=CONFIRMED"
-              query={confirmed}
-              count={confirmed.data?.totalElements}
+              title={t('dashboard.pendingAppraisers')}
+              to="/appraisers?status=PENDING"
+              query={pendingAppraisers}
+              count={pendingAppraisers.data?.totalElements}
             />
+          )}
+
+          {canReviewDisputes && (
             <DashboardCountCard
-              title={t('dashboard.shippingOrders')}
-              to="/orders?status=SHIPPING"
-              query={shipping}
-              count={shipping.data?.totalElements}
+              title={t('dashboard.reviewableDisputes')}
+              to="/disputes?status=PENDING"
+              query={disputes}
+              count={disputes.data?.filter(({ status }) => isDisputeReviewable(status)).length}
             />
-          </>
-        )}
+          )}
 
-        {canApproveAppraisers && (
-          <DashboardCountCard
-            title={t('dashboard.pendingAppraisers')}
-            to="/appraisers?status=PENDING"
-            query={pendingAppraisers}
-            count={pendingAppraisers.data?.totalElements}
-          />
-        )}
+          {canViewOperations && (
+            <DashboardCountCard
+              title={t('dashboard.requestedWithdrawals')}
+              to="/withdrawals?status=REQUESTED"
+              query={withdrawals}
+              count={withdrawals.data?.filter(({ status }) => status === 'REQUESTED').length}
+            />
+          )}
+        </div>
+      )}
 
-        {canReviewDisputes && (
-          <DashboardCountCard
-            title={t('dashboard.reviewableDisputes')}
-            to="/disputes?status=PENDING"
-            query={disputes}
-            count={disputes.data?.filter(({ status }) => isDisputeReviewable(status)).length}
-          />
-        )}
-
-        {canViewOperations && (
-          <DashboardCountCard
-            title={t('dashboard.requestedWithdrawals')}
-            to="/withdrawals?status=REQUESTED"
-            query={withdrawals}
-            count={withdrawals.data?.filter(({ status }) => status === 'REQUESTED').length}
-          />
-        )}
-      </div>
+      <AdminAnalyticsSection adminId={profile?.id} canView={canViewAnalytics} />
     </section>
   )
 }

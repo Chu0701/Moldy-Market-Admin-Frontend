@@ -726,5 +726,66 @@
       "createdAt": "Created at",
       "updatedBy": "Updated by"
     }
+  },
+  "adminAnalytics": {
+    "title": "Platform business & finance analytics",
+    "subtitle": "Period {{from}} to {{to}} (Asia/Ho_Chi_Minh).",
+    "rangeLabel": "Select analytics date range",
+    "ranges": {
+      "7d": "7 days",
+      "30d": "30 days",
+      "90d": "90 days"
+    },
+    "loadError": "Could not load platform analytics",
+    "emptySection": "No data recorded for the selected period.",
+    "ordersCount": "{{count}} orders",
+    "kpi": {
+      "gmv": "Gross merchandise value (GMV)",
+      "totalOrdersHint": "{{total}} orders created · {{cancelled}} cancelled/expired",
+      "completedRevenue": "Completed revenue",
+      "aovHint": "{{completed}} completed · Avg {{aov}}/order",
+      "platformFee": "Platform fee (Escrow)",
+      "disputedHint": "{{count}} disputed/refunded orders",
+      "marketplaceScale": "Active marketplace scale",
+      "usersValue": "{{count}} users",
+      "scaleHint": "+{{newUsers}} new · {{stores}} stores · {{products}} listings"
+    },
+    "finance": {
+      "title": "Current escrow & payout balances",
+      "escrowHeld": "Escrow held",
+      "escrowDisputed": "Escrow in dispute",
+      "pendingWithdrawals": "Pending withdrawals",
+      "completedWithdrawals": "Completed withdrawals",
+      "countHint": "{{count}} records",
+      "escrowCapturedHint": "Captured escrow total: {{amount}}"
+    },
+    "trend": {
+      "title": "Daily trend",
+      "metricGroup": "Select chart metric",
+      "chartAria": "Daily trend chart for {{metric}}",
+      "empty": "No daily trend data available.",
+      "selectedSummary": "{{date}} · GMV {{gmv}} · Revenue {{revenue}} · {{orders}} orders",
+      "metrics": {
+        "gmv": "GMV",
+        "completedRevenue": "Revenue",
+        "orderCount": "Orders"
+      }
+    },
+    "breakdown": {
+      "paymentMethods": "Payment method breakdown",
+      "orderStatuses": "Order status breakdown"
+    },
+    "paymentMethod": {
+      "ONLINE_BANKING": "Bank transfer (SePay)",
+      "COD": "Cash on delivery (COD)"
+    },
+    "rankings": {
+      "topCategories": "Top categories by revenue",
+      "topStores": "Top stores by revenue",
+      "category": "Category",
+      "store": "Store",
+      "orders": "Completed orders",
+      "revenue": "Revenue"
+    }
   }
 }
