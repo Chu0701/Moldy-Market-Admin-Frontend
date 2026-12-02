@@ -1,13 +1,18 @@
-import { useState } from 'react'
-import { Outlet, NavLink, useNavigate, useLocation } from 'react-router'
+import { useQuery } from '@tanstack/react-query'
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Outlet, NavLink, useLocation, useOutletContext } from 'react-router'
 import {
   LayoutDashboard,
   Users,
   Store,
   Package,
+  Tags,
+  CircleDollarSign,
+  BadgeCheck,
   ShoppingBag,
   AlertTriangle,
-  Wallet,
+  BanknoteArrowUp,
   TicketPercent,
   LogOut,
   Menu,
@@ -15,231 +20,335 @@ import {
   Shield,
   ChevronRight,
 } from 'lucide-react'
-import { useAuthStore } from '@/state/authStore'
-import { Button } from '@/components/ui/button'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-import { cn } from '@/lib/utils'
 
-const NAV_ITEMS = [
+import { LanguageSwitcher } from '@/components/common/LanguageSwitcher'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Button } from '@/components/ui/button'
+import { signOut } from '@/features/auth/adminSession'
+import { adminDisputeKeys } from '@/features/disputes/hooks/useAdminDisputes'
+import { adminWithdrawalKeys } from '@/features/withdrawals/hooks/useAdminWithdrawals'
+import { cn } from '@/lib/utils'
+import { isDisputeReviewable } from '@/services/disputes/adminDisputeService'
+
+const NAV_GROUPS = [
   {
-    title: 'Dashboard',
-    href: '/dashboard',
-    icon: LayoutDashboard,
-    badge: null,
+    id: 'overview',
+    labelKey: null,
+    items: [{ titleKey: 'nav.dashboard', href: '/dashboard', icon: LayoutDashboard }],
   },
   {
-    title: 'Users',
-    href: '/users',
-    icon: Users,
-    badge: null,
+    id: 'catalog',
+    labelKey: 'nav.groups.catalog',
+    items: [
+      { titleKey: 'nav.users', href: '/users', icon: Users },
+      { titleKey: 'nav.stores', href: '/stores', icon: Store },
+      { titleKey: 'nav.products', href: '/products', icon: Package },
+      { titleKey: 'adminCategories.title', href: '/categories', icon: Tags },
+      {
+        titleKey: 'nav.referencePrices',
+        href: '/reference-prices',
+        icon: CircleDollarSign,
+        permission: 'ADMIN_PORTAL_ACCESS',
+      },
+      {
+        titleKey: 'nav.appraisers',
+        href: '/appraisers',
+        icon: BadgeCheck,
+        permission: 'APPRAISER_APPROVE',
+        badgeKey: 'appraisers',
+      },
+    ],
   },
   {
-    title: 'Stores',
-    href: '/stores',
-    icon: Store,
-    badge: null,
+    id: 'operations',
+    labelKey: 'nav.groups.operations',
+    items: [
+      { titleKey: 'nav.orders', href: '/orders', icon: ShoppingBag, badgeKey: 'orders' },
+      {
+        titleKey: 'nav.disputes',
+        href: '/disputes',
+        icon: AlertTriangle,
+        badgeKey: 'disputes',
+        badgeTone: 'urgent',
+      },
+    ],
   },
   {
-    title: 'Products',
-    href: '/products',
-    icon: Package,
-    badge: null,
-  },
-  {
-    title: 'Orders',
-    href: '/orders',
-    icon: ShoppingBag,
-    badge: null,
-  },
-  {
-    title: 'Disputes',
-    href: '/disputes',
-    icon: AlertTriangle,
-    badge: 'Urgent',
-  },
-  {
-    title: 'Withdrawals',
-    href: '/withdrawals',
-    icon: Wallet,
-    badge: null,
-  },
-  {
-    title: 'Vouchers',
-    href: '/vouchers',
-    icon: TicketPercent,
-    badge: null,
+    id: 'finance',
+    labelKey: 'nav.groups.finance',
+    items: [
+      {
+        titleKey: 'nav.withdrawals',
+        href: '/withdrawals',
+        icon: BanknoteArrowUp,
+        badgeKey: 'withdrawals',
+        badgeTone: 'urgent',
+      },
+      { titleKey: 'nav.vouchers', href: '/vouchers', icon: TicketPercent },
+    ],
   },
 ]
 
+function BrandMark() {
+  return (
+    <span
+      aria-hidden="true"
+      className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        className="size-4.5"
+        stroke="currentColor"
+        strokeWidth="2.2"
+      >
+        <path d="M4 19V6.5L12 13l8-6.5V19" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </span>
+  )
+}
+
 export default function AdminLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const { user, logout } = useAuthStore()
-  const navigate = useNavigate()
+  const [isOnline, setIsOnline] = useState(() =>
+    typeof navigator === 'undefined' ? true : navigator.onLine,
+  )
+  const { t } = useTranslation()
+  const user = useOutletContext()
   const location = useLocation()
 
-  const handleLogout = () => {
-    logout()
-    navigate('/login')
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true)
+    const handleOffline = () => setIsOnline(false)
+    window.addEventListener('online', handleOnline)
+    window.addEventListener('offline', handleOffline)
+    return () => {
+      window.removeEventListener('online', handleOnline)
+      window.removeEventListener('offline', handleOffline)
+    }
+  }, [])
+
+  // Passively observe cached queue counters already fetched by Dashboard or list pages (zero extra HTTP calls).
+  const cachedConfirmedOrders = useQuery({
+    queryKey: [
+      'admin',
+      'orders',
+      user?.id,
+      'list',
+      { page: 1, size: 1, status: 'CONFIRMED', keyword: undefined, from: undefined, to: undefined },
+    ],
+    queryFn: () => null,
+    enabled: false,
+  })
+  const cachedPendingAppraisers = useQuery({
+    queryKey: ['admin', 'appraisers', user?.id, 'list', { page: 1, size: 1, status: 'PENDING' }],
+    queryFn: () => null,
+    enabled: false,
+  })
+  const cachedDisputes = useQuery({
+    queryKey: adminDisputeKeys.list(),
+    queryFn: () => null,
+    enabled: false,
+  })
+  const cachedWithdrawals = useQuery({
+    queryKey: adminWithdrawalKeys.list(),
+    queryFn: () => null,
+    enabled: false,
+  })
+
+  const queueCounts = {
+    orders: Number.isInteger(cachedConfirmedOrders.data?.totalElements)
+      ? cachedConfirmedOrders.data.totalElements
+      : 0,
+    appraisers: Number.isInteger(cachedPendingAppraisers.data?.totalElements)
+      ? cachedPendingAppraisers.data.totalElements
+      : 0,
+    disputes: Array.isArray(cachedDisputes.data)
+      ? cachedDisputes.data.filter((item) => isDisputeReviewable(item?.status)).length
+      : 0,
+    withdrawals: Array.isArray(cachedWithdrawals.data)
+      ? cachedWithdrawals.data.filter((item) => item?.status === 'REQUESTED').length
+      : 0,
   }
 
-  // Get current section title from URL
-  const currentNav = NAV_ITEMS.find((item) =>
-    location.pathname.startsWith(item.href),
-  ) || { title: 'Admin Portal' }
+  const navGroups = NAV_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter(
+      (item) => !item.permission || user?.permissions?.includes(item.permission),
+    ),
+  })).filter((group) => group.items.length > 0)
 
-  const initials = user?.fullName
-    ? user.fullName
-        .split(' ')
-        .map((n) => n[0])
-        .join('')
-        .slice(0, 2)
-        .toUpperCase()
-    : 'AD'
+  const navItems = navGroups.flatMap((group) => group.items)
 
-  return (
-    <div className="min-h-screen bg-muted/30 flex">
-      {/* Desktop Sidebar */}
-      <aside className="hidden md:flex md:w-64 md:flex-col fixed inset-y-0 z-30 border-r border-border bg-card">
-        {/* Brand header */}
-        <div className="h-16 flex items-center px-6 gap-3 border-b border-border">
-          <div className="size-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm shadow-xs">
-            MM
-          </div>
-          <div className="flex flex-col">
-            <span className="font-semibold text-sm leading-tight text-foreground font-heading">
-              Moldy Market
-            </span>
-            <span className="text-[11px] text-muted-foreground flex items-center gap-1">
-              <Shield className="size-3 text-emerald-600" /> Admin Workspace
-            </span>
-          </div>
-        </div>
+  const handleLogout = () => void signOut()
 
-        {/* Navigation items */}
-        <div className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
-          <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-            Core Modules
+  const currentNav = navItems.find((item) => location.pathname.startsWith(item.href)) || {
+    titleKey: 'nav.portal',
+  }
+
+  const displayName = user?.fullName || user?.email || t('nav.adminRoot')
+  const initials = displayName
+    .split(' ')
+    .filter(Boolean)
+    .map((n) => n[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase()
+
+  function renderNavGroups(onNavigate) {
+    return navGroups.map((group, groupIndex) => (
+      <div key={group.id} className={groupIndex > 0 ? 'mt-5' : undefined}>
+        {group.labelKey && (
+          <p className="mb-1.5 px-3 text-[11px] font-semibold tracking-wider text-muted-foreground/80 uppercase">
+            {t(group.labelKey)}
           </p>
-          {NAV_ITEMS.map((item) => {
+        )}
+        <div className="space-y-0.5">
+          {group.items.map((item) => {
             const Icon = item.icon
+            const badgeCount = item.badgeKey ? queueCounts[item.badgeKey] : 0
             return (
               <NavLink
                 key={item.href}
                 to={item.href}
+                onClick={onNavigate}
                 className={({ isActive }) =>
                   cn(
-                    'group flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                    'group flex h-9 items-center gap-2.5 rounded-lg px-3 text-sm font-medium transition-colors duration-150',
                     isActive
-                      ? 'bg-primary text-primary-foreground shadow-xs'
-                      : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                      ? 'bg-primary text-primary-foreground'
+                      : 'text-muted-foreground hover:bg-surface-subtle hover:text-foreground',
                   )
                 }
               >
-                <div className="flex items-center gap-3">
-                  <Icon className="size-4 shrink-0" />
-                  <span>{item.title}</span>
-                </div>
-                {item.badge && (
-                  <span
-                    className={cn(
-                      'text-[10px] font-semibold px-1.5 py-0.5 rounded-full',
-                      item.badge === 'Urgent'
-                        ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300'
-                        : 'bg-muted text-muted-foreground',
+                {({ isActive }) => (
+                  <>
+                    <Icon aria-hidden="true" strokeWidth={1.75} className="size-4 shrink-0" />
+                    <span className="min-w-0 flex-1 truncate">{t(item.titleKey)}</span>
+                    {badgeCount > 0 && (
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          'inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold tabular-nums',
+                          isActive
+                            ? 'bg-primary-foreground/20 text-primary-foreground'
+                            : item.badgeTone === 'urgent'
+                              ? 'bg-warning/15 text-warning'
+                              : 'bg-surface-subtle text-foreground',
+                        )}
+                      >
+                        {badgeCount > 99 ? '99+' : badgeCount}
+                      </span>
                     )}
-                  >
-                    {item.badge}
-                  </span>
+                  </>
                 )}
               </NavLink>
             )
           })}
         </div>
+      </div>
+    ))
+  }
 
-        {/* User footer & logout */}
-        <div className="p-4 border-t border-border flex items-center justify-between gap-3 bg-card">
-          <div className="flex items-center gap-3 overflow-hidden">
-            <Avatar className="size-9 bg-primary/10 text-primary font-semibold text-xs shrink-0">
+  return (
+    <div className="flex min-h-screen bg-background">
+      {/* Desktop Sidebar */}
+      <aside className="fixed inset-y-0 z-30 hidden border-r border-border bg-sidebar lg:flex lg:w-64 lg:flex-col">
+        <div className="flex h-16 items-center gap-3 border-b border-border px-5">
+          <BrandMark />
+          <div className="flex min-w-0 flex-col">
+            <span className="font-heading text-base leading-tight font-semibold text-foreground">
+              Moldy Market
+            </span>
+            <span className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
+              <Shield aria-hidden="true" className="size-3 shrink-0 text-success" />
+              <span className="truncate">{t('nav.workspace')}</span>
+            </span>
+          </div>
+        </div>
+
+        <nav aria-label={t('nav.ariaLabel')} className="flex-1 overflow-y-auto px-3 py-4">
+          {renderNavGroups(undefined)}
+        </nav>
+
+        <div className="flex items-center justify-between gap-3 border-t border-border bg-sidebar p-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <Avatar className="size-9 shrink-0 bg-surface-subtle text-xs font-medium text-foreground">
               <AvatarFallback>{initials}</AvatarFallback>
             </Avatar>
-            <div className="flex flex-col min-w-0">
-              <p className="text-xs font-semibold text-foreground truncate">
-                {user?.fullName || 'Admin User'}
-              </p>
-              <p className="text-[11px] text-muted-foreground truncate">
-                {user?.email || 'admin@moldy.market'}
-              </p>
+            <div className="flex min-w-0 flex-col">
+              <p className="truncate text-xs font-medium text-foreground">{displayName}</p>
+              <p className="truncate text-xs text-muted-foreground">{user?.email}</p>
             </div>
           </div>
           <Button
             variant="ghost"
             size="icon-sm"
             onClick={handleLogout}
-            title="Log out"
-            className="text-muted-foreground hover:text-destructive shrink-0"
+            aria-label={t('auth.signOut')}
+            className="shrink-0 text-muted-foreground hover:text-destructive"
           >
-            <LogOut className="size-4" />
+            <LogOut aria-hidden="true" className="size-4" />
           </Button>
         </div>
       </aside>
 
-      {/* Mobile Drawer */}
+      {/* Mobile & Tablet Drawer */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-40 md:hidden flex">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('nav.ariaLabel')}
+          className="fixed inset-0 z-40 flex lg:hidden"
+        >
           <div
-            className="fixed inset-0 bg-background/80 backdrop-blur-xs transition-opacity"
+            className="fixed inset-0 bg-foreground/30 backdrop-blur-[2px] transition-opacity"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="relative flex-1 flex flex-col max-w-xs w-full bg-card border-r border-border p-4 shadow-xl">
-            <div className="flex items-center justify-between pb-4 border-b border-border">
-              <div className="flex items-center gap-2">
-                <div className="size-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm">
-                  MM
+          <div className="relative flex w-full max-w-xs flex-1 flex-col border-r border-border bg-sidebar shadow-xl">
+            <div className="flex h-16 items-center justify-between border-b border-border px-4">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <BrandMark />
+                <div className="flex min-w-0 flex-col">
+                  <span className="font-heading text-base leading-tight font-semibold text-foreground">
+                    Moldy Market
+                  </span>
+                  <span className="truncate text-xs text-muted-foreground">
+                    {t('nav.workspace')}
+                  </span>
                 </div>
-                <span className="font-semibold text-foreground">Moldy Admin</span>
               </div>
               <Button
                 variant="ghost"
-                size="icon"
+                size="icon-sm"
+                aria-label={t('actions.close')}
                 onClick={() => setMobileMenuOpen(false)}
               >
-                <X className="size-5" />
+                <X aria-hidden="true" className="size-4" />
               </Button>
             </div>
 
-            <div className="mt-4 flex-1 space-y-1">
-              {NAV_ITEMS.map((item) => {
-                const Icon = item.icon
-                return (
-                  <NavLink
-                    key={item.href}
-                    to={item.href}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={({ isActive }) =>
-                      cn(
-                        'flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
-                        isActive
-                          ? 'bg-primary text-primary-foreground'
-                          : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-                      )
-                    }
-                  >
-                    <div className="flex items-center gap-3">
-                      <Icon className="size-4" />
-                      <span>{item.title}</span>
-                    </div>
-                  </NavLink>
-                )
-              })}
-            </div>
+            <nav aria-label={t('nav.ariaLabel')} className="flex-1 overflow-y-auto px-3 py-4">
+              {renderNavGroups(() => setMobileMenuOpen(false))}
+            </nav>
 
-            <div className="pt-4 border-t border-border">
+            <div className="space-y-3 border-t border-border p-4">
+              <div className="flex min-w-0 items-center gap-3">
+                <Avatar className="size-8 shrink-0 bg-surface-subtle text-xs font-medium text-foreground">
+                  <AvatarFallback>{initials}</AvatarFallback>
+                </Avatar>
+                <div className="flex min-w-0 flex-col">
+                  <p className="truncate text-xs font-medium text-foreground">{displayName}</p>
+                  <p className="truncate text-xs text-muted-foreground">{user?.email}</p>
+                </div>
+              </div>
               <Button
                 variant="outline"
+                size="sm"
                 className="w-full justify-start gap-2 text-destructive"
                 onClick={handleLogout}
               >
-                <LogOut className="size-4" /> Log out
+                <LogOut aria-hidden="true" className="size-4" /> {t('auth.signOut')}
               </Button>
             </div>
           </div>
@@ -247,37 +356,56 @@ export default function AdminLayout() {
       )}
 
       {/* Main Container */}
-      <div className="md:pl-64 flex flex-col flex-1 min-w-0">
-        {/* Top Navbar */}
-        <header className="h-16 sticky top-0 z-20 bg-background/90 backdrop-blur-xs border-b border-border flex items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              className="md:hidden"
-              onClick={() => setMobileMenuOpen(true)}
-            >
-              <Menu className="size-5" />
-            </Button>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <span>Admin</span>
-              <ChevronRight className="size-3.5" />
-              <span className="font-medium text-foreground">
-                {currentNav.title}
+      <div className="flex min-w-0 flex-1 flex-col lg:pl-64">
+        <header className="sticky top-0 z-20 h-16 border-b border-border bg-card/95 px-4 backdrop-blur-xs sm:px-6 lg:px-8">
+          <div className="mx-auto flex h-full w-full max-w-[1440px] items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-3">
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                className="shrink-0 lg:hidden"
+                aria-label={t('nav.openMenu')}
+                onClick={() => setMobileMenuOpen(true)}
+              >
+                <Menu aria-hidden="true" className="size-5" />
+              </Button>
+              <nav
+                aria-label={t('nav.breadcrumb')}
+                className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground"
+              >
+                <span className="shrink-0">{t('nav.adminRoot')}</span>
+                <ChevronRight aria-hidden="true" className="size-3.5 shrink-0" />
+                <span className="truncate font-medium text-foreground">
+                  {t(currentNav.titleKey)}
+                </span>
+              </nav>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2">
+              <LanguageSwitcher />
+              <span
+                className={cn(
+                  'hidden items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium sm:inline-flex',
+                  isOnline
+                    ? 'border-success/25 bg-success/10 text-success'
+                    : 'border-warning/30 bg-warning/10 text-warning',
+                )}
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'size-1.5 rounded-full',
+                    isOnline ? 'bg-success motion-safe:animate-pulse' : 'bg-warning',
+                  )}
+                />
+                {t(isOnline ? 'nav.liveGateway' : 'nav.reconnecting')}
               </span>
             </div>
           </div>
-
-          <div className="flex items-center gap-3">
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
-              Live Gateway
-            </span>
-          </div>
         </header>
 
-        {/* Main Content Area */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
-          <Outlet />
+        <main className="mx-auto w-full max-w-[1440px] flex-1 p-4 sm:p-6 lg:p-8">
+          <Outlet context={user} />
         </main>
       </div>
     </div>

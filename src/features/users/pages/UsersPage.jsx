@@ -26,7 +26,9 @@ export default function UsersPage() {
         <CardContent>
           <div className="rounded-lg border border-dashed border-border p-8 text-center text-muted-foreground">
             <p className="font-medium text-foreground">User Management Table Ready for Phase 2</p>
-            <p className="text-xs mt-1">Data fetching and status toggle actions will be wired up next.</p>
+            <p className="text-xs mt-1">
+              Data fetching and status toggle actions will be wired up next.
+            </p>
           </div>
         </CardContent>
       </Card>

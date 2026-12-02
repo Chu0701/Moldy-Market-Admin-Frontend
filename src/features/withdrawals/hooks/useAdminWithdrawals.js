@@ -13,10 +13,11 @@ export const adminWithdrawalKeys = {
   list: () => ['admin', 'withdrawals', 'list'],
 }
 
-export function useAdminWithdrawals() {
+export function useAdminWithdrawals({ enabled = true } = {}) {
   return useQuery({
     queryKey: adminWithdrawalKeys.list(),
     queryFn: ({ signal }) => getAdminWithdrawals({ signal }),
+    enabled,
   })
 }
 

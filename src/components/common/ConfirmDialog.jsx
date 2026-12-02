@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
  *   description?: string,
  *   confirmLabel: string,
  *   confirmVariant?: 'default' | 'destructive',
+ *   confirmDisabled?: boolean,
  *   isSubmitting?: boolean,
  *   errorMessage?: string | null,
  *   onConfirm: () => void,
@@ -24,6 +25,7 @@ export function ConfirmDialog({
   description,
   confirmLabel,
   confirmVariant = 'default',
+  confirmDisabled = false,
   isSubmitting = false,
   errorMessage,
   onConfirm,
@@ -83,7 +85,7 @@ export function ConfirmDialog({
           <Button
             type="button"
             variant={confirmVariant}
-            disabled={isSubmitting}
+            disabled={isSubmitting || confirmDisabled}
             onClick={onConfirm}
           >
             {isSubmitting ? t('actions.submitting') : confirmLabel}

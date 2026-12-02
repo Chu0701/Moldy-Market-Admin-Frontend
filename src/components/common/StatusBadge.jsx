@@ -3,6 +3,28 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 
 const TONE_MAP = {
+  product: { ACTIVE: 'success', HIDDEN: 'muted', SOLD: 'info', REMOVED: 'destructive' },
+  store: { ACTIVE: 'success', BLOCKED: 'destructive' },
+  user: { ACTIVE: 'success', LOCKED: 'destructive', PENDING_VERIFICATION: 'warning' },
+  order: {
+    PENDING_PAYMENT: 'warning',
+    PENDING_CONFIRMED: 'warning',
+    CONFIRMED: 'info',
+    SHIPPING: 'info',
+    DELIVERED: 'success',
+    COMPLETED: 'success',
+    CANCELLED: 'muted',
+    EXPIRED: 'muted',
+    DISPUTED: 'destructive',
+    REFUNDED: 'destructive',
+  },
+  appraiser: {
+    PENDING: 'warning',
+    ACTIVE: 'success',
+    SUSPENDED: 'destructive',
+    INACTIVE: 'muted',
+    REJECTED: 'destructive',
+  },
   dispute: {
     OPEN: 'warning',
     PENDING_APPROVAL: 'info',
@@ -28,29 +50,23 @@ const TONE_MAP = {
     PLATFORM: 'info',
     STORE: 'muted',
   },
-  user: {
-    ACTIVE: 'success',
-    LOCKED: 'destructive',
-    PENDING_VERIFICATION: 'warning',
-  },
-  store: {
-    ACTIVE: 'success',
-    BLOCKED: 'destructive',
-  },
 }
 
 const I18N_PREFIX = {
+  product: 'adminProducts.status',
+  store: 'adminStores.status',
+  user: 'users.status',
+  order: 'adminOrders.status',
+  appraiser: 'adminAppraisers.status',
   dispute: 'disputes.status',
   withdrawal: 'withdrawals.status',
   voucher: 'vouchers.status',
   issuer: 'vouchers.issuer',
-  user: 'users.status',
-  store: 'users.storeStatus',
 }
 
 /**
  * @param {{
- *   type: 'dispute' | 'withdrawal' | 'voucher' | 'issuer' | 'user' | 'store',
+ *   type: 'product' | 'store' | 'user' | 'order' | 'appraiser' | 'dispute' | 'withdrawal' | 'voucher' | 'issuer',
  *   value?: string | null,
  *   className?: string
  * }} props

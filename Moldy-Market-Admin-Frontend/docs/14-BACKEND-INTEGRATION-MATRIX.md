@@ -184,37 +184,45 @@ Danh sách đầy đủ nằm trong `ErrorCode.java`. Message của Backend là 
 
 ---
 
-## 4. Ma trận tính năng (Cập nhật 2026-11-22 — đồng bộ Backend `07ef520` + local)
+## 4. Ma trận tính năng (Cập nhật 2026-12-02 — đồng bộ Backend & Admin FE hiện hành)
 
-`Dùng bởi`: U = User Frontend, A = Admin Frontend. Toàn bộ dòng Admin FE hiện ở trạng thái `NOT_STARTED` (scaffold).
+`Dùng bởi`: U = User Frontend, A = Admin Frontend. *(Lịch sử: snapshot 2026-11-22 ghi nhận Admin FE ở trạng thái `NOT_STARTED` scaffold; các dòng dưới đã được cập nhật theo bằng chứng service & controller hiện hành.)*
 
 ### 4.1 Endpoints Admin MVP (`IMPLEMENTED` trên `main`)
 
 | Tính năng | Controller | Endpoint | Xác thực / permission | FE (A) |
 |---|---|---|---|---|
-| Đăng nhập / refresh / logout | `AuthController` | xem 3.1 (`X-Moldy-Auth: 1` + cookie) | công khai | `NOT_STARTED` |
-| Hồ sơ phiên hiện tại | `UserController` | `GET /api/v1/users/me` | đã đăng nhập (FE kiểm tra `roles.includes('ADMIN')`) | `NOT_STARTED` |
-| Quản lý user | `UserController` | `GET /api/v1/users` (`PagedResponse`), `GET /api/v1/users/{id}`, `PUT /api/v1/users/{id}/status` | `USER_STORE_MANAGE` | `NOT_STARTED` |
-| Quản lý store | `StoreController` | `GET /api/v1/stores` (`PagedResponse`), `GET /api/v1/stores/{id}`, `PUT /api/v1/stores/{id}/status` | `USER_STORE_MANAGE` | `NOT_STARTED` |
-| Kiểm duyệt sản phẩm | `ProductController` | `GET /api/v1/products/search`, `GET /api/v1/products/{id}`, `PUT /api/v1/products/{id}/remove` (`{ reason }`), `PUT /api/v1/products/{id}/restore` | `PRODUCT_MODERATE` (lưu ý: cần xác minh search công khai có trả `REMOVED/HIDDEN` không) | `NOT_STARTED` |
-| Quản lý danh mục | `CategoryController` | `GET /api/v1/categories`, `GET /{id}`, `POST`, `PUT /{id}`, `DELETE /{id}` (`204 Void`) | `CATEGORY_MANAGE` | `NOT_STARTED` |
+| Đăng nhập / refresh / logout | `AuthController` | xem 3.1 (`X-Moldy-Auth: 1` + cookie) | công khai (`POST /login`, `POST /refresh`, `POST /logout`) | `INTEGRATED` (`/login`, `adminSession.js`) |
+| Hồ sơ phiên hiện tại | `UserController` | `GET /api/v1/users/me` | đã đăng nhập (FE kiểm tra `roles.includes('ADMIN')`) | `INTEGRATED` (`ProtectedRoute`) |
+| Quản lý user | `AdminUserController` *(lịch sử: trước đây `UserController` `/api/v1/users`)* | `GET /api/v1/admin/users` (`PagedResponse`, lọc `keyword`, `status`, `role`), `GET /{id}`, `GET /{id}/status-history`, `PATCH /{id}/lock` (`{ reason }`), `PATCH /{id}/unlock` (`{ note? }`) | `USER_STORE_MANAGE`. Không bypass Email OTP cho `PENDING_VERIFICATION`. | `INTEGRATED` (`/users`, `/users/:userId`) |
+| Quản lý store | `StoreController` | `GET /api/v1/stores` (`PagedResponse`, lọc tùy chọn `keyword`, `status` = `ACTIVE`\|`BLOCKED`), `GET /api/v1/stores/admin/{id}`, `PUT /api/v1/stores/{id}/status` (`ACTIVE`/`BLOCKED`) | `USER_STORE_MANAGE`. Đồng bộ URL `?keyword=&status=&page=`. | `INTEGRATED` (`/stores`, `/stores/:storeId`) |
+| Kiểm duyệt sản phẩm | `ProductController` | `GET /api/v1/products/admin` (`PagedResponse`, lọc tùy chọn `status`, `keyword`), `GET /api/v1/products/{id}`, `PUT /api/v1/products/{id}/remove` (`{ reason }`), `PUT /api/v1/products/{id}/restore` | `PRODUCT_MODERATE` cho danh sách Admin và thao tác ghi. Chi tiết sản phẩm hỗ trợ cả gỡ bài (`ACTIVE`) và khôi phục bài (`REMOVED`, xử lý `409 PRODUCT_NOT_REMOVED` / `CONCURRENT_MODIFICATION`). | `INTEGRATED` (`/products`, `/products/:productId`) |
+| Quản lý danh mục | `CategoryController` | `GET /api/v1/categories`, `GET /{id}`, `POST`, `PUT /{id}`, `DELETE /{id}` (`204 Void`) | `GET` công khai; `POST/PUT/DELETE` yêu cầu `CATEGORY_MANAGE` | `INTEGRATED` (`/categories`) |
 
-### 4.2 Endpoints Admin sau MVP (đã merge trên `main` / local, cần Audit trước khi nối)
+### 4.2 Endpoints Admin sau MVP (đã đối chiếu controller & service hiện hành)
 
 | Tính năng | Controller | Endpoint | Xác thực quan sát được & Lưu ý | FE (A) |
 |---|---|---|---|---|
-| Giao hàng & thu COD | `OrderController` | `PATCH /api/v1/orders/admin/{orderId}/start-shipping`, `PATCH .../mark-delivered`, `POST .../cod-collected` | `@IsAdmin`; **chưa có API danh sách order toàn hệ thống** | `NOT_STARTED` |
-| Quản lý Appraiser | `AdminAppraiserController` | `GET /api/v1/admin/appraisers` (`status?`), `GET /pending`, `GET /{id}/status`, `PATCH /{id}/{approve,reject,suspend,resume}` | `@PreAuthorize("hasRole('ADMIN')")` (thay thế `/api/admin/appraisers` cũ) | `NOT_STARTED` |
-| Voucher hệ thống | `VoucherController` | `POST/GET /api/admin/vouchers`, `GET /api/admin/vouchers/{code}` | `@IsAdmin` | `NOT_STARTED` |
-| Reference Price | `ReferencePriceController` | `GET/POST /api/admin/reference-prices` (Spring `Page`), `GET/PUT/DELETE /{id}` | `@IsAdmin` | `NOT_STARTED` |
-| Escrow & Rút tiền | `EscrowController`, `WithdrawalController` | `/api/v1/escrows/{hold,orders/{id}/capture,orders/{id}/release}`, `PATCH /api/v1/withdrawals/{id}/{approve,complete,reject,fail}` | **B2 MỞ:** chỉ yêu cầu `authenticated()`, chưa có `@PreAuthorize` | `NOT_STARTED` |
+| Danh sách đơn hàng Admin | `AdminOrderController` | `GET /api/v1/admin/orders` | `ADMIN` + `ADMIN_PORTAL_ACCESS`. `page` tính từ 1, `size` mặc định 20 và tối đa 100; lọc tùy chọn `status`, `keyword`, `from`, `to` (`YYYY-MM-DD`, FE chặn khi `from > to`); hỗ trợ xuất CSV đối soát đa trang (`size=100`, tối đa 50 trang / 5.000 dòng, khử trùng theo `id`). | `INTEGRATED` (`/orders`) |
+| Chi tiết đơn hàng Admin | `AdminOrderController` | `GET /api/v1/admin/orders/{orderId}` | `ADMIN` + `ADMIN_PORTAL_ACCESS`. ID không tồn tại trả `404 ORDER_NOT_EXISTED`. | `INTEGRATED` (`/orders/:orderId`) |
+| Bắt đầu giao | `OrderController` | `PATCH /api/v1/orders/admin/{orderId}/start-shipping` | `ADMIN` + `ADMIN_PORTAL_ACCESS`. Đơn `CONFIRMED` chuyển sang `SHIPPING`. Gọi lại khi đang `SHIPPING` giữ mốc giao đã lưu. Trạng thái khác trả `400 INVALID_ORDER_STATE`. | `INTEGRATED` (`/orders/:orderId`) |
+| Đánh dấu đã giao | `OrderController` | `PATCH /api/v1/orders/admin/{orderId}/mark-delivered` | `ADMIN` + `ADMIN_PORTAL_ACCESS`. Đơn `SHIPPING` chuyển sang `DELIVERED` với COD, hoặc `COMPLETED` với chuyển khoản. Gọi lại khi đã giao hoặc hoàn tất giữ nguyên mốc giao. | `INTEGRATED` (`/orders/:orderId`) |
+| Thu COD | `OrderController` | `POST /api/v1/orders/admin/{orderId}/cod-collected` | `ADMIN` + `ADMIN_PORTAL_ACCESS`. Xác nhận thu tiền cho đơn COD đã giao còn chờ thanh toán. Khi đã thu, đơn chuyển sang `COMPLETED` và có `paidAt`. | `INTEGRATED` (`/orders/:orderId`) |
+| Danh sách Appraiser | `AdminAppraiserController` | `GET /api/v1/admin/appraisers` (`status?`) | `APPRAISER_APPROVE`. Request `page` bắt đầu từ 1. Phản hồi là Spring `Page` có `number` bắt đầu từ 0, `content` và `totalPages`. | `INTEGRATED` (`/appraisers`) |
+| Chi tiết Appraiser | `AdminAppraiserController` | `GET /api/v1/admin/appraisers/{id}` | `APPRAISER_APPROVE`. Trả `profile` cùng `rejectionReason`, `suspensionReason`, `suspensionUntil`. Không có hồ sơ trả `404 APPRAISER_NOT_FOUND`. | `INTEGRATED` (`/appraisers/:appraiserId`) |
+| Duyệt và cập nhật Appraiser | `AdminAppraiserController` | `PATCH /api/v1/admin/appraisers/{id}/{approve,reject,suspend,resume}` | `APPRAISER_APPROVE`. `PENDING`: duyệt hoặc từ chối ({rejectionReason}). `ACTIVE`: đình chỉ ({reason, suspensionUntil}). `SUSPENDED`: khôi phục. Lý do tối đa 2.000 ký tự. `suspensionUntil` là ISO instant trong tương lai hoặc `null`. Khôi phục bằng thao tác `resume`. | `INTEGRATED` (`/appraisers/:appraiserId`) |
+| Khiếu nại & hoàn tiền (Disputes) | `DisputeController` | `GET /api/v1/disputes/admin`, `GET /api/v1/disputes/admin/{id}`, `PATCH /api/v1/disputes/admin/{id}/review` (`{ decision, note }`) | `DISPUTE_ADJUDICATE`. Trả danh sách `DisputeSummaryResponse[]` (không phân trang); tab `PENDING` gồm `OPEN` và `PENDING_APPROVAL` đồng bộ URL `?status=`; hỗ trợ xuất CSV đối soát theo danh sách đã lọc. Chi tiết có `media[].viewUrl` (S3) fallback `imageUrls`. | `INTEGRATED` (`/disputes`, `/disputes/:disputeId`) |
+| Voucher hệ thống | `VoucherController` | `POST/GET /api/admin/vouchers`, `GET /api/admin/vouchers/{code}` | `VOUCHER_SYSTEM_MANAGE` *(lịch sử: trước đây ghi `@IsAdmin`)*. `GET` trả mảng `VoucherResponse[]`; tạo voucher hệ thống tự gán `issuer = PLATFORM`. | `INTEGRATED` (`/vouchers`) |
+| Reference Price | `ReferencePriceController` | `GET/POST /api/admin/reference-prices` (Spring `Page`, `page` request 1-based → `number` 0-based, lọc tùy chọn `keyword`, `categoryId`), `GET/PUT/DELETE /{id}` (DELETE trả `204` không body) | `ADMIN_PORTAL_ACCESS`. Đồng bộ URL `?keyword=&categoryId=&page=` (bỏ qua `categoryId` không phải UUID). Request tạo/sửa cần `categoryId`, `brand` (1–100), `modelName` (1–200), `referencePrice` (>0, tối đa 2 chữ số thập phân). Lưu ý Backend: `PUT` chỉ lưu `referencePrice`/`updatedAt`/`updatedBy` (không đổi `categoryId`/`brand`/`modelName`); `IllegalArgumentException` (trùng brand+model hoặc không tìm thấy `id`) hiện rơi về `500 INTERNAL_SERVER_ERROR`. | `INTEGRATED` (`/reference-prices`, `/reference-prices/:referencePriceId`) |
+| Rút tiền (Withdrawals) | `WithdrawalController` | `GET /api/v1/withdrawals/admin`, `PATCH /api/v1/withdrawals/{id}/{approve,complete,reject,fail}` | `ADMIN_PORTAL_ACCESS` *(lịch sử: B2 đã khóa quyền trên `WithdrawalController`; các thao tác `EscrowController` vẫn cần rà riêng)*. Danh sách trả `WithdrawalResponse[]`; tab trạng thái đồng bộ URL `?status=`; hỗ trợ xuất CSV đối soát theo danh sách đã lọc. | `INTEGRATED` (`/withdrawals`) |
+| Escrow | `EscrowController` | `/api/v1/escrows/{hold,orders/{id}/capture,orders/{id}/release}` | `ADMIN_PORTAL_ACCESS` *(lịch sử B2)* — thao tác ghi riêng lẻ chưa mở màn hình riêng; số dư tổng hợp ký quỹ và rút tiền đã đưa vào `AdminAnalyticsController`. | `NOT_STARTED` |
+| Thống kê & tài chính toàn sàn | `AdminAnalyticsController` | `GET /api/v1/admin/analytics/overview?from=YYYY-MM-DD&to=YYYY-MM-DD` | `ADMIN` + `ANALYTICS_SYSTEM_VIEW`. Mặc định 30 ngày (`Asia/Ho_Chi_Minh`, tối đa 366 ngày, sai khoảng trả `400 INVALID_REQUEST`). Trả `summary` (GMV, doanh thu hoàn tất, phí Escrow, AOV, quy mô user/store/product), `finance` (số dư Escrow & rút tiền), `dailyTrend` (zero-filled), cơ cấu thanh toán/trạng thái đơn, và top 5 danh mục/gian hàng. | `INTEGRATED` (`/dashboard`) |
 | File Storage (Presigned URL) | `FileController` | `/api/v1/files/{presigned-url,{id}/confirm,{id}/download-url,{id}}` | đã đăng nhập; trả **RAW JSON** (không bọc `ApiResponse`) | `NOT_STARTED` |
 
 ### 4.3 Chưa có API (`NOT_FOUND` / `REQUIRES_BUSINESS_CLARIFICATION`)
 
 | Tính năng | Trạng thái | Bằng chứng |
 |---|---|---|
-| Danh sách order toàn hệ thống cho admin | `NOT_FOUND` | Chỉ có `/orders/me` (buyer) và `/stores/{storeId}/orders` (store) |
 | Thống kê dashboard admin, báo cáo/vi phạm, cấu hình hệ thống | `NOT_FOUND` | Không có controller |
 | Yêu cầu và duyệt refund / dispute | `NOT_FOUND` / `REQUIRES_BUSINESS_CLARIFICATION` | `Refund` rỗng, `DisputeRequest` mới chỉ có entity |
 | Cập nhật trạng thái order và checkout group sau khi thanh toán thành công, và tự động hết hạn | `NOT_FOUND` | Chỉ `Payment` được cập nhật. `PaymentCompletedEvent` được phát nhưng không có listener nào. `CheckoutGroup.markPaid()` và `markExpired()` có định nghĩa nhưng không ai gọi. Không thấy job `@Scheduled` nào. Xem B12. |
@@ -362,12 +370,14 @@ OrderResponse {
 ```
 
 - `GET /api/v1/orders/me` trả `OrderResponse[]`, không phân trang, và trả **404 `ORDER_003`** khi rỗng (B13).
-- `GET /api/v1/orders/{orderId}` **không kiểm tra chủ sở hữu** (B11).
-- `POST /api/v1/orders/admin/{orderId}/cod-collected` (`@IsAdmin`): chỉ cho order đang `DELIVERED`, chuyển sang `COMPLETED`; order ở trạng thái khác trả `ORDER_009`.
+- `GET /api/v1/orders/{orderId}` chỉ cho người mua của đơn xem (B11).
+- `GET /api/v1/admin/orders` trả `ApiResponse<PagedResponse<AdminOrderSummaryResponse>>`. Mỗi dòng có `id`, `orderCode`, `status`, `totalAmount` và `createdAt`. Kết quả mới nhất hiện trước, dùng `id` để ổn định thứ tự khi thời điểm tạo trùng nhau. Kết quả rỗng trả `200` với `content: []`.
+- `GET /api/v1/admin/orders/{orderId}` trả `ApiResponse<AdminOrderDetailResponse>`. Chi tiết gồm mã đơn, trạng thái, tổng tiền, sản phẩm (`id`, `productName`, `unitPrice`, `quantity`), phương thức và trạng thái thanh toán, cùng các mốc `createdAt`, `confirmedAt`, `shippedAt`, `deliveredAt`, `paidAt`, `completedAt`, `cancelledAt`. Giá trị thanh toán có thể là `null`. Trạng thái COD được tính theo từng đơn khi nhiều đơn chung giao dịch.
+- `POST /api/v1/orders/admin/{orderId}/cod-collected` yêu cầu `ADMIN` và `ADMIN_PORTAL_ACCESS`. Đơn COD chưa thu phải đang `DELIVERED`, với checkout `PAY_ON_DELIVERY` và giao dịch `PENDING`. Đơn chưa giao trả `400 ORDER_NOT_DELIVERED`. Gọi lại với đơn COD đã thu giữ nguyên `paidAt`. Khi nhiều đơn chung giao dịch, giao dịch chỉ chuyển sang `SUCCESSFUL` sau khi thu tiền cho tất cả đơn còn phải thanh toán.
 
 **Enum (đã xác minh):**
 - `CheckoutGroupStatus`: `PENDING_PAYMENT`, `PAID`, `CANCELLED`, `EXPIRED`.
-- `OrderStatus`: `PENDING_PAYMENT`, `CONFIRMED`, `SHIPPING`, `DELIVERED`, `COMPLETED`, `CANCELLED`, `EXPIRED`, `DISPUTED`, `REFUNDED`.
+- `OrderStatus`: `PENDING_PAYMENT`, `PENDING_CONFIRMED`, `CONFIRMED`, `SHIPPING`, `DELIVERED`, `COMPLETED`, `CANCELLED`, `EXPIRED`, `DISPUTED`, `REFUNDED`.
 - `PaymentMethod`: `COD`, `ONLINE_BANKING`.
 - `PaymentStatus`: `PENDING`, `PROCESSING`, `SUCCESSFUL`, `FAILED`.
 
@@ -412,7 +422,7 @@ OrderResponse {
 | B8 | Các tài liệu thiết kế cho chat, offer, vòng đời order, payment/escrow và upload ảnh đều rỗng (0 byte) trên `main`. | Frontend không có contract viết sẵn cho các phần này. |
 | B9 | Tên class `UserProfileReSponse` bị viết sai chính tả. | Chỉ là thẩm mỹ, nội bộ, không ảnh hưởng JSON. |
 | B10 | Đăng ký đặt user ở `PENDING_VERIFICATION`, đăng nhập chỉ cho `ACTIVE`, và không có endpoint xác minh nào. Chỉ admin (qua `PUT /users/{id}/status`) hoặc tài khoản admin seed mới có `ACTIVE`. Team xác nhận ngày 2026-11-08. | User tự đăng ký xong không đăng nhập được. Frontend chưa thể làm luồng đăng ký rồi đăng nhập hoàn chỉnh. |
-| B11 | `GET /api/v1/orders/{orderId}` không kiểm tra người gọi có phải chủ order. Mọi user đã đăng nhập đều xem được order của người khác (tên, số điện thoại, địa chỉ nhận hàng). `GET /checkout-groups/{id}` và `GET /payments/{id}` thì có kiểm tra. | Lộ dữ liệu cá nhân. Backend cần sửa trước khi phát hành. |
+| B11 | `GET /api/v1/orders/{orderId}` từng thiếu kiểm tra người mua. `OrderService.getOrderById` hiện kiểm tra `requireBuyer` trước khi trả chi tiết. | Đã xử lý trên Backend local. |
 | B12 | Sau khi SePay báo thành công chỉ `Payment` đổi sang `SUCCESSFUL`. `PaymentCompletedEvent` không có listener, `CheckoutGroup.markPaid()` và `markExpired()` không được gọi, order vẫn `PENDING_PAYMENT`, và không có job hết hạn. | Team dự định gắn listener cho `PaymentCompletedEvent` (chưa có code, ghi nhận 2026-11-08). Cho đến khi đó được merge và ghi vào tài liệu này, Frontend chỉ tin được `paymentStatus` của payment, không tin `status` của order hay checkout group. |
 | B13 | `GET /api/v1/orders/me` trả 404 (`ORDER_003`) khi người mua chưa có order. | Trạng thái rỗng bị trả như lỗi. Frontend phải xử lý riêng. |
 | B14 | Checkout chưa giữ hay trừ tồn kho (`//todo`), chưa áp voucher, phí ship luôn 0. `ProductResponse` không có trường số lượng tồn nhưng checkout nhận `quantity` từ 1 đến 100 (team đã quyết định bỏ `quantity`, xem Q17). | Có thể bán trùng cùng một sản phẩm cho nhiều người. Cần cơ chế giữ hàng hoặc khoá sản phẩm khi đã có checkout. |
@@ -450,7 +460,7 @@ OrderResponse {
 
 Decision update sau khi Chu trả lời “duyệt 4 điểm” ngày 2026-11-21: MVP Admin theo thứ tự auth/ADMIN guard → users → stores → product moderation → categories; các module khác để sau contract audit. Chưa cho admin bypass email OTP để kích hoạt PENDING_VERIFICATION; admin UI không có action thay xác minh email. Đây là BUSINESS_APPROVED, chưa audit/sửa enforcement admin status endpoint trong task này. Appraiser bị chặn hàng của bản thân/shop sở hữu/shop đang làm staff, Backend implementation/test pending. Baseline sẽ review/tách commit và trình duyệt trước commit/push; chưa có shared baseline commit mới.
 
-Xem [HANDOFF-ADMIN-FRONTEND.md](HANDOFF-ADMIN-FRONTEND.md). Snapshot auth/token/OTP cũ trong tài liệu và AGENTS phải đọc cùng decision cập nhật: access token localStorage theo namespace từng app, refresh HttpOnly cookie Backend set; email OTP hợp lệ kích hoạt ngay, user tự login. Không mặc định admin duyệt mọi đăng ký mới. Đã đối chiếu scoped local Backend `dc11b09`: UserSummaryResponse không có roles, UpdateUserStatusRequest là {status}; PaginationConfig request Pageable 1-based và PagedResponse.page 1-based. OrderController hiện có @IsAdmin PATCH /api/v1/orders/admin/{orderId}/start-shipping, PATCH .../mark-delivered và POST .../cod-collected; chưa xác minh nguồn admin order-list/detail nên không dùng buyer/store API thay thế. Appraisal hiện là module requests/applications/invitations/assignments/reports/reviews, application không phải hồ sơ xin role Appraiser. Các ghi nhận source này chưa phải HTTP/security audit đầy đủ hoặc trạng thái Frontend INTEGRATED; cần cập nhật từng contract trong task triển khai. Không sửa Backend trong lần bàn giao.
+Xem [HANDOFF-ADMIN-FRONTEND.md](HANDOFF-ADMIN-FRONTEND.md). Snapshot auth/token/OTP cũ trong tài liệu và AGENTS phải đọc cùng decision cập nhật: access token localStorage theo namespace từng app, refresh HttpOnly cookie Backend set; email OTP hợp lệ kích hoạt ngay, user tự login. Không mặc định admin duyệt mọi đăng ký mới. Đã đối chiếu scoped local Backend `dc11b09`: UserSummaryResponse không có roles, UpdateUserStatusRequest là {status}; PaginationConfig request Pageable 1-based và PagedResponse.page 1-based. OrderController hiện có @IsAdmin PATCH /api/v1/orders/admin/{orderId}/start-shipping, PATCH .../mark-delivered và POST .../cod-collected; tại thời điểm đó chưa có xác minh admin order-list/detail. Danh sách và chi tiết đơn hàng Admin hiện đã nối theo mục 4.2. Appraisal hiện là module requests/applications/invitations/assignments/reports/reviews, application không phải hồ sơ xin role Appraiser. Các ghi nhận source này chưa phải HTTP/security audit đầy đủ hoặc trạng thái Frontend INTEGRATED; cần cập nhật từng contract trong task triển khai. Không sửa Backend trong lần bàn giao.
 
 - Cập nhật tài liệu này **trong cùng Pull Request** mỗi khi một branch Backend được merge hoặc một Frontend service được thêm.
 - Khi một dòng đổi trạng thái, ghi lại commit hoặc PR của Backend làm căn cứ.

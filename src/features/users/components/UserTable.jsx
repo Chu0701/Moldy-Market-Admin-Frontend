@@ -41,9 +41,10 @@ export function UserTable({ users, onLock, onUnlock }) {
                   </div>
                 </td>
                 <td className="whitespace-nowrap">{user.phone || '—'}</td>
-                <td className="text-xs">
-                  {(user.roles ?? []).map((role) => t(`users.roles.${role}`, { defaultValue: role })).join(', ') ||
-                    '—'}
+                <td className="whitespace-nowrap text-xs text-muted-foreground">
+                  {(user.roles ?? [])
+                    .map((role) => t(`users.roles.${role}`, { defaultValue: role }))
+                    .join(', ') || '—'}
                 </td>
                 <td>
                   <StatusBadge type="user" value={user.status} />
@@ -56,19 +57,32 @@ export function UserTable({ users, onLock, onUnlock }) {
                   <div className="flex justify-end gap-2">
                     {/* Backend tính sẵn canLock / canUnlock: admin, chính mình, user chờ OTP sẽ không có nút */}
                     {user.canLock && (
-                      <Button type="button" variant="destructive" size="sm" onClick={() => onLock(user)}>
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        size="sm"
+                        onClick={() => onLock(user)}
+                      >
                         <Lock aria-hidden="true" className="size-3.5" />
                         {t('users.actions.lock')}
                       </Button>
                     )}
                     {user.canUnlock && (
-                      <Button type="button" variant="outline" size="sm" onClick={() => onUnlock(user)}>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => onUnlock(user)}
+                      >
                         <LockOpen aria-hidden="true" className="size-3.5" />
                         {t('users.actions.unlock')}
                       </Button>
                     )}
                     <Button asChild variant="ghost" size="sm">
-                      <Link to={`/users/${user.id}`} aria-label={t('users.actions.viewNamed', { name: user.fullName })}>
+                      <Link
+                        to={`/users/${user.id}`}
+                        aria-label={t('users.actions.viewNamed', { name: user.fullName })}
+                      >
                         <ArrowUpRight aria-hidden="true" className="size-3.5" />
                       </Link>
                     </Button>

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { CheckCircle2, Plus, RefreshCw, Search } from 'lucide-react'
+import { Check, CheckCircle2, Copy, Plus, RefreshCw, Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { PageHeader } from '@/components/common/PageHeader'
@@ -28,10 +28,13 @@ export function AdminVouchersPage() {
   const [activeTab, setActiveTab] = useState('ALL')
   const [search, setSearch] = useState('')
   const [showCreateForm, setShowCreateForm] = useState(false)
-  const [successMessage, setSuccessMessage] = useState('')
+  const [createdCode, setCreatedCode] = useState('')
+  const [copiedCreatedCode, setCopiedCreatedCode] = useState(false)
 
   const { data: vouchers = [], isPending, isFetching, isError, error, refetch } = useAdminVouchers()
   const createMutation = useCreatePlatformVoucher()
+
+  const existingCodes = useMemo(() => vouchers.map((voucher) => voucher.code), [vouchers])
 
   const tabCounts = useMemo(() => {
     const counts = {}
@@ -55,10 +58,22 @@ export function AdminVouchersPage() {
   }, [vouchers, activeTab, search])
 
   async function handleCreateVoucher(payload) {
-    setSuccessMessage('')
+    setCreatedCode('')
+    setCopiedCreatedCode(false)
     const created = await createMutation.mutateAsync(payload)
     setShowCreateForm(false)
-    setSuccessMessage(t('vouchers.createSuccess', { code: created?.code ?? payload.code }))
+    setCreatedCode(created?.code ?? payload.code)
+  }
+
+  async function handleCopyCreatedCode() {
+    if (!createdCode || typeof navigator === 'undefined' || !navigator.clipboard) return
+    try {
+      await navigator.clipboard.writeText(createdCode)
+      setCopiedCreatedCode(true)
+      window.setTimeout(() => setCopiedCreatedCode(false), 1800)
+    } catch {
+      // Clipboard API may be unavailable in restricted contexts.
+    }
   }
 
   if (error?.status === 403) {
@@ -91,8 +106,8 @@ export function AdminVouchersPage() {
               size="sm"
               onClick={() => {
                 createMutation.reset()
-                setSuccessMessage('')
-                setShowCreateForm((prev) => !prev)
+                setCreatedCode('')
+                setShowCreateForm(true)
               }}
             >
               <Plus aria-hidden="true" className="size-3.5" />
@@ -102,15 +117,35 @@ export function AdminVouchersPage() {
         }
       />
 
-      {successMessage && (
-        <div role="status" className="admin-alert admin-alert-success">
-          <CheckCircle2 aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          <span>{successMessage}</span>
+      {createdCode && (
+        <div
+          role="status"
+          className="admin-alert admin-alert-success items-center justify-between gap-3"
+        >
+          <div className="flex items-center gap-2">
+            <CheckCircle2 aria-hidden="true" className="size-4 shrink-0" />
+            <span>{t('vouchers.createSuccess', { code: createdCode })}</span>
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => void handleCopyCreatedCode()}
+            className="h-7 shrink-0 border-success/30 bg-background/80 text-xs text-success hover:bg-background"
+          >
+            {copiedCreatedCode ? (
+              <Check aria-hidden="true" className="size-3.5" />
+            ) : (
+              <Copy aria-hidden="true" className="size-3.5" />
+            )}
+            <span>{t(copiedCreatedCode ? 'vouchers.copiedCode' : 'vouchers.copyCode')}</span>
+          </Button>
         </div>
       )}
 
       {showCreateForm && (
         <PlatformVoucherForm
+          existingCodes={existingCodes}
           isSubmitting={createMutation.isPending}
           submitError={createMutation.error}
           onSubmitVoucher={handleCreateVoucher}

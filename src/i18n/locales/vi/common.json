@@ -3,6 +3,21 @@
     "name": "Moldy Market Admin",
     "tagline": "Cổng quản trị sàn giao dịch đồ cũ ký quỹ."
   },
+  "auth": {
+    "signIn": "Đăng nhập quản trị",
+    "signingIn": "Đang đăng nhập…",
+    "signOut": "Đăng xuất",
+    "description": "Đăng nhập bằng tài khoản quản trị Moldy Market.",
+    "email": "Email",
+    "emailRequired": "Vui lòng nhập email.",
+    "emailInvalid": "Vui lòng nhập email hợp lệ.",
+    "password": "Mật khẩu",
+    "passwordRequired": "Vui lòng nhập mật khẩu.",
+    "showPassword": "Hiện mật khẩu",
+    "hidePassword": "Ẩn mật khẩu",
+    "signInError": "Không thể đăng nhập. Vui lòng thử lại.",
+    "sessionError": "Không thể kiểm tra phiên đăng nhập"
+  },
   "actions": {
     "buyNow": "Mua ngay",
     "save": "Lưu",
@@ -12,7 +27,10 @@
     "submitting": "Đang xử lý...",
     "close": "Đóng",
     "copied": "Đã sao chép",
-    "copyValue": "Sao chép {{value}}"
+    "copyValue": "Sao chép {{value}}",
+    "clearFilters": "Xóa bộ lọc",
+    "exportCsv": "Xuất CSV",
+    "exportingCsv": "Đang xuất CSV..."
   },
   "language": {
     "label": "Ngôn ngữ",
@@ -21,17 +39,44 @@
   },
   "nav": {
     "ariaLabel": "Điều hướng quản trị",
+    "breadcrumb": "Đường dẫn hiện tại",
     "openMenu": "Mở menu điều hướng",
+    "adminRoot": "Quản trị",
+    "portal": "Cổng quản trị",
+    "workspace": "Không gian quản trị",
+    "coreModules": "Phân hệ chính",
+    "groups": {
+      "overview": "Tổng quan",
+      "catalog": "Danh mục & Kiểm duyệt",
+      "operations": "Giao dịch & Hậu mãi",
+      "finance": "Tài chính & Khuyến mãi"
+    },
+    "liveGateway": "Kết nối trực tiếp",
+    "reconnecting": "Đang kết nối lại...",
     "dashboard": "Tổng quan",
+    "stores": "Gian hàng",
+    "products": "Sản phẩm",
     "disputes": "Khiếu nại & hoàn tiền",
     "withdrawals": "Duyệt rút tiền",
-    "vouchers": "Voucher toàn sàn",
-    "users": "Người dùng"
+    "vouchers": "Voucher",
+    "users": "Người dùng",
+    "orders": "Đơn hàng",
+    "appraisers": "Chuyên gia thẩm định",
+    "referencePrices": "Giá tham chiếu"
   },
   "dashboard": {
     "title": "Khu vực quản trị",
-    "subtitle": "Chọn một phân hệ bên dưới hoặc từ thanh điều hướng bên trái để thao tác.",
-    "openModule": "Mở màn hình"
+    "subtitle": "Theo dõi đơn hàng, khiếu nại và yêu cầu rút tiền cần xử lý.",
+    "openModule": "Mở màn hình",
+    "confirmedOrders": "Đơn chờ bắt đầu giao",
+    "shippingOrders": "Đơn đang giao",
+    "pendingAppraisers": "Hồ sơ thẩm định chờ duyệt",
+    "reviewableDisputes": "Khiếu nại chờ xử lý",
+    "requestedWithdrawals": "Yêu cầu rút tiền chờ duyệt",
+    "allClear": "Đã xử lý hết",
+    "backlogDays": "Chờ lâu nhất {{days}} ngày",
+    "countUnavailable": "Không tải được số liệu.",
+    "retryCount": "Thử lại: {{title}}"
   },
   "feedback": {
     "loading": "Đang tải trang...",
@@ -50,7 +95,25 @@
     "WALLET_006": "Trạng thái yêu cầu rút tiền không hợp lệ cho thao tác này.",
     "VOUCHER_001": "Không tìm thấy mã voucher.",
     "VOUCHER_002": "Mã voucher này đã tồn tại trong hệ thống.",
-    "INVALID_REQUEST": "Dữ liệu gửi lên chưa hợp lệ. Vui lòng kiểm tra lại."
+    "INVALID_REQUEST": "Dữ liệu gửi lên chưa hợp lệ. Vui lòng kiểm tra lại.",
+    "FE_ADMIN_REQUIRED": "Tài khoản này cần quyền quản trị viên để truy cập.",
+    "AUTH_001": "Email hoặc mật khẩu không đúng.",
+    "AUTH_003": "Tài khoản đã bị khóa.",
+    "AUTH_004": "Tài khoản đã bị vô hiệu hóa.",
+    "AUTH_008": "Tài khoản chưa xác minh email.",
+    "CATEGORY_NAME_ALREADY_EXISTS": "Tên này đã được dùng trong cùng cấp danh mục.",
+    "CATEGORY_PARENT_NOT_ROOT": "Vui lòng chọn một danh mục gốc làm danh mục cha.",
+    "CATEGORY_NOT_FOUND": "Không tìm thấy danh mục. Vui lòng tải lại danh sách.",
+    "CATEGORY_HAS_CHILDREN": "Danh mục này còn mục con. Hãy xử lý các mục con trước khi xóa.",
+    "CATEGORY_HAS_LISTINGS": "Danh mục này đang được sản phẩm sử dụng.",
+    "PRODUCT_RESERVED": "Sản phẩm đang được giữ chỗ cho một lượt thanh toán. Vui lòng thử lại sau.",
+    "PRODUCT_ALREADY_REMOVED": "Sản phẩm này đã được gỡ.",
+    "PRODUCT_NOT_REMOVED": "Sản phẩm này không ở trạng thái đã gỡ.",
+    "PRODUCT_NOT_FOUND": "Không tìm thấy sản phẩm.",
+    "PRODUCT_STATUS_LOCKED": "Trạng thái sản phẩm đã thay đổi. Chỉ bài đang bán mới có thể được gỡ.",
+    "VALIDATION_ERROR": "Dữ liệu nhập chưa hợp lệ. Vui lòng kiểm tra lại.",
+    "CONCURRENT_MODIFICATION": "Dữ liệu vừa thay đổi. Vui lòng tải lại và thử lại.",
+    "DATA_CONFLICT": "Dữ liệu bị trùng hoặc xung đột. Vui lòng kiểm tra lại."
   },
   "disputes": {
     "title": "Xử lý khiếu nại & hoàn tiền",
@@ -123,6 +186,7 @@
       "openEvidence": "Phóng to ảnh bằng chứng {{index}}",
       "evidenceAlt": "Ảnh bằng chứng số {{index}}",
       "evidencePreview": "Xem lớn ảnh bằng chứng",
+      "imageUnavailable": "Không tải được ảnh",
       "decisionFormTitle": "Ra quyết định xử lý",
       "decisionResultTitle": "Kết quả đã xử lý",
       "chooseDecision": "Chọn hướng giải quyết",
@@ -138,6 +202,17 @@
       "reviewedBy": "Quản trị viên xử lý",
       "reviewedAt": "Thời điểm xử lý",
       "decisionNote": "Ghi chú quyết định"
+    },
+    "csv": {
+      "id": "ID khiếu nại",
+      "orderId": "ID đơn hàng",
+      "orderCode": "Mã đơn",
+      "firstItemTitle": "Sản phẩm",
+      "reason": "Lý do",
+      "totalAmount": "Giá trị đơn (VND)",
+      "status": "Trạng thái",
+      "decisionNote": "Ghi chú quyết định",
+      "createdAt": "Ngày tạo"
     }
   },
   "withdrawals": {
@@ -207,10 +282,22 @@
       "complete": "Đã xác nhận hoàn tất yêu cầu rút tiền #{{id}}.",
       "reject": "Đã từ chối yêu cầu rút tiền #{{id}} và hoàn tiền về ví.",
       "fail": "Đã đánh dấu thất bại yêu cầu rút tiền #{{id}} và hoàn tiền về ví."
+    },
+    "csv": {
+      "id": "ID yêu cầu",
+      "walletId": "ID ví",
+      "bankName": "Ngân hàng",
+      "bankAccountHolder": "Chủ tài khoản",
+      "maskedBankAccountNumber": "Số tài khoản",
+      "amount": "Số tiền (VND)",
+      "status": "Trạng thái",
+      "rejectionReason": "Lý do từ chối / thất bại",
+      "requestedAt": "Thời điểm yêu cầu",
+      "processedAt": "Thời điểm xử lý"
     }
   },
   "vouchers": {
-    "title": "Quản lý voucher toàn sàn",
+    "title": "Quản lý voucher",
     "subtitle": "Theo dõi toàn bộ mã giảm giá trên hệ thống và phát hành voucher khuyến mãi của sàn.",
     "tabsLabel": "Lọc voucher theo đơn vị phát hành",
     "searchPlaceholder": "Tìm theo mã voucher...",
@@ -218,6 +305,8 @@
     "emptyTitle": "Chưa có voucher nào",
     "emptyDescription": "Hiện chưa có mã giảm giá nào khớp với bộ lọc đang chọn.",
     "createSuccess": "Đã phát hành voucher toàn sàn {{code}}.",
+    "copyCode": "Sao chép mã",
+    "copiedCode": "Đã sao chép",
     "maxDiscountCap": "Tối đa {{amount}}",
     "tabs": {
       "ALL": "Tất cả",
@@ -241,31 +330,64 @@
       "STORE": "Gian hàng"
     },
     "discountType": {
-      "PERCENT": "Giảm theo phần trăm (%)",
-      "FIXED": "Giảm số tiền cố định (VND)"
+      "PERCENT": "Theo phần trăm (%)",
+      "FIXED": "Số tiền cố định (VND)"
     },
     "status": {
       "ACTIVE": "Đang hoạt động",
-      "EXPIRED": "Hết hạn",
+      "EXPIRED": "Đã hết hạn",
       "OUT_OF_STOCK": "Hết lượt",
-      "INACTIVE": "Ngừng kích hoạt"
+      "INACTIVE": "Tạm dừng"
     },
     "form": {
       "title": "Phát hành voucher toàn sàn",
-      "subtitle": "Hệ thống sẽ tự động gắn phạm vi phát hành là Toàn sàn (PLATFORM).",
+      "subtitle": "Voucher phát hành tại đây áp dụng phạm vi Toàn sàn.",
+      "discardConfirm": "Bạn có thay đổi chưa lưu. Đóng biểu mẫu tạo voucher?",
+      "templatesLabel": "Mẫu nhanh",
+      "templates": {
+        "firstOrder10": "Giảm 10% đơn từ 200k",
+        "flat20k": "Giảm 20k đơn từ 150k",
+        "flat50k": "Giảm 50k đơn từ 500k"
+      },
+      "groups": {
+        "general": "Thông tin chung",
+        "discount": "Mức giảm giá",
+        "conditions": "Điều kiện & thời hạn"
+      },
       "codeLabel": "Mã voucher",
-      "codeHint": "Tối đa 50 ký tự, tự động chuyển in hoa.",
-      "codePlaceholder": "VD: MOLDY50K",
+      "codeHint": "Tối đa 50 ký tự, tự động viết hoa và bỏ khoảng trắng.",
+      "codePlaceholder": "MOLDY50K",
+      "randomCode": "Tạo mã",
       "discountTypeLabel": "Loại giảm giá",
       "discountValuePercentLabel": "Phần trăm giảm (%)",
       "discountValueFixedLabel": "Số tiền giảm (VND)",
       "quantityLabel": "Số lượt sử dụng",
       "expiredAtLabel": "Thời điểm hết hạn",
+      "quickExpiryLabel": "Chọn nhanh:",
+      "expiryPresets": {
+        "7d": "+7 ngày",
+        "30d": "+30 ngày",
+        "monthEnd": "Cuối tháng"
+      },
       "minOrderLabel": "Giá trị đơn tối thiểu (VND)",
       "optionalHint": "Không bắt buộc.",
       "maxDiscountLabel": "Giảm tối đa (VND)",
       "maxDiscountHint": "Chỉ áp dụng cho voucher giảm theo %.",
       "submit": "Tạo voucher"
+    },
+    "preview": {
+      "title": "Xem trước thẻ voucher",
+      "percentHeadline": "Giảm {{value}}%",
+      "fixedHeadline": "Giảm {{amount}}",
+      "placeholderHeadline": "Nhập mức giảm giá...",
+      "minOrder": "Đơn tối thiểu {{amount}}",
+      "noMinOrder": "Không yêu cầu đơn tối thiểu",
+      "quantity": "Giới hạn {{count}} lượt sử dụng",
+      "expiry": "HSD: {{date}}",
+      "noExpiry": "Chưa chọn thời điểm hết hạn",
+      "budgetLabel": "Chi phí tối đa dự kiến",
+      "budgetUncapped": "Chưa đặt mức giảm tối đa — nên giới hạn để kiểm soát ngân sách.",
+      "budgetPending": "Nhập mức giảm và số lượt để ước tính ngân sách."
     },
     "validation": {
       "codeRequired": "Vui lòng nhập mã voucher.",
@@ -279,6 +401,109 @@
       "expiredAtFuture": "Thời điểm hết hạn phải ở trong tương lai.",
       "minOrderNonNegative": "Đơn tối thiểu không được âm.",
       "maxDiscountPositive": "Mức giảm tối đa phải lớn hơn 0."
+    }
+  },
+  "adminStores": {
+    "title": "Quản lý gian hàng",
+    "subtitle": "Theo dõi hồ sơ gian hàng, chủ sở hữu và trạng thái hoạt động",
+    "searchPlaceholder": "Tìm theo tên gian hàng...",
+    "filters": {
+      "status": "Lọc theo trạng thái",
+      "allStatuses": "Tất cả trạng thái"
+    },
+    "name": "Tên gian hàng",
+    "ownerId": "ID chủ gian hàng",
+    "statusLabel": "Trạng thái",
+    "createdAt": "Ngày tạo",
+    "pickupAddress": "Địa chỉ lấy hàng",
+    "description": "Mô tả",
+    "loadError": "Không thể tải dữ liệu gian hàng",
+    "emptyTitle": "Không có gian hàng trên trang này",
+    "emptyDescription": "Quay lại trang trước nếu danh sách còn trang khác.",
+    "pagination": "Phân trang gian hàng",
+    "previous": "Trang trước",
+    "next": "Trang sau",
+    "page": "Trang {{page}}",
+    "back": "Về danh sách gian hàng",
+    "notFound": "Không tìm thấy gian hàng",
+    "notFoundDescription": "Kiểm tra đường dẫn hoặc chọn gian hàng từ danh sách.",
+    "block": "Chặn gian hàng",
+    "unblock": "Mở chặn gian hàng",
+    "blockConfirm": "Chặn {{name}}? Người mua sẽ không thể mở trang công khai của gian hàng.",
+    "unblockConfirm": "Mở chặn {{name}} và chuyển gian hàng về trạng thái đang hoạt động?",
+    "status": {
+      "ACTIVE": "Đang hoạt động",
+      "BLOCKED": "Đã chặn"
+    }
+  },
+  "adminCategories": {
+    "title": "Quản lý danh mục",
+    "subtitle": "Tổ chức cây danh mục sản phẩm cấp gốc và danh mục con trên sàn",
+    "loadError": "Không thể tải danh mục",
+    "emptyTitle": "Chưa có danh mục đang hoạt động",
+    "emptyDescription": "Danh mục đang hoạt động sẽ xuất hiện tại đây.",
+    "form": {
+      "create": "Thêm danh mục",
+      "edit": "Sửa danh mục",
+      "name": "Tên danh mục",
+      "description": "Mô tả",
+      "parent": "Danh mục cha",
+      "root": "Không có — tạo danh mục gốc",
+      "nameRequired": "Vui lòng nhập tên danh mục.",
+      "nameTooLong": "Tên danh mục không được quá 100 ký tự.",
+      "descriptionTooLong": "Mô tả không được quá 500 ký tự.",
+      "invalidParent": "Vui lòng chọn danh mục cha hợp lệ."
+    },
+    "remove": {
+      "action": "Xóa",
+      "actionLabel": "Xóa {{name}}",
+      "title": "Xóa danh mục",
+      "description": "Xóa “{{name}}” khỏi cây danh mục?"
+    }
+  },
+  "adminProducts": {
+    "title": "Kiểm duyệt sản phẩm",
+    "subtitle": "Rà soát tin đăng đang bán, gỡ tin vi phạm và khôi phục sản phẩm",
+    "searchPlaceholder": "Tìm theo tên sản phẩm...",
+    "name": "Tên sản phẩm",
+    "statusLabel": "Trạng thái",
+    "allStatuses": "Tất cả trạng thái",
+    "price": "Giá",
+    "createdAt": "Ngày đăng",
+    "loadError": "Không thể tải dữ liệu sản phẩm",
+    "emptyTitle": "Không có sản phẩm trên trang này",
+    "emptyDescription": "Thử chọn trạng thái khác hoặc quay lại trang trước.",
+    "pagination": "Phân trang sản phẩm",
+    "previous": "Trang trước",
+    "next": "Trang sau",
+    "page": "Trang {{page}}",
+    "back": "Về danh sách sản phẩm",
+    "notFound": "Không tìm thấy sản phẩm",
+    "notFoundDescription": "Kiểm tra đường dẫn hoặc chọn sản phẩm từ danh sách.",
+    "sellerId": "ID người bán",
+    "storeId": "ID gian hàng",
+    "description": "Mô tả",
+    "removalReason": "Lý do gỡ",
+    "photo": "Ảnh {{number}} của {{name}}",
+    "status": {
+      "ACTIVE": "Đang bán",
+      "HIDDEN": "Đã ẩn",
+      "SOLD": "Đã bán",
+      "REMOVED": "Đã gỡ"
+    },
+    "remove": {
+      "title": "Xác nhận gỡ sản phẩm",
+      "action": "Gỡ sản phẩm",
+      "description": "Gỡ “{{title}}” khỏi danh sách đang bán?",
+      "reasonRequired": "Vui lòng nhập lý do gỡ.",
+      "reasonTooLong": "Lý do gỡ không được quá 500 ký tự."
+    },
+    "restore": {
+      "title": "Khôi phục sản phẩm",
+      "action": "Khôi phục bài",
+      "description": "Khôi phục “{{title}}” về trạng thái đang bán?",
+      "confirm": "Khôi phục bài",
+      "success": "Đã khôi phục sản phẩm “{{title}}”."
     }
   },
   "users": {
@@ -377,6 +602,303 @@
       "historyTitle": "Lịch sử khóa / mở khóa",
       "historyEmpty": "Chưa có lịch sử.",
       "historyBy": "Bởi {{name}} · {{time}}"
+    }
+  },
+  "adminOrders": {
+    "title": "Đơn hàng",
+    "subtitle": "Tra cứu trạng thái vận chuyển, thu hộ COD và xuất dữ liệu đối soát",
+    "searchPlaceholder": "Tìm theo mã đơn...",
+    "fromDate": "Từ ngày",
+    "toDate": "Đến ngày",
+    "invalidDateRange": "Ngày bắt đầu phải nhỏ hơn hoặc bằng ngày kết thúc.",
+    "exportTruncated": "Chỉ xuất tối đa {{limit}} đơn hàng đầu tiên. Vui lòng thu hẹp bộ lọc để xuất đầy đủ.",
+    "orderCode": "Mã đơn",
+    "statusLabel": "Trạng thái",
+    "totalAmount": "Tổng tiền",
+    "createdAt": "Ngày tạo",
+    "statusFilter": "Lọc theo trạng thái",
+    "allStatuses": "Tất cả trạng thái",
+    "loadError": "Không tải được đơn hàng",
+    "emptyTitle": "Không có đơn hàng phù hợp",
+    "emptyDescription": "Thử chọn trạng thái khác hoặc quay về trang trước.",
+    "pagination": "Phân trang đơn hàng",
+    "previous": "Trang trước",
+    "next": "Trang sau",
+    "page": "Trang {{page}}",
+    "status": {
+      "PENDING_PAYMENT": "Chờ thanh toán",
+      "PENDING_CONFIRMED": "Chờ xác nhận",
+      "CONFIRMED": "Đã xác nhận",
+      "SHIPPING": "Đang giao",
+      "DELIVERED": "Đã giao",
+      "COMPLETED": "Hoàn tất",
+      "CANCELLED": "Đã hủy",
+      "EXPIRED": "Đã hết hạn",
+      "DISPUTED": "Đang tranh chấp",
+      "REFUNDED": "Đã hoàn tiền"
+    },
+    "detail": {
+      "back": "Quay lại đơn hàng",
+      "notFound": "Không tìm thấy đơn hàng",
+      "notFoundDescription": "Kiểm tra đường dẫn hoặc mở lại đơn từ danh sách.",
+      "loadError": "Không tải được chi tiết đơn hàng",
+      "unknownPayment": "Chưa có dữ liệu",
+      "paymentMethodLabel": "Phương thức thanh toán",
+      "paymentStatusLabel": "Trạng thái thanh toán",
+      "items": "Sản phẩm trong đơn",
+      "noItems": "Đơn hàng chưa có sản phẩm.",
+      "product": "Sản phẩm",
+      "quantity": "Số lượng",
+      "unitPrice": "Đơn giá",
+      "milestonesTitle": "Các mốc xử lý đơn",
+      "paymentMethod": {
+        "COD": "Thanh toán khi nhận hàng (COD)",
+        "ONLINE_BANKING": "Chuyển khoản"
+      },
+      "paymentStatus": {
+        "PENDING": "Chờ thanh toán",
+        "PROCESSING": "Đang xử lý",
+        "SUCCESSFUL": "Thanh toán thành công",
+        "FAILED": "Thanh toán thất bại"
+      },
+      "milestones": {
+        "createdAt": "Tạo đơn",
+        "confirmedAt": "Xác nhận đơn",
+        "shippedAt": "Bắt đầu giao",
+        "deliveredAt": "Giao thành công",
+        "paidAt": "Thanh toán",
+        "completedAt": "Hoàn tất đơn",
+        "cancelledAt": "Hủy đơn"
+      }
+    },
+    "shipping": {
+      "start": "Bắt đầu giao",
+      "confirm": "Xác nhận bắt đầu giao đơn {{code}}?",
+      "success": "Đã cập nhật đơn sang Đang giao.",
+      "stateChanged": "Trạng thái đơn đã đổi. Kiểm tra lại thông tin đơn.",
+      "failed": "Không thể bắt đầu giao. Vui lòng thử lại."
+    },
+    "delivery": {
+      "start": "Đánh dấu đã giao",
+      "confirm": "Xác nhận đơn {{code}} đã được giao?",
+      "success": "Đã ghi nhận giao hàng.",
+      "failed": "Không thể đánh dấu đã giao. Vui lòng thử lại."
+    },
+    "cod": {
+      "start": "Xác nhận đã thu COD",
+      "confirm": "Xác nhận đã thu {{amount}} cho đơn {{code}}?",
+      "success": "Đã ghi nhận thu COD.",
+      "failed": "Không thể xác nhận đã thu COD. Vui lòng thử lại."
+    },
+    "csv": {
+      "id": "ID đơn hàng",
+      "orderCode": "Mã đơn",
+      "status": "Trạng thái",
+      "totalAmount": "Tổng tiền (VND)",
+      "createdAt": "Ngày tạo"
+    }
+  },
+  "adminAppraisers": {
+    "title": "Chuyên gia thẩm định",
+    "subtitle": "Phê duyệt hồ sơ chuyên gia và quản lý trạng thái hoạt động thẩm định",
+    "fullName": "Họ và tên",
+    "email": "Email",
+    "statusLabel": "Trạng thái",
+    "completedAppraisals": "Lượt đã thẩm định",
+    "createdAt": "Ngày tạo",
+    "statusFilter": "Lọc theo trạng thái",
+    "allStatuses": "Tất cả trạng thái",
+    "loadError": "Không tải được danh sách chuyên gia",
+    "emptyTitle": "Không có hồ sơ phù hợp",
+    "emptyDescription": "Thử chọn trạng thái khác hoặc quay lại trang trước nếu có.",
+    "pagination": "Phân trang chuyên gia thẩm định",
+    "previous": "Trang trước",
+    "next": "Trang sau",
+    "page": "Trang {{page}}",
+    "status": {
+      "PENDING": "Chờ duyệt",
+      "ACTIVE": "Đang hoạt động",
+      "SUSPENDED": "Đình chỉ",
+      "INACTIVE": "Ngưng hoạt động",
+      "REJECTED": "Đã từ chối"
+    },
+    "detail": {
+      "title": "Chi tiết chuyên gia thẩm định",
+      "back": "Quay lại danh sách",
+      "notFound": "Không tìm thấy hồ sơ",
+      "notFoundDescription": "Kiểm tra đường dẫn hoặc chọn một hồ sơ trong danh sách.",
+      "loadError": "Không tải được chi tiết hồ sơ",
+      "unavailable": "Chưa có dữ liệu",
+      "verificationLabel": "Mức xác minh",
+      "verification": {
+        "UNVERIFIED": "Chưa xác minh",
+        "BASIC": "Cơ bản",
+        "ADVANCED": "Nâng cao"
+      },
+      "rating": "Điểm đánh giá",
+      "reviews": "Lượt đánh giá",
+      "bio": "Giới thiệu",
+      "categories": "Danh mục chuyên môn",
+      "noCategories": "Chưa có danh mục chuyên môn.",
+      "verifiedCategory": "Đã xác minh",
+      "unverifiedCategory": "Chưa xác minh",
+      "rejectionReason": "Lý do từ chối",
+      "suspensionReason": "Lý do đình chỉ",
+      "until": "Thời điểm kết thúc đình chỉ",
+      "untilHint": "Theo giờ trên thiết bị. Để trống nếu đình chỉ vô thời hạn. Admin dùng nút Khôi phục để kết thúc đình chỉ.",
+      "indefinite": "Vô thời hạn",
+      "reason": "Lý do",
+      "reasonRequired": "Nhập lý do.",
+      "reasonTooLong": "Lý do tối đa 2.000 ký tự.",
+      "futureDate": "Chọn thời điểm trong tương lai.",
+      "updated": "Đã cập nhật trạng thái hồ sơ.",
+      "stateChanged": "Trạng thái hồ sơ đã đổi. Hãy kiểm tra lại trước khi thao tác.",
+      "actionFailed": "Không thể cập nhật hồ sơ. Vui lòng thử lại.",
+      "actions": {
+        "approve": {
+          "label": "Duyệt hồ sơ",
+          "confirm": "Duyệt hồ sơ của {{name}}?"
+        },
+        "reject": {
+          "label": "Từ chối hồ sơ",
+          "confirm": "Từ chối hồ sơ của {{name}}?"
+        },
+        "suspend": {
+          "label": "Đình chỉ",
+          "confirm": "Đình chỉ hoạt động thẩm định của {{name}}?"
+        },
+        "resume": {
+          "label": "Khôi phục",
+          "confirm": "Khôi phục hoạt động thẩm định của {{name}}?"
+        }
+      }
+    }
+  },
+  "adminReferencePrices": {
+    "title": "Giá tham chiếu",
+    "subtitle": "Quản lý bảng giá tham chiếu theo danh mục, hãng và mẫu sản phẩm.",
+    "searchPlaceholder": "Tìm theo hãng hoặc mẫu sản phẩm...",
+    "filters": {
+      "category": "Lọc theo danh mục",
+      "allCategories": "Tất cả danh mục"
+    },
+    "category": "Danh mục",
+    "brand": "Hãng",
+    "modelName": "Mẫu sản phẩm",
+    "referencePrice": "Giá tham chiếu",
+    "currency": "Đơn vị tiền",
+    "updatedAt": "Ngày cập nhật",
+    "actions": "Thao tác",
+    "edit": "Sửa",
+    "delete": "Xóa",
+    "editItem": "Sửa giá {{model}}",
+    "deleteItem": "Xóa {{model}}",
+    "loadError": "Không tải được danh sách giá tham chiếu",
+    "emptyTitle": "Chưa có giá tham chiếu",
+    "emptyDescription": "Bảng giá tham chiếu giúp gợi ý giá đăng bán, kiểm tra khoảng trả giá và hỗ trợ chuyên gia thẩm định.",
+    "pagination": "Phân trang giá tham chiếu",
+    "previous": "Trang trước",
+    "next": "Trang sau",
+    "page": "Trang {{page}}",
+    "form": {
+      "create": "Thêm giá tham chiếu",
+      "edit": "Cập nhật giá tham chiếu",
+      "editPriceOnlyHint": "Hệ thống chỉ cập nhật mức giá tham chiếu; danh mục, hãng và mẫu sản phẩm được giữ nguyên.",
+      "category": "Danh mục",
+      "selectCategory": "Chọn danh mục",
+      "brand": "Hãng",
+      "modelName": "Mẫu sản phẩm",
+      "referencePrice": "Giá tham chiếu",
+      "priceHint": "Nhập số dương theo {{currency}}, tối đa 2 chữ số thập phân.",
+      "categoryRequired": "Vui lòng chọn danh mục.",
+      "brandRequired": "Vui lòng nhập tên hãng.",
+      "brandTooLong": "Tên hãng tối đa 100 ký tự.",
+      "modelRequired": "Vui lòng nhập tên mẫu sản phẩm.",
+      "modelTooLong": "Tên mẫu sản phẩm tối đa 200 ký tự.",
+      "priceRequired": "Vui lòng nhập giá tham chiếu.",
+      "priceInvalid": "Giá tham chiếu phải là số dương hợp lệ (tối đa 2 chữ số thập phân)."
+    },
+    "remove": {
+      "title": "Xóa giá tham chiếu",
+      "description": "Xóa giá tham chiếu cho {{brand}} {{model}}? Thao tác này không thể hoàn tác.",
+      "confirm": "Xóa giá tham chiếu"
+    },
+    "detail": {
+      "title": "Chi tiết giá tham chiếu",
+      "back": "Quay lại danh sách",
+      "notFound": "Không tìm thấy giá tham chiếu",
+      "notFoundDescription": "Kiểm tra đường dẫn hoặc chọn một mục từ danh sách.",
+      "loadError": "Không tải được chi tiết giá tham chiếu",
+      "unavailable": "Chưa có dữ liệu",
+      "id": "Mã bản ghi",
+      "createdAt": "Ngày tạo",
+      "updatedBy": "Người cập nhật"
+    }
+  },
+  "adminAnalytics": {
+    "title": "Thống kê kinh doanh & dòng tiền toàn sàn",
+    "subtitle": "Dữ liệu kỳ {{from}} đến {{to}} (giờ Việt Nam).",
+    "rangeLabel": "Chọn khoảng thời gian thống kê",
+    "ranges": {
+      "7d": "7 ngày",
+      "30d": "30 ngày",
+      "90d": "90 ngày"
+    },
+    "loadError": "Không tải được dữ liệu thống kê toàn sàn",
+    "emptySection": "Chưa có dữ liệu trong khoảng thời gian đã chọn.",
+    "ordersCount": "{{count}} đơn",
+    "kpi": {
+      "gmv": "Tổng giá trị giao dịch (GMV)",
+      "totalOrdersHint": "{{total}} đơn tạo mới · {{cancelled}} hủy/hết hạn",
+      "completedRevenue": "Doanh thu hoàn tất",
+      "aovHint": "{{completed}} đơn hoàn tất · TB {{aov}}/đơn",
+      "platformFee": "Phí nền tảng (Escrow)",
+      "disputedHint": "{{count}} đơn khiếu nại/hoàn tiền",
+      "marketplaceScale": "Quy mô sàn hoạt động",
+      "usersValue": "{{count}} người dùng",
+      "scaleHint": "+{{newUsers}} mới · {{stores}} gian hàng · {{products}} sản phẩm"
+    },
+    "tooltips": {
+      "gmv": "Tổng giá trị tất cả đơn hàng đã đặt (trước khi trừ hủy/hoàn) trong kỳ.",
+      "completedRevenue": "Tổng doanh thu từ các đơn hàng đã giao thành công và hoàn tất.",
+      "platformFee": "Phí nền tảng thu từ các giao dịch ký quỹ chuyển khoản đã giải ngân (đơn COD không tính phí ký quỹ)."
+    },
+    "finance": {
+      "title": "Dòng tiền & ký quỹ hiện tại",
+      "escrowHeld": "Đang giữ ký quỹ (Escrow)",
+      "escrowDisputed": "Ký quỹ đang khiếu nại",
+      "pendingWithdrawals": "Chờ giải ngân rút tiền",
+      "completedWithdrawals": "Đã chi trả rút tiền",
+      "countHint": "{{count}} lệnh",
+      "escrowCapturedHint": "Đã tất toán ký quỹ: {{amount}}"
+    },
+    "trend": {
+      "title": "Xu hướng theo ngày",
+      "metricGroup": "Chọn chỉ số biểu đồ",
+      "chartAria": "Biểu đồ xu hướng theo ngày cho {{metric}}",
+      "empty": "Chưa có dữ liệu xu hướng theo ngày.",
+      "selectedSummary": "Ngày {{date}} · GMV {{gmv}} · Doanh thu {{revenue}} · {{orders}} đơn",
+      "metrics": {
+        "gmv": "GMV",
+        "completedRevenue": "Doanh thu",
+        "orderCount": "Số đơn"
+      }
+    },
+    "breakdown": {
+      "paymentMethods": "Cơ cấu phương thức thanh toán",
+      "orderStatuses": "Phân bổ trạng thái đơn hàng"
+    },
+    "paymentMethod": {
+      "ONLINE_BANKING": "Chuyển khoản (SePay)",
+      "COD": "Thanh toán khi nhận hàng (COD)"
+    },
+    "rankings": {
+      "topCategories": "Top danh mục theo doanh thu",
+      "topStores": "Top gian hàng theo doanh thu",
+      "category": "Danh mục",
+      "store": "Gian hàng",
+      "orders": "Đơn hoàn tất",
+      "revenue": "Doanh thu"
     }
   }
 }

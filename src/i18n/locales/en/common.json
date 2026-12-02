@@ -3,6 +3,21 @@
     "name": "Moldy Market Admin",
     "tagline": "Administration portal for the escrow secondhand marketplace."
   },
+  "auth": {
+    "signIn": "Admin sign in",
+    "signingIn": "Signing in…",
+    "signOut": "Sign out",
+    "description": "Sign in with your Moldy Market administrator account.",
+    "email": "Email",
+    "emailRequired": "Enter your email.",
+    "emailInvalid": "Enter a valid email address.",
+    "password": "Password",
+    "passwordRequired": "Enter your password.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "signInError": "Unable to sign in. Please try again.",
+    "sessionError": "Unable to verify your session"
+  },
   "actions": {
     "buyNow": "Buy now",
     "save": "Save",
@@ -12,7 +27,10 @@
     "submitting": "Submitting...",
     "close": "Close",
     "copied": "Copied",
-    "copyValue": "Copy {{value}}"
+    "copyValue": "Copy {{value}}",
+    "clearFilters": "Clear filters",
+    "exportCsv": "Export CSV",
+    "exportingCsv": "Exporting CSV..."
   },
   "language": {
     "label": "Language",
@@ -21,17 +39,44 @@
   },
   "nav": {
     "ariaLabel": "Admin navigation",
+    "breadcrumb": "Current section",
     "openMenu": "Open navigation menu",
+    "adminRoot": "Admin",
+    "portal": "Admin Portal",
+    "workspace": "Admin Workspace",
+    "coreModules": "Core Modules",
+    "groups": {
+      "overview": "Overview",
+      "catalog": "Catalog & Moderation",
+      "operations": "Orders & Support",
+      "finance": "Finance & Promotions"
+    },
+    "liveGateway": "Live Gateway",
+    "reconnecting": "Reconnecting...",
     "dashboard": "Overview",
+    "stores": "Stores",
+    "products": "Products",
     "disputes": "Disputes & refunds",
     "withdrawals": "Withdrawals",
-    "vouchers": "Platform vouchers",
-    "users": "Users"
+    "vouchers": "Vouchers",
+    "users": "Users",
+    "orders": "Orders",
+    "appraisers": "Appraisers",
+    "referencePrices": "Reference prices"
   },
   "dashboard": {
     "title": "Admin workspace",
-    "subtitle": "Pick a module below or use the sidebar navigation to get started.",
-    "openModule": "Open module"
+    "subtitle": "Track orders, disputes, and withdrawal requests that need attention.",
+    "openModule": "Open module",
+    "confirmedOrders": "Orders ready to ship",
+    "shippingOrders": "Orders in transit",
+    "pendingAppraisers": "Appraiser profiles awaiting review",
+    "reviewableDisputes": "Disputes awaiting review",
+    "requestedWithdrawals": "Withdrawal requests awaiting approval",
+    "allClear": "All clear",
+    "backlogDays": "Oldest waiting {{days}}d",
+    "countUnavailable": "Could not load the count.",
+    "retryCount": "Retry: {{title}}"
   },
   "feedback": {
     "loading": "Loading page...",
@@ -50,7 +95,25 @@
     "WALLET_006": "Withdrawal state does not allow this action.",
     "VOUCHER_001": "Voucher code was not found.",
     "VOUCHER_002": "This voucher code already exists.",
-    "INVALID_REQUEST": "Invalid request payload. Please review your inputs."
+    "INVALID_REQUEST": "Invalid request payload. Please review your inputs.",
+    "FE_ADMIN_REQUIRED": "This account needs administrator access.",
+    "AUTH_001": "Incorrect email or password.",
+    "AUTH_003": "This account is locked.",
+    "AUTH_004": "This account is disabled.",
+    "AUTH_008": "This account has not verified its email address.",
+    "CATEGORY_NAME_ALREADY_EXISTS": "This name is already used under the same parent.",
+    "CATEGORY_PARENT_NOT_ROOT": "Select a root category as the parent.",
+    "CATEGORY_NOT_FOUND": "The category was not found. Reload the list.",
+    "CATEGORY_HAS_CHILDREN": "This category has subcategories. Handle them before deleting it.",
+    "CATEGORY_HAS_LISTINGS": "This category is still used by products.",
+    "PRODUCT_RESERVED": "This product is reserved for checkout. Try again later.",
+    "PRODUCT_ALREADY_REMOVED": "This product has already been removed.",
+    "PRODUCT_NOT_REMOVED": "This product is not in removed status.",
+    "PRODUCT_NOT_FOUND": "Product was not found.",
+    "PRODUCT_STATUS_LOCKED": "The product status has changed. Only active listings can be removed.",
+    "VALIDATION_ERROR": "Some fields are invalid. Please check your input.",
+    "CONCURRENT_MODIFICATION": "This record changed while you were editing. Reload and try again.",
+    "DATA_CONFLICT": "This record conflicts with existing data. Please check and try again."
   },
   "disputes": {
     "title": "Disputes & refunds",
@@ -123,6 +186,7 @@
       "openEvidence": "Zoom evidence image {{index}}",
       "evidenceAlt": "Evidence photo {{index}}",
       "evidencePreview": "Evidence image preview",
+      "imageUnavailable": "Image unavailable",
       "decisionFormTitle": "Adjudicate dispute",
       "decisionResultTitle": "Recorded decision",
       "chooseDecision": "Select resolution",
@@ -138,6 +202,17 @@
       "reviewedBy": "Reviewed by",
       "reviewedAt": "Reviewed at",
       "decisionNote": "Decision note"
+    },
+    "csv": {
+      "id": "Dispute ID",
+      "orderId": "Order ID",
+      "orderCode": "Order code",
+      "firstItemTitle": "Product",
+      "reason": "Reason",
+      "totalAmount": "Order amount (VND)",
+      "status": "Status",
+      "decisionNote": "Decision note",
+      "createdAt": "Created at"
     }
   },
   "withdrawals": {
@@ -207,10 +282,22 @@
       "complete": "Withdrawal #{{id}} marked as completed.",
       "reject": "Withdrawal #{{id}} rejected and funds returned to wallet.",
       "fail": "Withdrawal #{{id}} marked failed and funds returned to wallet."
+    },
+    "csv": {
+      "id": "Withdrawal ID",
+      "walletId": "Wallet ID",
+      "bankName": "Bank",
+      "bankAccountHolder": "Account holder",
+      "maskedBankAccountNumber": "Account number",
+      "amount": "Amount (VND)",
+      "status": "Status",
+      "rejectionReason": "Rejection / failure reason",
+      "requestedAt": "Requested at",
+      "processedAt": "Processed at"
     }
   },
   "vouchers": {
-    "title": "Platform vouchers",
+    "title": "Voucher management",
     "subtitle": "Inspect all marketplace vouchers and issue new platform-wide discount codes.",
     "tabsLabel": "Filter vouchers by issuer",
     "searchPlaceholder": "Search by voucher code...",
@@ -218,6 +305,8 @@
     "emptyTitle": "No vouchers found",
     "emptyDescription": "No vouchers match the active filter.",
     "createSuccess": "Platform voucher {{code}} created.",
+    "copyCode": "Copy code",
+    "copiedCode": "Copied",
     "maxDiscountCap": "Cap {{amount}}",
     "tabs": {
       "ALL": "All",
@@ -248,24 +337,57 @@
       "ACTIVE": "Active",
       "EXPIRED": "Expired",
       "OUT_OF_STOCK": "Out of stock",
-      "INACTIVE": "Inactive"
+      "INACTIVE": "Paused"
     },
     "form": {
       "title": "Issue platform voucher",
-      "subtitle": "The server automatically assigns the PLATFORM issuer scope.",
+      "subtitle": "Vouchers issued here apply platform-wide.",
+      "discardConfirm": "You have unsaved changes. Close the voucher form?",
+      "templatesLabel": "Quick templates",
+      "templates": {
+        "firstOrder10": "10% off 200k+",
+        "flat20k": "20k off 150k+",
+        "flat50k": "50k off 500k+"
+      },
+      "groups": {
+        "general": "General",
+        "discount": "Discount",
+        "conditions": "Conditions & expiry"
+      },
       "codeLabel": "Voucher code",
-      "codeHint": "Up to 50 characters, automatically uppercased.",
-      "codePlaceholder": "e.g. MOLDY50K",
+      "codeHint": "Up to 50 characters, automatically uppercased without spaces.",
+      "codePlaceholder": "MOLDY50K",
+      "randomCode": "Generate",
       "discountTypeLabel": "Discount type",
       "discountValuePercentLabel": "Discount percent (%)",
       "discountValueFixedLabel": "Discount amount (VND)",
       "quantityLabel": "Usage quantity",
       "expiredAtLabel": "Expiry date & time",
+      "quickExpiryLabel": "Quick:",
+      "expiryPresets": {
+        "7d": "+7 days",
+        "30d": "+30 days",
+        "monthEnd": "End of month"
+      },
       "minOrderLabel": "Minimum order value (VND)",
       "optionalHint": "Optional.",
       "maxDiscountLabel": "Maximum discount cap (VND)",
       "maxDiscountHint": "Only applies to percentage vouchers.",
       "submit": "Create voucher"
+    },
+    "preview": {
+      "title": "Live voucher preview",
+      "percentHeadline": "{{value}}% off",
+      "fixedHeadline": "{{amount}} off",
+      "placeholderHeadline": "Enter discount value...",
+      "minOrder": "Min. order {{amount}}",
+      "noMinOrder": "No minimum order",
+      "quantity": "{{count}} uses available",
+      "expiry": "Expires: {{date}}",
+      "noExpiry": "No expiry set yet",
+      "budgetLabel": "Max estimated budget",
+      "budgetUncapped": "No max cap set — consider adding a cap to bound budget.",
+      "budgetPending": "Enter discount and quantity to estimate max budget."
     },
     "validation": {
       "codeRequired": "Voucher code is required.",
@@ -279,6 +401,109 @@
       "expiredAtFuture": "Expiry date must be in the future.",
       "minOrderNonNegative": "Minimum order value cannot be negative.",
       "maxDiscountPositive": "Maximum discount must be greater than 0."
+    }
+  },
+  "adminStores": {
+    "title": "Manage stores",
+    "subtitle": "Review store profiles, ownership, and operational status",
+    "searchPlaceholder": "Search by store name...",
+    "filters": {
+      "status": "Filter by status",
+      "allStatuses": "All statuses"
+    },
+    "name": "Store name",
+    "ownerId": "Store owner ID",
+    "statusLabel": "Status",
+    "createdAt": "Created",
+    "pickupAddress": "Pickup address",
+    "description": "Description",
+    "loadError": "Unable to load store data",
+    "emptyTitle": "No stores on this page",
+    "emptyDescription": "Go to the previous page if there are more stores.",
+    "pagination": "Store pagination",
+    "previous": "Previous page",
+    "next": "Next page",
+    "page": "Page {{page}}",
+    "back": "Back to stores",
+    "notFound": "Store not found",
+    "notFoundDescription": "Check the URL or select a store from the list.",
+    "block": "Block store",
+    "unblock": "Unblock store",
+    "blockConfirm": "Block {{name}}? Buyers will no longer be able to open its public store page.",
+    "unblockConfirm": "Unblock {{name}} and set its status to active?",
+    "status": {
+      "ACTIVE": "Active",
+      "BLOCKED": "Blocked"
+    }
+  },
+  "adminCategories": {
+    "title": "Manage categories",
+    "subtitle": "Organize root categories and subcategories across the marketplace",
+    "loadError": "Unable to load categories",
+    "emptyTitle": "No active categories",
+    "emptyDescription": "Active categories will appear here.",
+    "form": {
+      "create": "Add category",
+      "edit": "Edit category",
+      "name": "Category name",
+      "description": "Description",
+      "parent": "Parent category",
+      "root": "None — create a root category",
+      "nameRequired": "Enter a category name.",
+      "nameTooLong": "The category name must be at most 100 characters.",
+      "descriptionTooLong": "The description must be at most 500 characters.",
+      "invalidParent": "Select a valid parent category."
+    },
+    "remove": {
+      "action": "Delete",
+      "actionLabel": "Delete {{name}}",
+      "title": "Delete category",
+      "description": "Delete “{{name}}” from the category tree?"
+    }
+  },
+  "adminProducts": {
+    "title": "Product moderation",
+    "subtitle": "Review active listings, remove policy violations, and restore items",
+    "searchPlaceholder": "Search by product title...",
+    "name": "Product name",
+    "statusLabel": "Status",
+    "allStatuses": "All statuses",
+    "price": "Price",
+    "createdAt": "Posted",
+    "loadError": "Unable to load product data",
+    "emptyTitle": "No products on this page",
+    "emptyDescription": "Try another status or go back to the previous page.",
+    "pagination": "Product pagination",
+    "previous": "Previous page",
+    "next": "Next page",
+    "page": "Page {{page}}",
+    "back": "Back to products",
+    "notFound": "Product not found",
+    "notFoundDescription": "Check the URL or select a product from the list.",
+    "sellerId": "Seller ID",
+    "storeId": "Store ID",
+    "description": "Description",
+    "removalReason": "Removal reason",
+    "photo": "Photo {{number}} of {{name}}",
+    "status": {
+      "ACTIVE": "Active",
+      "HIDDEN": "Hidden",
+      "SOLD": "Sold",
+      "REMOVED": "Removed"
+    },
+    "remove": {
+      "title": "Confirm product removal",
+      "action": "Remove product",
+      "description": "Remove “{{title}}” from active listings?",
+      "reasonRequired": "Enter a removal reason.",
+      "reasonTooLong": "The removal reason must be at most 500 characters."
+    },
+    "restore": {
+      "title": "Restore product",
+      "action": "Restore listing",
+      "description": "Restore “{{title}}” back to active listings?",
+      "confirm": "Restore listing",
+      "success": "Restored product “{{title}}”."
     }
   },
   "users": {
@@ -377,6 +602,303 @@
       "historyTitle": "Lock / unlock history",
       "historyEmpty": "No history yet.",
       "historyBy": "By {{name}} · {{time}}"
+    }
+  },
+  "adminOrders": {
+    "title": "Orders",
+    "subtitle": "Track fulfillment milestones, COD collections, and export reconciliation CSVs",
+    "searchPlaceholder": "Search by order code...",
+    "fromDate": "From date",
+    "toDate": "To date",
+    "invalidDateRange": "Start date must be on or before end date.",
+    "exportTruncated": "Exported the first {{limit}} orders only. Narrow your filters to export all records.",
+    "orderCode": "Order code",
+    "statusLabel": "Status",
+    "totalAmount": "Total",
+    "createdAt": "Created at",
+    "statusFilter": "Filter by status",
+    "allStatuses": "All statuses",
+    "loadError": "Could not load orders",
+    "emptyTitle": "No matching orders",
+    "emptyDescription": "Try another status or go back to the previous page.",
+    "pagination": "Order pagination",
+    "previous": "Previous page",
+    "next": "Next page",
+    "page": "Page {{page}}",
+    "status": {
+      "PENDING_PAYMENT": "Awaiting payment",
+      "PENDING_CONFIRMED": "Awaiting confirmation",
+      "CONFIRMED": "Confirmed",
+      "SHIPPING": "Shipping",
+      "DELIVERED": "Delivered",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled",
+      "EXPIRED": "Expired",
+      "DISPUTED": "Disputed",
+      "REFUNDED": "Refunded"
+    },
+    "detail": {
+      "back": "Back to orders",
+      "notFound": "Order not found",
+      "notFoundDescription": "Check the URL or reopen the order from the list.",
+      "loadError": "Could not load order details",
+      "unknownPayment": "No data available",
+      "paymentMethodLabel": "Payment method",
+      "paymentStatusLabel": "Payment status",
+      "items": "Order items",
+      "noItems": "This order has no items.",
+      "product": "Product",
+      "quantity": "Quantity",
+      "unitPrice": "Unit price",
+      "milestonesTitle": "Order timeline",
+      "paymentMethod": {
+        "COD": "Cash on delivery (COD)",
+        "ONLINE_BANKING": "Bank transfer"
+      },
+      "paymentStatus": {
+        "PENDING": "Awaiting payment",
+        "PROCESSING": "Processing",
+        "SUCCESSFUL": "Payment successful",
+        "FAILED": "Payment failed"
+      },
+      "milestones": {
+        "createdAt": "Order created",
+        "confirmedAt": "Order confirmed",
+        "shippedAt": "Shipping started",
+        "deliveredAt": "Delivered",
+        "paidAt": "Paid",
+        "completedAt": "Order completed",
+        "cancelledAt": "Order cancelled"
+      }
+    },
+    "shipping": {
+      "start": "Start shipping",
+      "confirm": "Start shipping order {{code}}?",
+      "success": "The order is now shipping.",
+      "stateChanged": "The order status has changed. Review the updated details.",
+      "failed": "Could not start shipping. Please try again."
+    },
+    "delivery": {
+      "start": "Mark as delivered",
+      "confirm": "Confirm that order {{code}} was delivered?",
+      "success": "Delivery recorded.",
+      "failed": "Could not mark the order as delivered. Please try again."
+    },
+    "cod": {
+      "start": "Confirm COD collection",
+      "confirm": "Confirm collection of {{amount}} for order {{code}}?",
+      "success": "COD collection recorded.",
+      "failed": "Could not confirm COD collection. Please try again."
+    },
+    "csv": {
+      "id": "Order ID",
+      "orderCode": "Order code",
+      "status": "Status",
+      "totalAmount": "Total amount (VND)",
+      "createdAt": "Created at"
+    }
+  },
+  "adminAppraisers": {
+    "title": "Appraisers",
+    "subtitle": "Review appraiser applications and manage verification status",
+    "fullName": "Full name",
+    "email": "Email",
+    "statusLabel": "Status",
+    "completedAppraisals": "Completed appraisals",
+    "createdAt": "Created at",
+    "statusFilter": "Filter by status",
+    "allStatuses": "All statuses",
+    "loadError": "Could not load appraisers",
+    "emptyTitle": "No matching profiles",
+    "emptyDescription": "Try another status or go back a page if available.",
+    "pagination": "Appraiser pagination",
+    "previous": "Previous page",
+    "next": "Next page",
+    "page": "Page {{page}}",
+    "status": {
+      "PENDING": "Pending review",
+      "ACTIVE": "Active",
+      "SUSPENDED": "Suspended",
+      "INACTIVE": "Inactive",
+      "REJECTED": "Rejected"
+    },
+    "detail": {
+      "title": "Appraiser details",
+      "back": "Back to appraisers",
+      "notFound": "Profile not found",
+      "notFoundDescription": "Check the URL or select a profile from the list.",
+      "loadError": "Could not load the appraiser profile",
+      "unavailable": "No data available",
+      "verificationLabel": "Verification level",
+      "verification": {
+        "UNVERIFIED": "Unverified",
+        "BASIC": "Basic",
+        "ADVANCED": "Advanced"
+      },
+      "rating": "Average rating",
+      "reviews": "Reviews",
+      "bio": "Biography",
+      "categories": "Specialties",
+      "noCategories": "No specialties listed.",
+      "verifiedCategory": "Verified",
+      "unverifiedCategory": "Unverified",
+      "rejectionReason": "Rejection reason",
+      "suspensionReason": "Suspension reason",
+      "until": "Suspension end time",
+      "untilHint": "Uses your device time zone. Leave blank for an indefinite suspension. Use Resume to end the suspension.",
+      "indefinite": "Indefinite",
+      "reason": "Reason",
+      "reasonRequired": "Enter a reason.",
+      "reasonTooLong": "The reason must be 2,000 characters or fewer.",
+      "futureDate": "Choose a time in the future.",
+      "updated": "The profile status was updated.",
+      "stateChanged": "The profile status has changed. Review it before trying again.",
+      "actionFailed": "Could not update the profile. Please try again.",
+      "actions": {
+        "approve": {
+          "label": "Approve profile",
+          "confirm": "Approve the profile for {{name}}?"
+        },
+        "reject": {
+          "label": "Reject profile",
+          "confirm": "Reject the profile for {{name}}?"
+        },
+        "suspend": {
+          "label": "Suspend",
+          "confirm": "Suspend appraisal activity for {{name}}?"
+        },
+        "resume": {
+          "label": "Resume",
+          "confirm": "Resume appraisal activity for {{name}}?"
+        }
+      }
+    }
+  },
+  "adminReferencePrices": {
+    "title": "Reference prices",
+    "subtitle": "Manage reference prices by category, brand, and product model.",
+    "searchPlaceholder": "Search by brand or model...",
+    "filters": {
+      "category": "Filter by category",
+      "allCategories": "All categories"
+    },
+    "category": "Category",
+    "brand": "Brand",
+    "modelName": "Model",
+    "referencePrice": "Reference price",
+    "currency": "Currency",
+    "updatedAt": "Updated at",
+    "actions": "Actions",
+    "edit": "Edit",
+    "delete": "Delete",
+    "editItem": "Edit price for {{model}}",
+    "deleteItem": "Delete {{model}}",
+    "loadError": "Could not load reference prices",
+    "emptyTitle": "No reference prices yet",
+    "emptyDescription": "Reference prices help guide listing prices, validate offer ranges, and assist product appraisers.",
+    "pagination": "Reference price pagination",
+    "previous": "Previous page",
+    "next": "Next page",
+    "page": "Page {{page}}",
+    "form": {
+      "create": "Add reference price",
+      "edit": "Update reference price",
+      "editPriceOnlyHint": "Only the reference price is updated; category, brand, and model stay unchanged.",
+      "category": "Category",
+      "selectCategory": "Select a category",
+      "brand": "Brand",
+      "modelName": "Model",
+      "referencePrice": "Reference price",
+      "priceHint": "Enter a positive amount in {{currency}} (up to 2 decimal places).",
+      "categoryRequired": "Select a category.",
+      "brandRequired": "Enter a brand.",
+      "brandTooLong": "Brand must be 100 characters or fewer.",
+      "modelRequired": "Enter a model name.",
+      "modelTooLong": "Model name must be 200 characters or fewer.",
+      "priceRequired": "Enter a reference price.",
+      "priceInvalid": "Reference price must be a positive number with up to 2 decimal places."
+    },
+    "remove": {
+      "title": "Delete reference price",
+      "description": "Delete the reference price for {{brand}} {{model}}? This action cannot be undone.",
+      "confirm": "Delete reference price"
+    },
+    "detail": {
+      "title": "Reference price details",
+      "back": "Back to reference prices",
+      "notFound": "Reference price not found",
+      "notFoundDescription": "Check the URL or select an entry from the list.",
+      "loadError": "Could not load reference price details",
+      "unavailable": "No data available",
+      "id": "Record ID",
+      "createdAt": "Created at",
+      "updatedBy": "Updated by"
+    }
+  },
+  "adminAnalytics": {
+    "title": "Platform business & finance analytics",
+    "subtitle": "Period {{from}} to {{to}} (Asia/Ho_Chi_Minh).",
+    "rangeLabel": "Select analytics date range",
+    "ranges": {
+      "7d": "7 days",
+      "30d": "30 days",
+      "90d": "90 days"
+    },
+    "loadError": "Could not load platform analytics",
+    "emptySection": "No data recorded for the selected period.",
+    "ordersCount": "{{count}} orders",
+    "kpi": {
+      "gmv": "Gross merchandise value (GMV)",
+      "totalOrdersHint": "{{total}} orders created · {{cancelled}} cancelled/expired",
+      "completedRevenue": "Completed revenue",
+      "aovHint": "{{completed}} completed · Avg {{aov}}/order",
+      "platformFee": "Platform fee (Escrow)",
+      "disputedHint": "{{count}} disputed/refunded orders",
+      "marketplaceScale": "Active marketplace scale",
+      "usersValue": "{{count}} users",
+      "scaleHint": "+{{newUsers}} new · {{stores}} stores · {{products}} listings"
+    },
+    "tooltips": {
+      "gmv": "Total value of placed orders (before cancellations/refunds) in the selected range.",
+      "completedRevenue": "Total revenue from orders that have been successfully completed.",
+      "platformFee": "Platform fees collected from settled online escrow transactions (COD orders do not carry escrow fees)."
+    },
+    "finance": {
+      "title": "Current escrow & payout balances",
+      "escrowHeld": "Escrow held",
+      "escrowDisputed": "Escrow in dispute",
+      "pendingWithdrawals": "Pending withdrawals",
+      "completedWithdrawals": "Completed withdrawals",
+      "countHint": "{{count}} records",
+      "escrowCapturedHint": "Captured escrow total: {{amount}}"
+    },
+    "trend": {
+      "title": "Daily trend",
+      "metricGroup": "Select chart metric",
+      "chartAria": "Daily trend chart for {{metric}}",
+      "empty": "No daily trend data available.",
+      "selectedSummary": "{{date}} · GMV {{gmv}} · Revenue {{revenue}} · {{orders}} orders",
+      "metrics": {
+        "gmv": "GMV",
+        "completedRevenue": "Revenue",
+        "orderCount": "Orders"
+      }
+    },
+    "breakdown": {
+      "paymentMethods": "Payment method breakdown",
+      "orderStatuses": "Order status breakdown"
+    },
+    "paymentMethod": {
+      "ONLINE_BANKING": "Bank transfer (SePay)",
+      "COD": "Cash on delivery (COD)"
+    },
+    "rankings": {
+      "topCategories": "Top categories by revenue",
+      "topStores": "Top stores by revenue",
+      "category": "Category",
+      "store": "Store",
+      "orders": "Completed orders",
+      "revenue": "Revenue"
     }
   }
 }

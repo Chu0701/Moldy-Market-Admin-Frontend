@@ -1,6 +1,13 @@
 const ACCESS_TOKEN_KEY = 'moldy-market:admin:access-token'
 const AccessTokenEvents = new EventTarget()
 
+// Drop the legacy persisted session, which included a refresh token field.
+try {
+  localStorage.removeItem('moldy_admin_auth')
+} catch {
+  // Storage can be unavailable in restricted browser contexts.
+}
+
 export function getAccessToken() {
   try {
     return localStorage.getItem(ACCESS_TOKEN_KEY)

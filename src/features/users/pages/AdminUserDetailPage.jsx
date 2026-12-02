@@ -95,13 +95,23 @@ export function AdminUserDetailPage() {
             <div className="flex items-center gap-2">
               <StatusBadge type="user" value={user.status} />
               {user.canLock && (
-                <Button type="button" variant="destructive" size="sm" onClick={() => openDialog('lock')}>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => openDialog('lock')}
+                >
                   <Lock aria-hidden="true" className="size-3.5" />
                   {t('users.actions.lock')}
                 </Button>
               )}
               {user.canUnlock && (
-                <Button type="button" variant="outline" size="sm" onClick={() => openDialog('unlock')}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => openDialog('unlock')}
+                >
                   <LockOpen aria-hidden="true" className="size-3.5" />
                   {t('users.actions.unlock')}
                 </Button>
@@ -164,8 +174,9 @@ export function AdminUserDetailPage() {
               <div>
                 <dt>{t('users.columns.roles')}</dt>
                 <dd>
-                  {(user.roles ?? []).map((role) => t(`users.roles.${role}`, { defaultValue: role })).join(', ') ||
-                    '—'}
+                  {(user.roles ?? [])
+                    .map((role) => t(`users.roles.${role}`, { defaultValue: role }))
+                    .join(', ') || '—'}
                 </dd>
               </div>
               <div>

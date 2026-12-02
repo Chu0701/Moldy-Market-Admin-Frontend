@@ -1,13 +1,18 @@
 import { BrowserRouter } from 'react-router'
-import QueryProvider from '@/app/providers/QueryProvider'
+
+import { AppProviders } from '@/app/providers/AppProviders'
 import AppRoutes from '@/app/router/AppRoutes'
+import { installAdminRefreshInterceptor } from '@/features/auth/adminSession'
+
+const ejectRefreshInterceptor = installAdminRefreshInterceptor()
+import.meta.hot?.dispose(ejectRefreshInterceptor)
 
 export default function App() {
   return (
-    <QueryProvider>
+    <AppProviders>
       <BrowserRouter>
         <AppRoutes />
       </BrowserRouter>
-    </QueryProvider>
+    </AppProviders>
   )
 }
