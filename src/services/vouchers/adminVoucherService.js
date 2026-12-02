@@ -64,8 +64,8 @@ export async function createPlatformVoucher(payload) {
  * @returns {DerivedVoucherStatus}
  */
 export function getVoucherDerivedStatus(voucher, nowMs = Date.now()) {
-  if (!voucher.active) return 'INACTIVE'
   if (voucher.expiredAt && new Date(voucher.expiredAt).getTime() <= nowMs) return 'EXPIRED'
+  if (!voucher.active) return 'INACTIVE'
   if (voucher.remainingQuantity <= 0) return 'OUT_OF_STOCK'
   return 'ACTIVE'
 }

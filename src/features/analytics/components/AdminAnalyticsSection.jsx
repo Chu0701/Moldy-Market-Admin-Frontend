@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { RefreshCw } from 'lucide-react'
+import { HelpCircle, RefreshCw, ShieldCheck, TrendingUp } from 'lucide-react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router'
@@ -16,28 +16,47 @@ import {
 } from '@/services/analytics/adminAnalyticsService'
 import { getApiErrorMessage } from '@/services/api/apiErrorMessage'
 
-function MetricCard({ label, value, hint, to }) {
+function MetricCard({ label, value, hint, tooltip, to, accent }) {
   return (
-    <article className="admin-card space-y-1.5">
-      <p className="text-xs font-medium text-muted-foreground">
-        {to ? (
-          <Link to={to} className="hover:underline">
-            {label}
-          </Link>
-        ) : (
-          label
+    <article
+      className={cn(
+        'admin-card flex flex-col justify-between gap-2',
+        accent === 'escrow' && 'border-t-2 border-t-success/40',
+        accent === 'warning' && 'border-t-2 border-t-warning/45',
+      )}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-xs font-medium text-muted-foreground">
+          {to ? (
+            <Link to={to} className="transition-colors hover:text-foreground hover:underline">
+              {label}
+            </Link>
+          ) : (
+            label
+          )}
+        </p>
+        {tooltip && (
+          <span
+            title={tooltip}
+            aria-label={tooltip}
+            className="inline-flex shrink-0 cursor-help text-muted-foreground/75 transition-colors hover:text-foreground"
+          >
+            <HelpCircle aria-hidden="true" className="size-3.5" />
+          </span>
         )}
+      </div>
+      <p className="text-2xl leading-tight font-semibold tracking-tight text-foreground tabular-nums">
+        {value}
       </p>
-      <p className="text-xl font-semibold text-foreground tabular-nums">{value}</p>
-      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+      {hint && <p className="text-xs leading-4 text-muted-foreground tabular-nums">{hint}</p>}
     </article>
   )
 }
 
-function BreakdownRow({ label, countText, amountText, percent, to }) {
+function BreakdownRow({ label, countText, amountText, percent, to, barTone = 'default' }) {
   return (
     <li className="space-y-1.5">
-      <div className="flex items-center justify-between gap-2 text-sm">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-sm">
         {to ? (
           <Link to={to} className="font-medium text-foreground hover:underline">
             {label}
@@ -45,18 +64,40 @@ function BreakdownRow({ label, countText, amountText, percent, to }) {
         ) : (
           <span className="font-medium text-foreground">{label}</span>
         )}
-        <span className="text-xs text-muted-foreground tabular-nums">
+        <span className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
           {countText} · {amountText}
         </span>
       </div>
-      <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+      <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-subtle">
         <div
-          className="h-full rounded-full bg-primary transition-[width]"
+          className={cn(
+            'h-full rounded-full transition-[width] duration-300',
+            barTone === 'success'
+              ? 'bg-success'
+              : barTone === 'warning'
+                ? 'bg-warning'
+                : barTone === 'destructive'
+                  ? 'bg-destructive'
+                  : barTone === 'info'
+                    ? 'bg-info'
+                    : 'bg-foreground/75',
+          )}
           style={{ width: `${Math.max(percent, 2)}%` }}
         />
       </div>
     </li>
   )
+}
+
+const ORDER_STATUS_BAR_TONES = {
+  COMPLETED: 'success',
+  DELIVERED: 'success',
+  CONFIRMED: 'info',
+  SHIPPING: 'info',
+  PENDING_PAYMENT: 'warning',
+  PENDING_CONFIRMED: 'warning',
+  DISPUTED: 'destructive',
+  REFUNDED: 'destructive',
 }
 
 /**
@@ -99,19 +140,57 @@ export function AdminAnalyticsSection({ adminId, canView }) {
   const totalPaymentCount = paymentRows.reduce((sum, item) => sum + Number(item.count ?? 0), 0)
   const totalStatusCount = statusRows.reduce((sum, item) => sum + Number(item.count ?? 0), 0)
 
+  const escrowSegments = finance
+    ? [
+        {
+          key: 'held',
+          label: t('adminAnalytics.finance.escrowHeld'),
+          amount: Number(finance.escrowHeldAmount ?? 0),
+          toneClass: 'bg-info',
+        },
+        {
+          key: 'disputed',
+          label: t('adminAnalytics.finance.escrowDisputed'),
+          amount: Number(finance.escrowDisputedAmount ?? 0),
+          toneClass: 'bg-destructive',
+        },
+        {
+          key: 'pendingWithdrawal',
+          label: t('adminAnalytics.finance.pendingWithdrawals'),
+          amount: Number(finance.pendingWithdrawalAmount ?? 0),
+          toneClass: 'bg-warning',
+        },
+        {
+          key: 'completedWithdrawal',
+          label: t('adminAnalytics.finance.completedWithdrawals'),
+          amount: Number(finance.completedWithdrawalAmount ?? 0),
+          toneClass: 'bg-success',
+        },
+      ]
+    : []
+  const escrowPoolTotal = escrowSegments.reduce((sum, seg) => sum + Math.max(seg.amount, 0), 0)
+
   return (
     <section className="space-y-6" aria-labelledby="admin-analytics-heading">
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6">
-        <div>
-          <h2 id="admin-analytics-heading" className="text-lg font-semibold text-foreground">
-            {t('adminAnalytics.title')}
-          </h2>
-          <p className="text-xs text-muted-foreground">
-            {t('adminAnalytics.subtitle', {
-              from: data?.range?.from ?? dates.from,
-              to: data?.range?.to ?? dates.to,
-            })}
-          </p>
+        <div className="flex items-center gap-2.5">
+          <span
+            aria-hidden="true"
+            className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-foreground"
+          >
+            <TrendingUp className="size-4" />
+          </span>
+          <div>
+            <h2 id="admin-analytics-heading" className="admin-section-heading">
+              {t('adminAnalytics.title')}
+            </h2>
+            <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">
+              {t('adminAnalytics.subtitle', {
+                from: data?.range?.from ?? dates.from,
+                to: data?.range?.to ?? dates.to,
+              })}
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -178,6 +257,7 @@ export function AdminAnalyticsSection({ adminId, canView }) {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <MetricCard
               label={t('adminAnalytics.kpi.gmv')}
+              tooltip={t('adminAnalytics.tooltips.gmv')}
               value={fmtMoney(summary.gmv)}
               hint={t('adminAnalytics.kpi.totalOrdersHint', {
                 total: fmtNumber(summary.totalOrders),
@@ -186,6 +266,7 @@ export function AdminAnalyticsSection({ adminId, canView }) {
             />
             <MetricCard
               label={t('adminAnalytics.kpi.completedRevenue')}
+              tooltip={t('adminAnalytics.tooltips.completedRevenue')}
               value={fmtMoney(summary.completedRevenue)}
               hint={t('adminAnalytics.kpi.aovHint', {
                 completed: fmtNumber(summary.completedOrders),
@@ -194,6 +275,7 @@ export function AdminAnalyticsSection({ adminId, canView }) {
             />
             <MetricCard
               label={t('adminAnalytics.kpi.platformFee')}
+              tooltip={t('adminAnalytics.tooltips.platformFee')}
               value={fmtMoney(summary.platformFeeRevenue)}
               hint={t('adminAnalytics.kpi.disputedHint', {
                 count: fmtNumber(summary.disputedOrRefundedOrders),
@@ -210,14 +292,56 @@ export function AdminAnalyticsSection({ adminId, canView }) {
             />
           </div>
 
+          <DailyRevenueChart points={data.dailyTrend} />
+
+          {/* Escrow & cash-flow section */}
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold text-foreground">
-              {t('adminAnalytics.finance.title')}
-            </h3>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <ShieldCheck aria-hidden="true" className="size-4 text-success" />
+                <h3 className="admin-card-title">{t('adminAnalytics.finance.title')}</h3>
+              </div>
+              {escrowPoolTotal > 0 && (
+                <div className="flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
+                  {escrowSegments
+                    .filter((seg) => seg.amount > 0)
+                    .map((seg) => (
+                      <span key={seg.key} className="inline-flex items-center gap-1.5 tabular-nums">
+                        <span
+                          aria-hidden="true"
+                          className={cn('size-2 rounded-full', seg.toneClass)}
+                        />
+                        <span>
+                          {seg.label} ({Math.round((seg.amount / escrowPoolTotal) * 100)}%)
+                        </span>
+                      </span>
+                    ))}
+                </div>
+              )}
+            </div>
+
+            {escrowPoolTotal > 0 && (
+              <div
+                aria-hidden="true"
+                className="flex h-2 w-full overflow-hidden rounded-full bg-surface-subtle"
+              >
+                {escrowSegments
+                  .filter((seg) => seg.amount > 0)
+                  .map((seg) => (
+                    <div
+                      key={seg.key}
+                      className={cn('h-full transition-[width] duration-300', seg.toneClass)}
+                      style={{ width: `${(seg.amount / escrowPoolTotal) * 100}%` }}
+                    />
+                  ))}
+              </div>
+            )}
+
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <MetricCard
                 label={t('adminAnalytics.finance.escrowHeld')}
                 value={fmtMoney(finance.escrowHeldAmount)}
+                accent="escrow"
                 hint={t('adminAnalytics.finance.countHint', {
                   count: fmtNumber(finance.escrowHeldCount),
                 })}
@@ -225,6 +349,7 @@ export function AdminAnalyticsSection({ adminId, canView }) {
               <MetricCard
                 label={t('adminAnalytics.finance.escrowDisputed')}
                 value={fmtMoney(finance.escrowDisputedAmount)}
+                accent={Number(finance.escrowDisputedAmount ?? 0) > 0 ? 'warning' : 'escrow'}
                 hint={t('adminAnalytics.finance.countHint', {
                   count: fmtNumber(finance.escrowDisputedCount),
                 })}
@@ -233,6 +358,7 @@ export function AdminAnalyticsSection({ adminId, canView }) {
               <MetricCard
                 label={t('adminAnalytics.finance.pendingWithdrawals')}
                 value={fmtMoney(finance.pendingWithdrawalAmount)}
+                accent={Number(finance.pendingWithdrawalAmount ?? 0) > 0 ? 'warning' : 'escrow'}
                 hint={t('adminAnalytics.finance.countHint', {
                   count: fmtNumber(finance.pendingWithdrawalCount),
                 })}
@@ -241,6 +367,7 @@ export function AdminAnalyticsSection({ adminId, canView }) {
               <MetricCard
                 label={t('adminAnalytics.finance.completedWithdrawals')}
                 value={fmtMoney(finance.completedWithdrawalAmount)}
+                accent="escrow"
                 hint={t('adminAnalytics.finance.escrowCapturedHint', {
                   amount: fmtMoney(finance.escrowCapturedAmount),
                 })}
@@ -248,8 +375,6 @@ export function AdminAnalyticsSection({ adminId, canView }) {
               />
             </div>
           </div>
-
-          <DailyRevenueChart points={data.dailyTrend} />
 
           <div className="grid gap-6 lg:grid-cols-2">
             <section className="admin-card space-y-4">
@@ -286,6 +411,7 @@ export function AdminAnalyticsSection({ adminId, canView }) {
                       countText={t('adminAnalytics.ordersCount', { count: fmtNumber(row.count) })}
                       amountText={fmtMoney(row.amount)}
                       percent={totalStatusCount > 0 ? (row.count / totalStatusCount) * 100 : 0}
+                      barTone={ORDER_STATUS_BAR_TONES[row.status]}
                       to={`/orders?status=${encodeURIComponent(row.status)}`}
                     />
                   ))}

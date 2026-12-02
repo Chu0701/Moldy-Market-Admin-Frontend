@@ -1,9 +1,19 @@
-import { AlertCircle, Download, Info, Search, X } from 'lucide-react'
+import {
+  AlertCircle,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  Info,
+  RefreshCw,
+  Search,
+  X,
+} from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useOutletContext, useSearchParams } from 'react-router'
 
 import { PageHeader } from '@/components/common/PageHeader'
+import { StatusBadge } from '@/components/common/StatusBadge'
 import { EmptyState } from '@/components/feedback/EmptyState'
 import { ErrorState } from '@/components/feedback/ErrorState'
 import { ForbiddenState } from '@/components/feedback/ForbiddenState'
@@ -12,6 +22,7 @@ import { Button } from '@/components/ui/button'
 import { useAdminOrders } from '@/features/orders/hooks/useAdminOrders'
 import { downloadCsv, formatCsvDateTime, toCsvNumber } from '@/lib/csvExport'
 import { formatDateTime, formatVnd } from '@/lib/formatters'
+import { cn } from '@/lib/utils'
 import { getApiErrorMessage } from '@/services/api/apiErrorMessage'
 import { exportAllFilteredAdminOrders, MAX_EXPORT_PAGES } from '@/services/orders/adminOrderService'
 
@@ -213,17 +224,33 @@ export default function OrdersPage() {
       <PageHeader
         headingId="admin-orders-heading"
         title={t('adminOrders.title')}
+        description={t('adminOrders.subtitle')}
         actions={
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => void handleExportCsv()}
-            disabled={isExporting || dateRangeInvalid || !orders.isSuccess || rows.length === 0}
-          >
-            <Download aria-hidden="true" className="size-3.5" />
-            {isExporting ? t('actions.exportingCsv') : t('actions.exportCsv')}
-          </Button>
+          <>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void handleExportCsv()}
+              disabled={isExporting || dateRangeInvalid || !orders.isSuccess || rows.length === 0}
+            >
+              <Download aria-hidden="true" className="size-3.5" />
+              {isExporting ? t('actions.exportingCsv') : t('actions.exportCsv')}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void orders.refetch()}
+              disabled={orders.isFetching || dateRangeInvalid}
+            >
+              <RefreshCw
+                aria-hidden="true"
+                className={cn('size-3.5', orders.isFetching && 'animate-spin')}
+              />
+              {t('actions.refresh')}
+            </Button>
+          </>
         }
       />
 
@@ -257,23 +284,29 @@ export default function OrdersPage() {
             ))}
           </select>
 
-          <input
-            type="date"
-            aria-label={t('adminOrders.fromDate')}
-            aria-invalid={dateRangeInvalid}
-            value={from}
-            onChange={(event) => updateFilters({ from: event.target.value })}
-            className="kn-input admin-date-input"
-          />
+          <div className="admin-date-field" data-invalid={dateRangeInvalid}>
+            <label htmlFor="orders-from-date">{t('adminOrders.fromDate')}</label>
+            <input
+              id="orders-from-date"
+              type="date"
+              aria-invalid={dateRangeInvalid}
+              value={from}
+              onChange={(event) => updateFilters({ from: event.target.value })}
+              className="admin-date-input"
+            />
+          </div>
 
-          <input
-            type="date"
-            aria-label={t('adminOrders.toDate')}
-            aria-invalid={dateRangeInvalid}
-            value={to}
-            onChange={(event) => updateFilters({ to: event.target.value })}
-            className="kn-input admin-date-input"
-          />
+          <div className="admin-date-field" data-invalid={dateRangeInvalid}>
+            <label htmlFor="orders-to-date">{t('adminOrders.toDate')}</label>
+            <input
+              id="orders-to-date"
+              type="date"
+              aria-invalid={dateRangeInvalid}
+              value={to}
+              onChange={(event) => updateFilters({ to: event.target.value })}
+              className="admin-date-input"
+            />
+          </div>
 
           {hasActiveFilters && (
             <Button type="button" variant="outline" size="sm" onClick={clearFilters}>
@@ -337,22 +370,26 @@ export default function OrdersPage() {
               <tbody>
                 {rows.map((order) => (
                   <tr key={order.id}>
-                    <td>
+                    <td className="whitespace-nowrap">
                       <Link
                         to={{
                           pathname: `/orders/${order.id}`,
                           search: searchParams.toString(),
                         }}
-                        className="font-medium underline-offset-4 hover:underline"
+                        className="font-mono text-xs font-medium text-foreground underline-offset-4 hover:underline"
                       >
                         {order.orderCode}
                       </Link>
                     </td>
                     <td>
-                      {t(`adminOrders.status.${order.status}`, { defaultValue: order.status })}
+                      <StatusBadge type="order" value={order.status} />
                     </td>
-                    <td className="kn-table-num">{formatVnd(order.totalAmount, i18n.language)}</td>
-                    <td>{formatDateTime(order.createdAt, i18n.language)}</td>
+                    <td className="kn-table-num font-medium">
+                      {formatVnd(order.totalAmount, i18n.language)}
+                    </td>
+                    <td className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+                      {formatDateTime(order.createdAt, i18n.language)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -362,24 +399,32 @@ export default function OrdersPage() {
       )}
 
       {!dateRangeInvalid && (page > 1 || hasNext) && (
-        <nav className="flex flex-wrap items-center gap-3" aria-label={t('adminOrders.pagination')}>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={page === 1 || orders.isFetching}
-            onClick={() => updateFilters({ page: page - 1 })}
-          >
-            {t('adminOrders.previous')}
-          </Button>
-          <span aria-live="polite">{t('adminOrders.page', { page })}</span>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={!hasNext || page >= MAX_PAGE || orders.isFetching}
-            onClick={() => updateFilters({ page: page + 1 })}
-          >
-            {t('adminOrders.next')}
-          </Button>
+        <nav className="admin-pagination" aria-label={t('adminOrders.pagination')}>
+          <span aria-live="polite" className="tabular-nums">
+            {t('adminOrders.page', { page })}
+          </span>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={page === 1 || orders.isFetching}
+              onClick={() => updateFilters({ page: page - 1 })}
+            >
+              <ChevronLeft aria-hidden="true" className="size-3.5" />
+              {t('adminOrders.previous')}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={!hasNext || page >= MAX_PAGE || orders.isFetching}
+              onClick={() => updateFilters({ page: page + 1 })}
+            >
+              {t('adminOrders.next')}
+              <ChevronRight aria-hidden="true" className="size-3.5" />
+            </Button>
+          </div>
         </nav>
       )}
     </section>

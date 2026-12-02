@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Search, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, RefreshCw, Search, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router'
@@ -13,6 +13,7 @@ import { TableSkeleton } from '@/components/feedback/TableSkeleton'
 import { Button } from '@/components/ui/button'
 import { useSession } from '@/features/auth/hooks/useSession'
 import { formatDateTime, formatVnd } from '@/lib/formatters'
+import { cn } from '@/lib/utils'
 import { getApiErrorMessage } from '@/services/api/apiErrorMessage'
 import { getAdminProducts } from '@/services/products/adminProductService'
 
@@ -98,7 +99,26 @@ export default function ProductsPage() {
 
   return (
     <section className="admin-page" aria-labelledby="products-heading">
-      <PageHeader headingId="products-heading" title={t('adminProducts.title')} />
+      <PageHeader
+        headingId="products-heading"
+        title={t('adminProducts.title')}
+        description={t('adminProducts.subtitle')}
+        actions={
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => void products.refetch()}
+            disabled={products.isFetching}
+          >
+            <RefreshCw
+              aria-hidden="true"
+              className={cn('size-3.5', products.isFetching && 'animate-spin')}
+            />
+            {t('actions.refresh')}
+          </Button>
+        }
+      />
 
       <div className="admin-toolbar">
         <div className="admin-filter-group">
@@ -163,7 +183,11 @@ export default function ProductsPage() {
                   <thead>
                     <tr>
                       {COLUMNS.map((column) => (
-                        <th key={column} scope="col">
+                        <th
+                          key={column}
+                          scope="col"
+                          className={column === 'price' ? 'kn-table-num' : undefined}
+                        >
                           {t('adminProducts.' + column)}
                         </th>
                       ))}
@@ -175,7 +199,7 @@ export default function ProductsPage() {
                         <td>
                           <Link
                             to={{ pathname: '/products/' + product.id, search: params.toString() }}
-                            className="font-medium hover:underline"
+                            className="font-medium underline-offset-4 hover:underline"
                           >
                             {product.title}
                           </Link>
@@ -183,8 +207,12 @@ export default function ProductsPage() {
                         <td>
                           <StatusBadge type="product" value={product.status} />
                         </td>
-                        <td>{formatVnd(product.price, i18n.language)}</td>
-                        <td>{formatDateTime(product.createdAt, i18n.language)}</td>
+                        <td className="kn-table-num font-medium">
+                          {formatVnd(product.price, i18n.language)}
+                        </td>
+                        <td className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+                          {formatDateTime(product.createdAt, i18n.language)}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -193,25 +221,30 @@ export default function ProductsPage() {
             </div>
           )}
 
-          <nav
-            className="flex flex-wrap items-center gap-3"
-            aria-label={t('adminProducts.pagination')}
-          >
-            <Button
-              variant="outline"
-              disabled={page <= 1}
-              onClick={() => updateFilters({ page: page - 1 })}
-            >
-              {t('adminProducts.previous')}
-            </Button>
-            <span aria-live="polite">{t('adminProducts.page', { page })}</span>
-            <Button
-              variant="outline"
-              disabled={!products.data.hasNext}
-              onClick={() => updateFilters({ page: page + 1 })}
-            >
-              {t('adminProducts.next')}
-            </Button>
+          <nav className="admin-pagination" aria-label={t('adminProducts.pagination')}>
+            <span aria-live="polite" className="tabular-nums">
+              {t('adminProducts.page', { page })}
+            </span>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={page <= 1 || products.isFetching}
+                onClick={() => updateFilters({ page: page - 1 })}
+              >
+                <ChevronLeft aria-hidden="true" className="size-3.5" />
+                {t('adminProducts.previous')}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={!products.data.hasNext || products.isFetching}
+                onClick={() => updateFilters({ page: page + 1 })}
+              >
+                {t('adminProducts.next')}
+                <ChevronRight aria-hidden="true" className="size-3.5" />
+              </Button>
+            </div>
           </nav>
         </>
       )}

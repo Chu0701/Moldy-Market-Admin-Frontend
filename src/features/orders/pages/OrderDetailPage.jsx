@@ -1,8 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
+import { ArrowLeft } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useOutletContext, useParams } from 'react-router'
 
 import { PageHeader } from '@/components/common/PageHeader'
+import { StatusBadge } from '@/components/common/StatusBadge'
 import { EmptyState } from '@/components/feedback/EmptyState'
 import { ErrorState } from '@/components/feedback/ErrorState'
 import { ForbiddenState } from '@/components/feedback/ForbiddenState'
@@ -39,8 +41,11 @@ export default function OrderDetailPage() {
   })
 
   const back = (
-    <Button asChild variant="outline" size="sm">
-      <Link to={{ pathname: '/orders', search }}>{t('adminOrders.detail.back')}</Link>
+    <Button asChild variant="ghost" size="sm" className="-ml-2 justify-self-start">
+      <Link to={{ pathname: '/orders', search }}>
+        <ArrowLeft aria-hidden="true" className="size-4" />
+        {t('adminOrders.detail.back')}
+      </Link>
     </Button>
   )
 
@@ -78,80 +83,117 @@ export default function OrderDetailPage() {
   )
 
   const summary = [
-    ['statusLabel', t(`adminOrders.status.${order.status}`, { defaultValue: order.status })],
-    ['totalAmount', formatVnd(order.totalAmount, i18n.language)],
+    [
+      'totalAmount',
+      <span key="amount" className="font-semibold tabular-nums">
+        {formatVnd(order.totalAmount, i18n.language)}
+      </span>,
+    ],
     ['detail.paymentMethodLabel', paymentLabel('paymentMethod')],
     ['detail.paymentStatusLabel', paymentLabel('paymentStatus')],
   ]
 
   return (
     <section className="admin-page" aria-labelledby="order-detail-heading">
-      <PageHeader
-        headingId="order-detail-heading"
-        title={order.orderCode}
-        actions={
-          <>
-            {back}
-            <OrderShippingAction
-              key={order.id}
-              order={order}
-              adminId={profile.id}
-              refreshing={detail.isFetching}
-            />
-          </>
-        }
-      />
+      <div className="space-y-2">
+        {back}
+        <PageHeader
+          headingId="order-detail-heading"
+          title={order.orderCode}
+          actions={
+            <>
+              <StatusBadge type="order" value={order.status} />
+              <OrderShippingAction
+                key={order.id}
+                order={order}
+                adminId={profile.id}
+                refreshing={detail.isFetching}
+              />
+            </>
+          }
+        />
+      </div>
 
-      <dl className="grid gap-3 sm:grid-cols-2">
-        {summary.map(([key, value]) => (
-          <div key={key}>
-            <dt className="text-sm text-muted-foreground">{t(`adminOrders.${key}`)}</dt>
-            <dd className="font-medium">{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <div className="admin-detail-grid">
+        <div className="admin-detail-main">
+          <section className="admin-card">
+            <dl className="admin-dl">
+              {summary.map(([key, value]) => (
+                <div key={key}>
+                  <dt>{t(`adminOrders.${key}`)}</dt>
+                  <dd className="font-medium">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
 
-      <section aria-labelledby="order-items-heading" className="space-y-2">
-        <h2 id="order-items-heading">{t('adminOrders.detail.items')}</h2>
-        {order.items.length === 0 ? (
-          <p className="text-muted-foreground">{t('adminOrders.detail.noItems')}</p>
-        ) : (
-          <div className="kn-table-card">
-            <div className="kn-table-scroll">
-              <table className="kn-table" aria-labelledby="order-items-heading">
-                <thead>
-                  <tr>
-                    <th scope="col">{t('adminOrders.detail.product')}</th>
-                    <th scope="col">{t('adminOrders.detail.quantity')}</th>
-                    <th scope="col">{t('adminOrders.detail.unitPrice')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {order.items.map((item) => (
-                    <tr key={item.id}>
-                      <td>{item.productName}</td>
-                      <td>{item.quantity}</td>
-                      <td>{formatVnd(item.unitPrice, i18n.language)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-      </section>
+          <section aria-labelledby="order-items-heading" className="space-y-3">
+            <h2 id="order-items-heading" className="admin-card-title">
+              {t('adminOrders.detail.items')}
+            </h2>
+            {order.items.length === 0 ? (
+              <div className="admin-card">
+                <p className="text-sm text-muted-foreground">{t('adminOrders.detail.noItems')}</p>
+              </div>
+            ) : (
+              <div className="kn-table-card">
+                <div className="kn-table-scroll">
+                  <table className="kn-table" aria-labelledby="order-items-heading">
+                    <thead>
+                      <tr>
+                        <th scope="col">{t('adminOrders.detail.product')}</th>
+                        <th scope="col" className="kn-table-num">
+                          {t('adminOrders.detail.quantity')}
+                        </th>
+                        <th scope="col" className="kn-table-num">
+                          {t('adminOrders.detail.unitPrice')}
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {order.items.map((item) => (
+                        <tr key={item.id}>
+                          <td className="font-medium">{item.productName}</td>
+                          <td className="kn-table-num">{item.quantity}</td>
+                          <td className="kn-table-num font-medium">
+                            {formatVnd(item.unitPrice, i18n.language)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </section>
+        </div>
 
-      <section aria-labelledby="order-milestones-heading" className="space-y-2">
-        <h2 id="order-milestones-heading">{t('adminOrders.detail.milestonesTitle')}</h2>
-        <ol className="space-y-2">
-          {milestones.map((field) => (
-            <li key={field} className="flex flex-wrap justify-between gap-2">
-              <span>{t(`adminOrders.detail.milestones.${field}`)}</span>
-              <time dateTime={order[field]}>{formatDateTime(order[field], i18n.language)}</time>
-            </li>
-          ))}
-        </ol>
-      </section>
+        <aside className="admin-detail-side">
+          <section className="admin-card" aria-labelledby="order-milestones-heading">
+            <h2 id="order-milestones-heading" className="admin-card-title">
+              {t('adminOrders.detail.milestonesTitle')}
+            </h2>
+            <ol className="admin-timeline mt-4">
+              {milestones.map((field) => (
+                <li
+                  key={field}
+                  className="admin-timeline-item flex flex-wrap items-baseline justify-between gap-2 text-sm"
+                >
+                  <span className="font-medium text-foreground">
+                    {t(`adminOrders.detail.milestones.${field}`)}
+                  </span>
+                  <time
+                    dateTime={order[field]}
+                    className="text-xs text-muted-foreground tabular-nums"
+                  >
+                    {formatDateTime(order[field], i18n.language)}
+                  </time>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </aside>
+      </div>
     </section>
   )
 }

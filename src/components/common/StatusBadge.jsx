@@ -6,6 +6,25 @@ const TONE_MAP = {
   product: { ACTIVE: 'success', HIDDEN: 'muted', SOLD: 'info', REMOVED: 'destructive' },
   store: { ACTIVE: 'success', BLOCKED: 'destructive' },
   user: { ACTIVE: 'success', LOCKED: 'destructive', PENDING_VERIFICATION: 'warning' },
+  order: {
+    PENDING_PAYMENT: 'warning',
+    PENDING_CONFIRMED: 'warning',
+    CONFIRMED: 'info',
+    SHIPPING: 'info',
+    DELIVERED: 'success',
+    COMPLETED: 'success',
+    CANCELLED: 'muted',
+    EXPIRED: 'muted',
+    DISPUTED: 'destructive',
+    REFUNDED: 'destructive',
+  },
+  appraiser: {
+    PENDING: 'warning',
+    ACTIVE: 'success',
+    SUSPENDED: 'destructive',
+    INACTIVE: 'muted',
+    REJECTED: 'destructive',
+  },
   dispute: {
     OPEN: 'warning',
     PENDING_APPROVAL: 'info',
@@ -37,6 +56,8 @@ const I18N_PREFIX = {
   product: 'adminProducts.status',
   store: 'adminStores.status',
   user: 'users.status',
+  order: 'adminOrders.status',
+  appraiser: 'adminAppraisers.status',
   dispute: 'disputes.status',
   withdrawal: 'withdrawals.status',
   voucher: 'vouchers.status',
@@ -45,7 +66,7 @@ const I18N_PREFIX = {
 
 /**
  * @param {{
- *   type: 'product' | 'store' | 'user' | 'dispute' | 'withdrawal' | 'voucher' | 'issuer',
+ *   type: 'product' | 'store' | 'user' | 'order' | 'appraiser' | 'dispute' | 'withdrawal' | 'voucher' | 'issuer',
  *   value?: string | null,
  *   className?: string
  * }} props

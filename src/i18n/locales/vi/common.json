@@ -45,13 +45,20 @@
     "portal": "Cổng quản trị",
     "workspace": "Không gian quản trị",
     "coreModules": "Phân hệ chính",
+    "groups": {
+      "overview": "Tổng quan",
+      "catalog": "Danh mục & Kiểm duyệt",
+      "operations": "Giao dịch & Hậu mãi",
+      "finance": "Tài chính & Khuyến mãi"
+    },
     "liveGateway": "Kết nối trực tiếp",
+    "reconnecting": "Đang kết nối lại...",
     "dashboard": "Tổng quan",
     "stores": "Gian hàng",
     "products": "Sản phẩm",
     "disputes": "Khiếu nại & hoàn tiền",
     "withdrawals": "Duyệt rút tiền",
-    "vouchers": "Voucher toàn sàn",
+    "vouchers": "Voucher",
     "users": "Người dùng",
     "orders": "Đơn hàng",
     "appraisers": "Chuyên gia thẩm định",
@@ -66,6 +73,8 @@
     "pendingAppraisers": "Hồ sơ thẩm định chờ duyệt",
     "reviewableDisputes": "Khiếu nại chờ xử lý",
     "requestedWithdrawals": "Yêu cầu rút tiền chờ duyệt",
+    "allClear": "Đã xử lý hết",
+    "backlogDays": "Chờ lâu nhất {{days}} ngày",
     "countUnavailable": "Không tải được số liệu.",
     "retryCount": "Thử lại: {{title}}"
   },
@@ -177,6 +186,7 @@
       "openEvidence": "Phóng to ảnh bằng chứng {{index}}",
       "evidenceAlt": "Ảnh bằng chứng số {{index}}",
       "evidencePreview": "Xem lớn ảnh bằng chứng",
+      "imageUnavailable": "Không tải được ảnh",
       "decisionFormTitle": "Ra quyết định xử lý",
       "decisionResultTitle": "Kết quả đã xử lý",
       "chooseDecision": "Chọn hướng giải quyết",
@@ -287,7 +297,7 @@
     }
   },
   "vouchers": {
-    "title": "Quản lý voucher toàn sàn",
+    "title": "Quản lý voucher",
     "subtitle": "Theo dõi toàn bộ mã giảm giá trên hệ thống và phát hành voucher khuyến mãi của sàn.",
     "tabsLabel": "Lọc voucher theo đơn vị phát hành",
     "searchPlaceholder": "Tìm theo mã voucher...",
@@ -295,6 +305,8 @@
     "emptyTitle": "Chưa có voucher nào",
     "emptyDescription": "Hiện chưa có mã giảm giá nào khớp với bộ lọc đang chọn.",
     "createSuccess": "Đã phát hành voucher toàn sàn {{code}}.",
+    "copyCode": "Sao chép mã",
+    "copiedCode": "Đã sao chép",
     "maxDiscountCap": "Tối đa {{amount}}",
     "tabs": {
       "ALL": "Tất cả",
@@ -318,31 +330,64 @@
       "STORE": "Gian hàng"
     },
     "discountType": {
-      "PERCENT": "Giảm theo phần trăm (%)",
-      "FIXED": "Giảm số tiền cố định (VND)"
+      "PERCENT": "Theo phần trăm (%)",
+      "FIXED": "Số tiền cố định (VND)"
     },
     "status": {
       "ACTIVE": "Đang hoạt động",
-      "EXPIRED": "Hết hạn",
+      "EXPIRED": "Đã hết hạn",
       "OUT_OF_STOCK": "Hết lượt",
-      "INACTIVE": "Ngừng kích hoạt"
+      "INACTIVE": "Tạm dừng"
     },
     "form": {
       "title": "Phát hành voucher toàn sàn",
-      "subtitle": "Hệ thống sẽ tự động gắn phạm vi phát hành là Toàn sàn (PLATFORM).",
+      "subtitle": "Voucher phát hành tại đây áp dụng phạm vi Toàn sàn.",
+      "discardConfirm": "Bạn có thay đổi chưa lưu. Đóng biểu mẫu tạo voucher?",
+      "templatesLabel": "Mẫu nhanh",
+      "templates": {
+        "firstOrder10": "Giảm 10% đơn từ 200k",
+        "flat20k": "Giảm 20k đơn từ 150k",
+        "flat50k": "Giảm 50k đơn từ 500k"
+      },
+      "groups": {
+        "general": "Thông tin chung",
+        "discount": "Mức giảm giá",
+        "conditions": "Điều kiện & thời hạn"
+      },
       "codeLabel": "Mã voucher",
-      "codeHint": "Tối đa 50 ký tự, tự động chuyển in hoa.",
-      "codePlaceholder": "VD: MOLDY50K",
+      "codeHint": "Tối đa 50 ký tự, tự động viết hoa và bỏ khoảng trắng.",
+      "codePlaceholder": "MOLDY50K",
+      "randomCode": "Tạo mã",
       "discountTypeLabel": "Loại giảm giá",
       "discountValuePercentLabel": "Phần trăm giảm (%)",
       "discountValueFixedLabel": "Số tiền giảm (VND)",
       "quantityLabel": "Số lượt sử dụng",
       "expiredAtLabel": "Thời điểm hết hạn",
+      "quickExpiryLabel": "Chọn nhanh:",
+      "expiryPresets": {
+        "7d": "+7 ngày",
+        "30d": "+30 ngày",
+        "monthEnd": "Cuối tháng"
+      },
       "minOrderLabel": "Giá trị đơn tối thiểu (VND)",
       "optionalHint": "Không bắt buộc.",
       "maxDiscountLabel": "Giảm tối đa (VND)",
       "maxDiscountHint": "Chỉ áp dụng cho voucher giảm theo %.",
       "submit": "Tạo voucher"
+    },
+    "preview": {
+      "title": "Xem trước thẻ voucher",
+      "percentHeadline": "Giảm {{value}}%",
+      "fixedHeadline": "Giảm {{amount}}",
+      "placeholderHeadline": "Nhập mức giảm giá...",
+      "minOrder": "Đơn tối thiểu {{amount}}",
+      "noMinOrder": "Không yêu cầu đơn tối thiểu",
+      "quantity": "Giới hạn {{count}} lượt sử dụng",
+      "expiry": "HSD: {{date}}",
+      "noExpiry": "Chưa chọn thời điểm hết hạn",
+      "budgetLabel": "Chi phí tối đa dự kiến",
+      "budgetUncapped": "Chưa đặt mức giảm tối đa — nên giới hạn để kiểm soát ngân sách.",
+      "budgetPending": "Nhập mức giảm và số lượt để ước tính ngân sách."
     },
     "validation": {
       "codeRequired": "Vui lòng nhập mã voucher.",
@@ -360,6 +405,7 @@
   },
   "adminStores": {
     "title": "Quản lý gian hàng",
+    "subtitle": "Theo dõi hồ sơ gian hàng, chủ sở hữu và trạng thái hoạt động",
     "searchPlaceholder": "Tìm theo tên gian hàng...",
     "filters": {
       "status": "Lọc theo trạng thái",
@@ -392,6 +438,7 @@
   },
   "adminCategories": {
     "title": "Quản lý danh mục",
+    "subtitle": "Tổ chức cây danh mục sản phẩm cấp gốc và danh mục con trên sàn",
     "loadError": "Không thể tải danh mục",
     "emptyTitle": "Chưa có danh mục đang hoạt động",
     "emptyDescription": "Danh mục đang hoạt động sẽ xuất hiện tại đây.",
@@ -416,6 +463,7 @@
   },
   "adminProducts": {
     "title": "Kiểm duyệt sản phẩm",
+    "subtitle": "Rà soát tin đăng đang bán, gỡ tin vi phạm và khôi phục sản phẩm",
     "searchPlaceholder": "Tìm theo tên sản phẩm...",
     "name": "Tên sản phẩm",
     "statusLabel": "Trạng thái",
@@ -558,6 +606,7 @@
   },
   "adminOrders": {
     "title": "Đơn hàng",
+    "subtitle": "Tra cứu trạng thái vận chuyển, thu hộ COD và xuất dữ liệu đối soát",
     "searchPlaceholder": "Tìm theo mã đơn...",
     "fromDate": "Từ ngày",
     "toDate": "Đến ngày",
@@ -584,7 +633,7 @@
       "DELIVERED": "Đã giao",
       "COMPLETED": "Hoàn tất",
       "CANCELLED": "Đã hủy",
-      "EXPIRED": "Hết hạn",
+      "EXPIRED": "Đã hết hạn",
       "DISPUTED": "Đang tranh chấp",
       "REFUNDED": "Đã hoàn tiền"
     },
@@ -651,6 +700,7 @@
   },
   "adminAppraisers": {
     "title": "Chuyên gia thẩm định",
+    "subtitle": "Phê duyệt hồ sơ chuyên gia và quản lý trạng thái hoạt động thẩm định",
     "fullName": "Họ và tên",
     "email": "Email",
     "statusLabel": "Trạng thái",
@@ -745,7 +795,7 @@
     "deleteItem": "Xóa {{model}}",
     "loadError": "Không tải được danh sách giá tham chiếu",
     "emptyTitle": "Chưa có giá tham chiếu",
-    "emptyDescription": "Thêm giá tham chiếu mới hoặc quay lại trang trước nếu có.",
+    "emptyDescription": "Bảng giá tham chiếu giúp gợi ý giá đăng bán, kiểm tra khoảng trả giá và hỗ trợ chuyên gia thẩm định.",
     "pagination": "Phân trang giá tham chiếu",
     "previous": "Trang trước",
     "next": "Trang sau",
@@ -806,7 +856,12 @@
       "disputedHint": "{{count}} đơn khiếu nại/hoàn tiền",
       "marketplaceScale": "Quy mô sàn hoạt động",
       "usersValue": "{{count}} người dùng",
-      "scaleHint": "+{{newUsers}} mới · {{stores}} shop · {{products}} sản phẩm"
+      "scaleHint": "+{{newUsers}} mới · {{stores}} gian hàng · {{products}} sản phẩm"
+    },
+    "tooltips": {
+      "gmv": "Tổng giá trị tất cả đơn hàng đã đặt (trước khi trừ hủy/hoàn) trong kỳ.",
+      "completedRevenue": "Tổng doanh thu từ các đơn hàng đã giao thành công và hoàn tất.",
+      "platformFee": "Phí nền tảng thu từ các giao dịch ký quỹ chuyển khoản đã giải ngân (đơn COD không tính phí ký quỹ)."
     },
     "finance": {
       "title": "Dòng tiền & ký quỹ hiện tại",

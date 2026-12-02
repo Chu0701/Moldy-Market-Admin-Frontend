@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Search, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Plus, RefreshCw, Search, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useOutletContext, useSearchParams } from 'react-router'
@@ -18,6 +18,7 @@ import {
   formatReferencePrice,
 } from '@/features/referencePrices/utils/referencePriceUtils'
 import { formatDateTime } from '@/lib/formatters'
+import { cn } from '@/lib/utils'
 import { getApiErrorMessage } from '@/services/api/apiErrorMessage'
 import { getCategoryTree } from '@/services/categories/adminCategoryService'
 import {
@@ -147,13 +148,30 @@ export default function ReferencePricesPage() {
         title={t('adminReferencePrices.title')}
         description={t('adminReferencePrices.subtitle')}
         actions={
-          <Button
-            type="button"
-            disabled={remove.isPending || categories.isPending}
-            onClick={() => setDialog({ kind: 'edit', item: null })}
-          >
-            {t('adminReferencePrices.form.create')}
-          </Button>
+          <>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={referencePrices.isFetching}
+              onClick={() => void referencePrices.refetch()}
+            >
+              <RefreshCw
+                aria-hidden="true"
+                className={cn('size-3.5', referencePrices.isFetching && 'animate-spin')}
+              />
+              {t('actions.refresh')}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              disabled={remove.isPending || categories.isPending}
+              onClick={() => setDialog({ kind: 'edit', item: null })}
+            >
+              <Plus aria-hidden="true" className="size-3.5" />
+              {t('adminReferencePrices.form.create')}
+            </Button>
+          </>
         }
       />
 
@@ -286,27 +304,32 @@ export default function ReferencePricesPage() {
       )}
 
       {referencePrices.isSuccess && (currentPage > 1 || hasNext) && (
-        <nav
-          className="flex flex-wrap items-center gap-3"
-          aria-label={t('adminReferencePrices.pagination')}
-        >
-          <Button
-            type="button"
-            variant="outline"
-            disabled={currentPage <= 1 || referencePrices.isFetching}
-            onClick={() => updateFilters({ page: currentPage - 1 })}
-          >
-            {t('adminReferencePrices.previous')}
-          </Button>
-          <span aria-live="polite">{t('adminReferencePrices.page', { page: currentPage })}</span>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={!hasNext || currentPage >= MAX_PAGE || referencePrices.isFetching}
-            onClick={() => updateFilters({ page: currentPage + 1 })}
-          >
-            {t('adminReferencePrices.next')}
-          </Button>
+        <nav className="admin-pagination" aria-label={t('adminReferencePrices.pagination')}>
+          <span aria-live="polite" className="tabular-nums">
+            {t('adminReferencePrices.page', { page: currentPage })}
+          </span>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={currentPage <= 1 || referencePrices.isFetching}
+              onClick={() => updateFilters({ page: currentPage - 1 })}
+            >
+              <ChevronLeft aria-hidden="true" className="size-3.5" />
+              {t('adminReferencePrices.previous')}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={!hasNext || currentPage >= MAX_PAGE || referencePrices.isFetching}
+              onClick={() => updateFilters({ page: currentPage + 1 })}
+            >
+              {t('adminReferencePrices.next')}
+              <ChevronRight aria-hidden="true" className="size-3.5" />
+            </Button>
+          </div>
         </nav>
       )}
 

@@ -48,7 +48,8 @@ it('renders Vietnamese menu and breadcrumb labels by default and toggles cleanly
   expect(screen.getByRole('link', { name: 'Gian hàng' })).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Sản phẩm' })).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Khiếu nại & hoàn tiền' })).toBeInTheDocument()
-  expect(screen.getByText('Phân hệ chính')).toBeInTheDocument()
+  expect(screen.getByText('Danh mục & Kiểm duyệt')).toBeInTheDocument()
+  expect(screen.getByText('Giao dịch & Hậu mãi')).toBeInTheDocument()
 
   await user.click(screen.getByRole('button', { name: 'Ngôn ngữ' }))
 
@@ -58,7 +59,8 @@ it('renders Vietnamese menu and breadcrumb labels by default and toggles cleanly
   expect(screen.getByRole('link', { name: 'Stores' })).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Products' })).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Disputes & refunds' })).toBeInTheDocument()
-  expect(screen.getByText('Core Modules')).toBeInTheDocument()
+  expect(screen.getByText('Catalog & Moderation')).toBeInTheDocument()
+  expect(screen.getByText('Orders & Support')).toBeInTheDocument()
 
   await user.click(screen.getByRole('button', { name: 'Language' }))
   expect(await screen.findByRole('link', { name: 'Gian hàng' })).toBeInTheDocument()

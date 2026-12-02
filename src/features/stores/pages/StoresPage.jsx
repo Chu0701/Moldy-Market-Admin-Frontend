@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Search, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, RefreshCw, Search, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router'
@@ -14,6 +14,7 @@ import { TableSkeleton } from '@/components/feedback/TableSkeleton'
 import { Button } from '@/components/ui/button'
 import { useSession } from '@/features/auth/hooks/useSession'
 import { formatDateTime } from '@/lib/formatters'
+import { cn } from '@/lib/utils'
 import { getApiErrorMessage } from '@/services/api/apiErrorMessage'
 import { getAdminStores, STORE_STATUSES } from '@/services/stores/adminStoreService'
 
@@ -107,7 +108,26 @@ export default function StoresPage() {
 
   return (
     <section className="admin-page" aria-labelledby="stores-heading">
-      <PageHeader headingId="stores-heading" title={t('adminStores.title')} />
+      <PageHeader
+        headingId="stores-heading"
+        title={t('adminStores.title')}
+        description={t('adminStores.subtitle')}
+        actions={
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => void stores.refetch()}
+            disabled={stores.isFetching}
+          >
+            <RefreshCw
+              aria-hidden="true"
+              className={cn('size-3.5', stores.isFetching && 'animate-spin')}
+            />
+            {t('actions.refresh')}
+          </Button>
+        }
+      />
 
       <div className="admin-toolbar">
         <div className="admin-filter-group">
@@ -195,7 +215,9 @@ export default function StoresPage() {
                         <td>
                           <StatusBadge type="store" value={store.status} />
                         </td>
-                        <td>{formatDateTime(store.createdAt, i18n.language)}</td>
+                        <td className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+                          {formatDateTime(store.createdAt, i18n.language)}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -204,27 +226,32 @@ export default function StoresPage() {
             </div>
           )}
 
-          <nav
-            className="flex flex-wrap items-center gap-3"
-            aria-label={t('adminStores.pagination')}
-          >
-            <Button
-              type="button"
-              variant="outline"
-              disabled={page <= 1 || stores.isFetching}
-              onClick={() => updateFilters({ page: page - 1 })}
-            >
-              {t('adminStores.previous')}
-            </Button>
-            <span aria-live="polite">{t('adminStores.page', { page })}</span>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={!stores.data.hasNext || stores.isFetching}
-              onClick={() => updateFilters({ page: page + 1 })}
-            >
-              {t('adminStores.next')}
-            </Button>
+          <nav className="admin-pagination" aria-label={t('adminStores.pagination')}>
+            <span aria-live="polite" className="tabular-nums">
+              {t('adminStores.page', { page })}
+            </span>
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={page <= 1 || stores.isFetching}
+                onClick={() => updateFilters({ page: page - 1 })}
+              >
+                <ChevronLeft aria-hidden="true" className="size-3.5" />
+                {t('adminStores.previous')}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={!stores.data.hasNext || stores.isFetching}
+                onClick={() => updateFilters({ page: page + 1 })}
+              >
+                {t('adminStores.next')}
+                <ChevronRight aria-hidden="true" className="size-3.5" />
+              </Button>
+            </div>
           </nav>
         </>
       )}

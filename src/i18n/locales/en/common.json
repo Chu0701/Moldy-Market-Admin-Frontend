@@ -45,13 +45,20 @@
     "portal": "Admin Portal",
     "workspace": "Admin Workspace",
     "coreModules": "Core Modules",
+    "groups": {
+      "overview": "Overview",
+      "catalog": "Catalog & Moderation",
+      "operations": "Orders & Support",
+      "finance": "Finance & Promotions"
+    },
     "liveGateway": "Live Gateway",
+    "reconnecting": "Reconnecting...",
     "dashboard": "Overview",
     "stores": "Stores",
     "products": "Products",
     "disputes": "Disputes & refunds",
     "withdrawals": "Withdrawals",
-    "vouchers": "Platform vouchers",
+    "vouchers": "Vouchers",
     "users": "Users",
     "orders": "Orders",
     "appraisers": "Appraisers",
@@ -66,6 +73,8 @@
     "pendingAppraisers": "Appraiser profiles awaiting review",
     "reviewableDisputes": "Disputes awaiting review",
     "requestedWithdrawals": "Withdrawal requests awaiting approval",
+    "allClear": "All clear",
+    "backlogDays": "Oldest waiting {{days}}d",
     "countUnavailable": "Could not load the count.",
     "retryCount": "Retry: {{title}}"
   },
@@ -177,6 +186,7 @@
       "openEvidence": "Zoom evidence image {{index}}",
       "evidenceAlt": "Evidence photo {{index}}",
       "evidencePreview": "Evidence image preview",
+      "imageUnavailable": "Image unavailable",
       "decisionFormTitle": "Adjudicate dispute",
       "decisionResultTitle": "Recorded decision",
       "chooseDecision": "Select resolution",
@@ -287,7 +297,7 @@
     }
   },
   "vouchers": {
-    "title": "Platform vouchers",
+    "title": "Voucher management",
     "subtitle": "Inspect all marketplace vouchers and issue new platform-wide discount codes.",
     "tabsLabel": "Filter vouchers by issuer",
     "searchPlaceholder": "Search by voucher code...",
@@ -295,6 +305,8 @@
     "emptyTitle": "No vouchers found",
     "emptyDescription": "No vouchers match the active filter.",
     "createSuccess": "Platform voucher {{code}} created.",
+    "copyCode": "Copy code",
+    "copiedCode": "Copied",
     "maxDiscountCap": "Cap {{amount}}",
     "tabs": {
       "ALL": "All",
@@ -325,24 +337,57 @@
       "ACTIVE": "Active",
       "EXPIRED": "Expired",
       "OUT_OF_STOCK": "Out of stock",
-      "INACTIVE": "Inactive"
+      "INACTIVE": "Paused"
     },
     "form": {
       "title": "Issue platform voucher",
-      "subtitle": "The server automatically assigns the PLATFORM issuer scope.",
+      "subtitle": "Vouchers issued here apply platform-wide.",
+      "discardConfirm": "You have unsaved changes. Close the voucher form?",
+      "templatesLabel": "Quick templates",
+      "templates": {
+        "firstOrder10": "10% off 200k+",
+        "flat20k": "20k off 150k+",
+        "flat50k": "50k off 500k+"
+      },
+      "groups": {
+        "general": "General",
+        "discount": "Discount",
+        "conditions": "Conditions & expiry"
+      },
       "codeLabel": "Voucher code",
-      "codeHint": "Up to 50 characters, automatically uppercased.",
-      "codePlaceholder": "e.g. MOLDY50K",
+      "codeHint": "Up to 50 characters, automatically uppercased without spaces.",
+      "codePlaceholder": "MOLDY50K",
+      "randomCode": "Generate",
       "discountTypeLabel": "Discount type",
       "discountValuePercentLabel": "Discount percent (%)",
       "discountValueFixedLabel": "Discount amount (VND)",
       "quantityLabel": "Usage quantity",
       "expiredAtLabel": "Expiry date & time",
+      "quickExpiryLabel": "Quick:",
+      "expiryPresets": {
+        "7d": "+7 days",
+        "30d": "+30 days",
+        "monthEnd": "End of month"
+      },
       "minOrderLabel": "Minimum order value (VND)",
       "optionalHint": "Optional.",
       "maxDiscountLabel": "Maximum discount cap (VND)",
       "maxDiscountHint": "Only applies to percentage vouchers.",
       "submit": "Create voucher"
+    },
+    "preview": {
+      "title": "Live voucher preview",
+      "percentHeadline": "{{value}}% off",
+      "fixedHeadline": "{{amount}} off",
+      "placeholderHeadline": "Enter discount value...",
+      "minOrder": "Min. order {{amount}}",
+      "noMinOrder": "No minimum order",
+      "quantity": "{{count}} uses available",
+      "expiry": "Expires: {{date}}",
+      "noExpiry": "No expiry set yet",
+      "budgetLabel": "Max estimated budget",
+      "budgetUncapped": "No max cap set — consider adding a cap to bound budget.",
+      "budgetPending": "Enter discount and quantity to estimate max budget."
     },
     "validation": {
       "codeRequired": "Voucher code is required.",
@@ -360,6 +405,7 @@
   },
   "adminStores": {
     "title": "Manage stores",
+    "subtitle": "Review store profiles, ownership, and operational status",
     "searchPlaceholder": "Search by store name...",
     "filters": {
       "status": "Filter by status",
@@ -392,6 +438,7 @@
   },
   "adminCategories": {
     "title": "Manage categories",
+    "subtitle": "Organize root categories and subcategories across the marketplace",
     "loadError": "Unable to load categories",
     "emptyTitle": "No active categories",
     "emptyDescription": "Active categories will appear here.",
@@ -416,6 +463,7 @@
   },
   "adminProducts": {
     "title": "Product moderation",
+    "subtitle": "Review active listings, remove policy violations, and restore items",
     "searchPlaceholder": "Search by product title...",
     "name": "Product name",
     "statusLabel": "Status",
@@ -558,6 +606,7 @@
   },
   "adminOrders": {
     "title": "Orders",
+    "subtitle": "Track fulfillment milestones, COD collections, and export reconciliation CSVs",
     "searchPlaceholder": "Search by order code...",
     "fromDate": "From date",
     "toDate": "To date",
@@ -651,6 +700,7 @@
   },
   "adminAppraisers": {
     "title": "Appraisers",
+    "subtitle": "Review appraiser applications and manage verification status",
     "fullName": "Full name",
     "email": "Email",
     "statusLabel": "Status",
@@ -745,7 +795,7 @@
     "deleteItem": "Delete {{model}}",
     "loadError": "Could not load reference prices",
     "emptyTitle": "No reference prices yet",
-    "emptyDescription": "Add a reference price or go back a page if available.",
+    "emptyDescription": "Reference prices help guide listing prices, validate offer ranges, and assist product appraisers.",
     "pagination": "Reference price pagination",
     "previous": "Previous page",
     "next": "Next page",
@@ -807,6 +857,11 @@
       "marketplaceScale": "Active marketplace scale",
       "usersValue": "{{count}} users",
       "scaleHint": "+{{newUsers}} new · {{stores}} stores · {{products}} listings"
+    },
+    "tooltips": {
+      "gmv": "Total value of placed orders (before cancellations/refunds) in the selected range.",
+      "completedRevenue": "Total revenue from orders that have been successfully completed.",
+      "platformFee": "Platform fees collected from settled online escrow transactions (COD orders do not carry escrow fees)."
     },
     "finance": {
       "title": "Current escrow & payout balances",

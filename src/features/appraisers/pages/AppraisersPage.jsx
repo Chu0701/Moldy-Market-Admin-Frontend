@@ -1,14 +1,17 @@
 import { useQuery } from '@tanstack/react-query'
+import { ChevronLeft, ChevronRight, RefreshCw, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, useOutletContext, useSearchParams } from 'react-router'
 
 import { PageHeader } from '@/components/common/PageHeader'
+import { StatusBadge } from '@/components/common/StatusBadge'
 import { EmptyState } from '@/components/feedback/EmptyState'
 import { ErrorState } from '@/components/feedback/ErrorState'
 import { ForbiddenState } from '@/components/feedback/ForbiddenState'
 import { TableSkeleton } from '@/components/feedback/TableSkeleton'
 import { Button } from '@/components/ui/button'
 import { formatDateTime } from '@/lib/formatters'
+import { cn } from '@/lib/utils'
 import { getApiErrorMessage } from '@/services/api/apiErrorMessage'
 import { getAdminAppraisers } from '@/services/appraisers/adminAppraiserService'
 
@@ -52,23 +55,51 @@ export default function AppraisersPage() {
 
   return (
     <section className="admin-page" aria-labelledby="appraisers-heading">
-      <PageHeader headingId="appraisers-heading" title={t('adminAppraisers.title')} />
+      <PageHeader
+        headingId="appraisers-heading"
+        title={t('adminAppraisers.title')}
+        description={t('adminAppraisers.subtitle')}
+        actions={
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => void appraisers.refetch()}
+            disabled={appraisers.isFetching}
+          >
+            <RefreshCw
+              aria-hidden="true"
+              className={cn('size-3.5', appraisers.isFetching && 'animate-spin')}
+            />
+            {t('actions.refresh')}
+          </Button>
+        }
+      />
 
-      <label className="flex flex-wrap items-center gap-2 text-sm">
-        {t('adminAppraisers.statusFilter')}
-        <select
-          value={status}
-          className="rounded-md border border-border bg-background px-3 py-2"
-          onChange={(event) => navigate(1, event.target.value)}
-        >
-          <option value="">{t('adminAppraisers.allStatuses')}</option>
-          {STATUSES.map((value) => (
-            <option key={value} value={value}>
-              {t(`adminAppraisers.status.${value}`)}
-            </option>
-          ))}
-        </select>
-      </label>
+      <div className="admin-toolbar">
+        <div className="admin-filter-group">
+          <select
+            aria-label={t('adminAppraisers.statusFilter')}
+            value={status}
+            className="kn-input admin-select"
+            onChange={(event) => navigate(1, event.target.value)}
+          >
+            <option value="">{t('adminAppraisers.allStatuses')}</option>
+            {STATUSES.map((value) => (
+              <option key={value} value={value}>
+                {t(`adminAppraisers.status.${value}`)}
+              </option>
+            ))}
+          </select>
+
+          {status && (
+            <Button type="button" variant="outline" size="sm" onClick={() => navigate(1, '')}>
+              <X aria-hidden="true" className="size-3.5" />
+              {t('actions.clearFilters')}
+            </Button>
+          )}
+        </div>
+      </div>
 
       {appraisers.isPending && <TableSkeleton columns={5} />}
       {appraisers.isError && (
@@ -94,7 +125,11 @@ export default function AppraisersPage() {
               <thead>
                 <tr>
                   {COLUMNS.map((key) => (
-                    <th key={key} scope="col">
+                    <th
+                      key={key}
+                      scope="col"
+                      className={key === 'completedAppraisals' ? 'kn-table-num' : undefined}
+                    >
                       {t(`adminAppraisers.${key}`)}
                     </th>
                   ))}
@@ -114,14 +149,16 @@ export default function AppraisersPage() {
                         {appraiser.fullName || appraiser.email || appraiser.id}
                       </Link>
                     </td>
-                    <td>{appraiser.email}</td>
+                    <td className="text-muted-foreground">{appraiser.email}</td>
                     <td>
-                      {t(`adminAppraisers.status.${appraiser.status}`, {
-                        defaultValue: appraiser.status,
-                      })}
+                      <StatusBadge type="appraiser" value={appraiser.status} />
                     </td>
-                    <td>{appraiser.totalCompletedAppraisals}</td>
-                    <td>{formatDateTime(appraiser.createdAt, i18n.language)}</td>
+                    <td className="kn-table-num font-medium">
+                      {appraiser.totalCompletedAppraisals}
+                    </td>
+                    <td className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+                      {formatDateTime(appraiser.createdAt, i18n.language)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -131,27 +168,32 @@ export default function AppraisersPage() {
       )}
 
       {appraisers.isSuccess && (currentPage > 1 || hasNext) && (
-        <nav
-          className="flex flex-wrap items-center gap-3"
-          aria-label={t('adminAppraisers.pagination')}
-        >
-          <Button
-            type="button"
-            variant="outline"
-            disabled={currentPage <= 1 || appraisers.isFetching}
-            onClick={() => navigate(currentPage - 1, status)}
-          >
-            {t('adminAppraisers.previous')}
-          </Button>
-          <span aria-live="polite">{t('adminAppraisers.page', { page: currentPage })}</span>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={!hasNext || currentPage >= MAX_PAGE || appraisers.isFetching}
-            onClick={() => navigate(currentPage + 1, status)}
-          >
-            {t('adminAppraisers.next')}
-          </Button>
+        <nav className="admin-pagination" aria-label={t('adminAppraisers.pagination')}>
+          <span aria-live="polite" className="tabular-nums">
+            {t('adminAppraisers.page', { page: currentPage })}
+          </span>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={currentPage <= 1 || appraisers.isFetching}
+              onClick={() => navigate(currentPage - 1, status)}
+            >
+              <ChevronLeft aria-hidden="true" className="size-3.5" />
+              {t('adminAppraisers.previous')}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={!hasNext || currentPage >= MAX_PAGE || appraisers.isFetching}
+              onClick={() => navigate(currentPage + 1, status)}
+            >
+              {t('adminAppraisers.next')}
+              <ChevronRight aria-hidden="true" className="size-3.5" />
+            </Button>
+          </div>
         </nav>
       )}
     </section>

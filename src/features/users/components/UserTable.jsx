@@ -41,7 +41,7 @@ export function UserTable({ users, onLock, onUnlock }) {
                   </div>
                 </td>
                 <td className="whitespace-nowrap">{user.phone || '—'}</td>
-                <td className="text-xs">
+                <td className="whitespace-nowrap text-xs text-muted-foreground">
                   {(user.roles ?? [])
                     .map((role) => t(`users.roles.${role}`, { defaultValue: role }))
                     .join(', ') || '—'}

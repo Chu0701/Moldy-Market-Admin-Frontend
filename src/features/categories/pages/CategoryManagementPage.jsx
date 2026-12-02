@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Plus, RefreshCw } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -12,6 +13,7 @@ import { Button } from '@/components/ui/button'
 import { useSession } from '@/features/auth/hooks/useSession'
 import { CategoryFormDialog } from '@/features/categories/components/CategoryFormDialog'
 import { CategoryTree } from '@/features/categories/components/CategoryTree'
+import { cn } from '@/lib/utils'
 import { getApiErrorMessage } from '@/services/api/apiErrorMessage'
 import { deleteCategory, getCategoryTree } from '@/services/categories/adminCategoryService'
 
@@ -56,14 +58,32 @@ export default function CategoryManagementPage() {
       <PageHeader
         headingId="categories-heading"
         title={t('adminCategories.title')}
+        description={t('adminCategories.subtitle')}
         actions={
-          <Button
-            type="button"
-            disabled={!tree.isSuccess || remove.isPending}
-            onClick={() => openEditor(null)}
-          >
-            {t('adminCategories.form.create')}
-          </Button>
+          <>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={tree.isFetching}
+              onClick={() => void tree.refetch()}
+            >
+              <RefreshCw
+                aria-hidden="true"
+                className={cn('size-3.5', tree.isFetching && 'animate-spin')}
+              />
+              {t('actions.refresh')}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              disabled={!tree.isSuccess || remove.isPending}
+              onClick={() => openEditor(null)}
+            >
+              <Plus aria-hidden="true" className="size-3.5" />
+              {t('adminCategories.form.create')}
+            </Button>
+          </>
         }
       />
 

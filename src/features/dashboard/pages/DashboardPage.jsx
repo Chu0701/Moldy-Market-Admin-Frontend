@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { ArrowUpRight, CheckCircle2, Clock3 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, useOutletContext } from 'react-router'
 
@@ -9,38 +10,95 @@ import { AdminAnalyticsSection } from '@/features/analytics/components/AdminAnal
 import { useAdminDisputes } from '@/features/disputes/hooks/useAdminDisputes'
 import { useAdminOrders } from '@/features/orders/hooks/useAdminOrders'
 import { useAdminWithdrawals } from '@/features/withdrawals/hooks/useAdminWithdrawals'
+import { cn } from '@/lib/utils'
 import { getAdminAppraisers } from '@/services/appraisers/adminAppraiserService'
 import { isDisputeReviewable } from '@/services/disputes/adminDisputeService'
 
-function DashboardCountCard({ title, to, query, count }) {
+const STALE_ORDER_DAYS_THRESHOLD = 3
+
+function getDaysSince(isoString) {
+  if (!isoString) return 0
+  const timestamp = new Date(isoString).getTime()
+  if (Number.isNaN(timestamp)) return 0
+  const diffMs = Date.now() - timestamp
+  return diffMs > 0 ? Math.floor(diffMs / (24 * 60 * 60 * 1000)) : 0
+}
+
+function DashboardCountCard({ title, to, query, count, backlogDays = 0 }) {
   const { t, i18n } = useTranslation()
   const forbidden = query.error?.status === 403
   const validCount = Number.isInteger(count) && count >= 0
   const unavailable = query.isError || (query.isSuccess && !validCount)
+  const hasPending = validCount && count > 0
+  const isAllClear = !forbidden && !query.isPending && !unavailable && validCount && count === 0
+  const showBacklogWarning = hasPending && backlogDays >= STALE_ORDER_DAYS_THRESHOLD
 
   return (
-    <article className="admin-card space-y-3">
-      <h2 className="admin-card-title">
-        {forbidden ? (
-          title
-        ) : (
-          <Link to={to} className="hover:underline">
-            {title}
-          </Link>
+    <article
+      className={cn(
+        'admin-queue-card group',
+        hasPending && 'border-warning/35 bg-card',
+        isAllClear && 'bg-surface-subtle/75 opacity-85 hover:opacity-100',
+      )}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <h2 className="text-xs leading-4 font-medium text-muted-foreground">
+          {forbidden ? (
+            title
+          ) : (
+            <Link
+              to={to}
+              className="inline-flex items-center gap-1 text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <span>{title}</span>
+              <ArrowUpRight
+                aria-hidden="true"
+                className="size-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
+              />
+            </Link>
+          )}
+        </h2>
+        {!forbidden && !query.isPending && !unavailable && (
+          <span
+            aria-hidden="true"
+            className={cn(
+              'mt-1 size-1.5 shrink-0 rounded-full',
+              showBacklogWarning ? 'bg-destructive' : hasPending ? 'bg-warning' : 'bg-success/60',
+            )}
+          />
         )}
-      </h2>
+      </div>
 
-      <div aria-live="polite" aria-busy={query.isFetching}>
+      <div aria-live="polite" aria-busy={query.isFetching} className="space-y-1.5">
         {forbidden ? (
-          <p>{t('feedback.forbiddenTitle')}</p>
+          <p className="text-xs text-muted-foreground">{t('feedback.forbiddenTitle')}</p>
         ) : query.isPending ? (
-          <p>{t('feedback.loading')}</p>
+          <p className="text-xs text-muted-foreground">{t('feedback.loading')}</p>
         ) : unavailable ? (
-          <p>{t('dashboard.countUnavailable')}</p>
+          <p className="text-xs text-muted-foreground">{t('dashboard.countUnavailable')}</p>
         ) : (
-          <p className="text-2xl font-semibold tabular-nums">
-            {new Intl.NumberFormat(i18n.language).format(count)}
-          </p>
+          <>
+            <p
+              className={cn(
+                'text-[28px] leading-none font-semibold tracking-tight tabular-nums',
+                hasPending ? 'text-foreground' : 'text-muted-foreground',
+              )}
+            >
+              {new Intl.NumberFormat(i18n.language).format(count)}
+            </p>
+            {isAllClear && (
+              <p className="inline-flex items-center gap-1 text-[11px] font-medium text-success">
+                <CheckCircle2 aria-hidden="true" className="size-3 shrink-0" />
+                <span>{t('dashboard.allClear')}</span>
+              </p>
+            )}
+            {showBacklogWarning && (
+              <p className="inline-flex items-center gap-1 rounded-md bg-warning/10 px-1.5 py-0.5 text-[11px] font-medium text-warning">
+                <Clock3 aria-hidden="true" className="size-3 shrink-0" />
+                <span>{t('dashboard.backlogDays', { days: backlogDays })}</span>
+              </p>
+            )}
+          </>
         )}
       </div>
 
@@ -89,6 +147,11 @@ export default function DashboardPage() {
     return <ForbiddenState />
   }
 
+  const sampleConfirmedOrder = confirmed.data?.content?.[0]
+  const confirmedBacklogDays = getDaysSince(
+    sampleConfirmedOrder?.updatedAt ?? sampleConfirmedOrder?.createdAt,
+  )
+
   return (
     <section className="admin-page" aria-labelledby="dashboard-heading">
       <PageHeader
@@ -98,7 +161,7 @@ export default function DashboardPage() {
       />
 
       {(canViewOperations || canApproveAppraisers || canReviewDisputes) && (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="admin-queue-grid">
           {canViewOperations && (
             <>
               <DashboardCountCard
@@ -106,6 +169,7 @@ export default function DashboardPage() {
                 to="/orders?status=CONFIRMED"
                 query={confirmed}
                 count={confirmed.data?.totalElements}
+                backlogDays={confirmedBacklogDays}
               />
               <DashboardCountCard
                 title={t('dashboard.shippingOrders')}
@@ -115,7 +179,6 @@ export default function DashboardPage() {
               />
             </>
           )}
-
           {canApproveAppraisers && (
             <DashboardCountCard
               title={t('dashboard.pendingAppraisers')}
@@ -124,22 +187,28 @@ export default function DashboardPage() {
               count={pendingAppraisers.data?.totalElements}
             />
           )}
-
           {canReviewDisputes && (
             <DashboardCountCard
               title={t('dashboard.reviewableDisputes')}
               to="/disputes?status=PENDING"
               query={disputes}
-              count={disputes.data?.filter(({ status }) => isDisputeReviewable(status)).length}
+              count={
+                Array.isArray(disputes.data)
+                  ? disputes.data.filter((item) => isDisputeReviewable(item?.status)).length
+                  : undefined
+              }
             />
           )}
-
           {canViewOperations && (
             <DashboardCountCard
               title={t('dashboard.requestedWithdrawals')}
               to="/withdrawals?status=REQUESTED"
               query={withdrawals}
-              count={withdrawals.data?.filter(({ status }) => status === 'REQUESTED').length}
+              count={
+                Array.isArray(withdrawals.data)
+                  ? withdrawals.data.filter((item) => item?.status === 'REQUESTED').length
+                  : undefined
+              }
             />
           )}
         </div>
