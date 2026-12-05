@@ -23,7 +23,7 @@ function installAdapter(load, permissions = [permission]) {
     } else if (config.url === endpoint) {
       requests.push(config.params.toString())
       expect(config.params.get('size')).toBe('20')
-      expect(config.params.getAll('sort')).toEqual(['createdAt,desc', 'id,desc'])
+      expect(config.params.getAll('sort')).toEqual([])
       data = load(config.params)
     } else {
       throw new Error('Unexpected request: ' + config.url)

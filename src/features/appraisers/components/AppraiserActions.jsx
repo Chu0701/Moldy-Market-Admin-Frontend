@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useCallback, useId, useState } from 'react'
+import { useCallback, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
@@ -33,6 +33,7 @@ export function AppraiserActions({ appraiser, adminId, refreshing, allowedAction
   const [reason, setReason] = useState('')
   const [until, setUntil] = useState('')
   const [validation, setValidation] = useState(null)
+  const submissionLock = useRef(false)
   const actions = (ACTIONS_BY_STATUS[appraiser.status] ?? []).filter(
     (action) => !allowedActions || allowedActions.includes(action),
   )
@@ -60,10 +61,14 @@ export function AppraiserActions({ appraiser, adminId, refreshing, allowedAction
         return refreshAppraisers()
       }
     },
+    onSettled: () => {
+      submissionLock.current = false
+    },
   })
 
   function openDialog(action) {
     mutation.reset()
+    submissionLock.current = false
     setReason('')
     setUntil('')
     setValidation(null)
@@ -71,7 +76,9 @@ export function AppraiserActions({ appraiser, adminId, refreshing, allowedAction
   }
 
   function confirm() {
-    if (!actions.includes(selected) || refreshing || mutation.isPending) return
+    if (!actions.includes(selected) || refreshing || mutation.isPending || submissionLock.current) {
+      return
+    }
     const trimmed = reason.trim()
     if (needsReason && !trimmed) {
       setValidation('reasonRequired')
@@ -93,6 +100,7 @@ export function AppraiserActions({ appraiser, adminId, refreshing, allowedAction
       body = { reason: trimmed, suspensionUntil: timestamp?.toISOString() ?? null }
     }
     setValidation(null)
+    submissionLock.current = true
     mutation.mutate({ action: selected, body })
   }
 

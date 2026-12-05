@@ -50,7 +50,11 @@ export default function AppraisersPage() {
 
   if (!canView || appraisers.error?.status === 403) return <ForbiddenState />
 
-  const rows = appraisers.data?.content ?? []
+  const rows = Array.isArray(appraisers.data?.content)
+    ? appraisers.data.content.filter(
+        (appraiser) => appraiser && typeof appraiser === 'object' && !Array.isArray(appraiser),
+      )
+    : []
   const currentPage = (appraisers.data?.number ?? page - 1) + 1
   const hasNext = currentPage < (appraisers.data?.totalPages ?? 0)
 
@@ -140,28 +144,40 @@ export default function AppraisersPage() {
                 {rows.map((appraiser) => (
                   <tr key={appraiser.id}>
                     <td>
-                      <Link
-                        to={{
-                          pathname: `/appraisers/${appraiser.id}`,
-                          search: searchParams.toString(),
-                        }}
-                        className="font-medium underline-offset-4 hover:underline"
-                      >
-                        {appraiser.fullName || appraiser.email || appraiser.id}
-                      </Link>
+                      {appraiser.id ? (
+                        <Link
+                          to={{
+                            pathname: `/appraisers/${appraiser.id}`,
+                            search: searchParams.toString(),
+                          state: { appraiser },
+                          }}
+                          className="font-medium underline-offset-4 hover:underline"
+                        >
+                          {appraiser.fullName ||
+                            appraiser.email ||
+                            t('adminAppraisers.detail.unavailable')}
+                        </Link>
+                      ) : (
+                        appraiser.fullName ||
+                        appraiser.email ||
+                        t('adminAppraisers.detail.unavailable')
+                      )}
                     </td>
-                    <td className="text-muted-foreground">{appraiser.email}</td>
+                    <td className="text-muted-foreground">
+                      {appraiser.email || t('adminAppraisers.detail.unavailable')}
+                    </td>
                     <td>
                       <StatusBadge type="appraiser" value={appraiser.status} />
                     </td>
                     <td className="kn-table-num font-medium">
-                      {appraiser.totalCompletedAppraisals}
+                      {appraiser.totalCompletedAppraisals ??
+                        t('adminAppraisers.detail.unavailable')}
                     </td>
                     <td className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
                       {formatDateTime(appraiser.createdAt, i18n.language)}
                     </td>
                     <td>
-                      {appraiser.status === 'PENDING' && (
+                      {appraiser.id && appraiser.status === 'PENDING' && (
                         <AppraiserActions
                           key={`${profile.id}:${appraiser.id}`}
                           appraiser={appraiser}
