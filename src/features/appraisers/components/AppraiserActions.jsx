@@ -24,7 +24,7 @@ function stateChanged(error) {
   return error?.code === 'APPRAISER_STATUS_INVALID_FOR_UPDATE' || error?.status === 409
 }
 
-export function AppraiserActions({ appraiser, adminId, refreshing }) {
+export function AppraiserActions({ appraiser, adminId, refreshing, allowedActions }) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const reasonId = useId()
@@ -33,7 +33,9 @@ export function AppraiserActions({ appraiser, adminId, refreshing }) {
   const [reason, setReason] = useState('')
   const [until, setUntil] = useState('')
   const [validation, setValidation] = useState(null)
-  const actions = ACTIONS_BY_STATUS[appraiser.status] ?? []
+  const actions = (ACTIONS_BY_STATUS[appraiser.status] ?? []).filter(
+    (action) => !allowedActions || allowedActions.includes(action),
+  )
   const needsReason = selected === 'reject' || selected === 'suspend'
   const closeDialog = useCallback(() => setSelected(null), [])
 

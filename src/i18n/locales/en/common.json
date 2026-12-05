@@ -616,6 +616,7 @@
     "statusLabel": "Status",
     "totalAmount": "Total",
     "createdAt": "Created at",
+    "actions": "Actions",
     "statusFilter": "Filter by status",
     "allStatuses": "All statuses",
     "loadError": "Could not load orders",

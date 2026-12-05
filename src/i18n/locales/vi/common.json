@@ -415,6 +415,7 @@
     "ownerId": "ID chủ gian hàng",
     "statusLabel": "Trạng thái",
     "createdAt": "Ngày tạo",
+    "actions": "Thao tác",
     "pickupAddress": "Địa chỉ lấy hàng",
     "description": "Mô tả",
     "loadError": "Không thể tải dữ liệu gian hàng",
