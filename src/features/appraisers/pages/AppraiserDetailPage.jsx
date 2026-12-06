@@ -11,20 +11,21 @@ import { Button } from '@/components/ui/button'
 import { AppraiserActions } from '@/features/appraisers/components/AppraiserActions'
 import { formatDateTime } from '@/lib/formatters'
 import { getApiErrorMessage } from '@/services/api/apiErrorMessage'
-import { getAdminAppraiserDetail } from '@/services/appraisers/adminAppraiserService'
+import { getAdminAppraiserStatus } from '@/services/appraisers/adminAppraiserService'
 
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 
 export default function AppraiserDetailPage() {
   const { t, i18n } = useTranslation()
   const { appraiserId = '' } = useParams()
-  const { search } = useLocation()
+  const { search, state } = useLocation()
   const viewer = useOutletContext()
   const canView = viewer?.permissions?.includes('APPRAISER_APPROVE') === true
   const validId = UUID.test(appraiserId)
-  const detail = useQuery({
+  const profile = state?.appraiser?.id === appraiserId ? state.appraiser : null
+  const statusQuery = useQuery({
     queryKey: ['admin', 'appraisers', viewer?.id, 'detail', appraiserId],
-    queryFn: ({ signal }) => getAdminAppraiserDetail(appraiserId, { signal }),
+    queryFn: ({ signal }) => getAdminAppraiserStatus(appraiserId, { signal }),
     enabled: canView && validId,
   })
   const back = (
@@ -33,8 +34,8 @@ export default function AppraiserDetailPage() {
     </Button>
   )
 
-  if (!canView || detail.error?.status === 403) return <ForbiddenState />
-  if (!validId || detail.error?.status === 404) {
+  if (!canView || statusQuery.error?.status === 403) return <ForbiddenState />
+  if (!validId || statusQuery.error?.status === 404) {
     return (
       <EmptyState
         title={t('adminAppraisers.detail.notFound')}
@@ -43,24 +44,32 @@ export default function AppraiserDetailPage() {
       />
     )
   }
-  if (detail.isPending) return <RouteLoading />
-  if (detail.isError) {
+  if (statusQuery.isPending) return <RouteLoading />
+  if (statusQuery.isError) {
     return (
       <ErrorState
         title={t('adminAppraisers.detail.loadError')}
-        description={getApiErrorMessage(detail.error, t)}
-        onRetry={() => void detail.refetch()}
-        isRetrying={detail.isFetching}
+        description={getApiErrorMessage(statusQuery.error, t)}
+        onRetry={() => void statusQuery.refetch()}
+        isRetrying={statusQuery.isFetching}
       />
     )
   }
 
-  const { profile: appraiser, rejectionReason, suspensionReason, suspensionUntil } = detail.data
+  const status = statusQuery.data
+  const appraiser = {
+    ...profile,
+    id: status?.id ?? appraiserId,
+    status: status?.status,
+    verificationLevel: status?.verificationLevel,
+  }
   const unavailable = t('adminAppraisers.detail.unavailable')
   const fields = [
     [
       'statusLabel',
-      t(`adminAppraisers.status.${appraiser.status}`, { defaultValue: appraiser.status }),
+      appraiser.status
+        ? t(`adminAppraisers.status.${appraiser.status}`, { defaultValue: appraiser.status })
+        : unavailable,
     ],
     [
       'detail.verificationLabel',
@@ -70,27 +79,30 @@ export default function AppraiserDetailPage() {
           })
         : unavailable,
     ],
-    ['completedAppraisals', appraiser.totalCompletedAppraisals],
+    ['completedAppraisals', profile?.totalCompletedAppraisals ?? unavailable],
     [
       'detail.rating',
-      appraiser.averageRating == null
+      profile?.averageRating == null
         ? unavailable
         : new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2 }).format(
-            appraiser.averageRating,
+            profile.averageRating,
           ),
     ],
-    ['detail.reviews', appraiser.reviewCount],
-    ['createdAt', formatDateTime(appraiser.createdAt, i18n.language)],
+    ['detail.reviews', profile?.reviewCount ?? unavailable],
+    [
+      'createdAt',
+      profile?.createdAt ? formatDateTime(profile.createdAt, i18n.language) : unavailable,
+    ],
   ]
 
-  if (rejectionReason) fields.push(['detail.rejectionReason', rejectionReason])
-  if (appraiser.status === 'SUSPENDED') {
+  if (status?.rejectionReason) fields.push(['detail.rejectionReason', status.rejectionReason])
+  if (status?.status === 'SUSPENDED') {
     fields.push(
-      ['detail.suspensionReason', suspensionReason || unavailable],
+      ['detail.suspensionReason', status.suspensionReason || unavailable],
       [
         'detail.until',
-        suspensionUntil
-          ? formatDateTime(suspensionUntil, i18n.language)
+        status.suspensionUntil
+          ? formatDateTime(status.suspensionUntil, i18n.language)
           : t('adminAppraisers.detail.indefinite'),
       ],
     )
@@ -100,8 +112,8 @@ export default function AppraiserDetailPage() {
     <section className="admin-page" aria-labelledby="appraiser-detail-heading">
       <PageHeader
         headingId="appraiser-detail-heading"
-        title={appraiser.fullName || appraiser.email || t('adminAppraisers.detail.title')}
-        description={appraiser.email}
+        title={profile?.fullName || profile?.email || t('adminAppraisers.detail.title')}
+        description={profile?.email || unavailable}
         actions={back}
       />
       <div className="flex flex-wrap items-center gap-3">
@@ -109,7 +121,7 @@ export default function AppraiserDetailPage() {
           key={viewer.id + ':' + appraiser.id}
           appraiser={appraiser}
           adminId={viewer.id}
-          refreshing={detail.isFetching}
+          refreshing={statusQuery.isFetching}
         />
       </div>
 
@@ -126,30 +138,35 @@ export default function AppraiserDetailPage() {
         <h2 id="appraiser-bio-heading" className="admin-card-title">
           {t('adminAppraisers.detail.bio')}
         </h2>
-        <p className="whitespace-pre-wrap break-words">{appraiser.bio || unavailable}</p>
+        <p className="whitespace-pre-wrap break-words">{profile?.bio || unavailable}</p>
       </section>
 
       <section className="admin-card space-y-3" aria-labelledby="appraiser-categories-heading">
         <h2 id="appraiser-categories-heading" className="admin-card-title">
           {t('adminAppraisers.detail.categories')}
         </h2>
-        {appraiser.categories?.length ? (
+        {Array.isArray(profile?.categories) && profile.categories.length > 0 ? (
           <ul className="space-y-2">
-            {appraiser.categories.map((category) => (
-              <li key={category.categoryId} className="flex flex-wrap gap-x-3">
+            {profile.categories.map((category, index) => (
+              <li
+                key={category.categoryId ?? `${category.categoryName ?? 'category'}-${index}`}
+                className="flex flex-wrap gap-x-3"
+              >
                 <span>{category.categoryName || unavailable}</span>
                 <span className="text-sm text-muted-foreground">
                   {t(
-                    category.verified
+                    category.verified === true
                       ? 'adminAppraisers.detail.verifiedCategory'
-                      : 'adminAppraisers.detail.unverifiedCategory',
+                      : category.verified === false
+                        ? 'adminAppraisers.detail.unverifiedCategory'
+                        : 'adminAppraisers.detail.unavailable',
                   )}
                 </span>
               </li>
             ))}
           </ul>
         ) : (
-          <p>{t('adminAppraisers.detail.noCategories')}</p>
+          <p>{profile ? t('adminAppraisers.detail.noCategories') : unavailable}</p>
         )}
       </section>
     </section>

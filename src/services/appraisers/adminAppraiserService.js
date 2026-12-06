@@ -5,18 +5,16 @@ export async function getAdminAppraisers({ page, size, status, signal }) {
   const params = new URLSearchParams({
     page: String(page),
     size: String(size),
-    sort: 'createdAt,desc',
   })
-  params.append('sort', 'id,desc')
   if (status) params.set('status', status)
 
   const response = await apiClient.get('/api/v1/admin/appraisers', { params, signal })
   return unwrap(response)
 }
 
-export async function getAdminAppraiserDetail(appraiserId, { signal } = {}) {
+export async function getAdminAppraiserStatus(appraiserId, { signal } = {}) {
   const response = await apiClient.get(
-    `/api/v1/admin/appraisers/${encodeURIComponent(appraiserId)}`,
+    `/api/v1/admin/appraisers/${encodeURIComponent(appraiserId)}/status`,
     { signal },
   )
   return unwrap(response)
