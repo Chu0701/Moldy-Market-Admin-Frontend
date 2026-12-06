@@ -21,6 +21,8 @@ export default defineConfig(({ mode }) => {
       },
     },
     server: {
+      port: Number(env.API_DEV_PORT) || 5174,
+      strictPort: true,
       proxy: {
         '/api': {
           target: env.API_PROXY_TARGET || 'http://localhost:8080',

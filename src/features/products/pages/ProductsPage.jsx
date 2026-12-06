@@ -16,22 +16,26 @@ import { formatDateTime, formatVnd } from '@/lib/formatters'
 import { cn } from '@/lib/utils'
 import { getApiErrorMessage } from '@/services/api/apiErrorMessage'
 import { getAdminProducts } from '@/services/products/adminProductService'
+import { getAdminStores } from '@/services/stores/adminStoreService'
 
 const STATUSES = ['ACTIVE', 'HIDDEN', 'SOLD', 'REMOVED']
 const COLUMNS = ['name', 'statusLabel', 'price', 'createdAt']
 const PAGE_SIZE = 20
 const MAX_PAGE = Math.floor(2_147_483_647 / PAGE_SIZE)
 const SEARCH_DEBOUNCE_MS = 400
+const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 
 function parseFilters(searchParams) {
   const requestedPage = Number(searchParams.get('page'))
   const requestedStatus = searchParams.get('status')
+  const requestedStoreId = (searchParams.get('storeId') ?? '').trim()
   return {
     page:
       Number.isInteger(requestedPage) && requestedPage >= 1 && requestedPage <= MAX_PAGE
         ? requestedPage
         : 1,
     status: STATUSES.includes(requestedStatus) ? requestedStatus : '',
+    storeId: UUID.test(requestedStoreId) ? requestedStoreId : '',
     keyword: (searchParams.get('keyword') ?? '').trim(),
   }
 }
@@ -40,6 +44,7 @@ function buildSearchParams(next) {
   const nextParams = new URLSearchParams()
   if (next.page > 1) nextParams.set('page', String(next.page))
   if (next.status) nextParams.set('status', next.status)
+  if (next.storeId) nextParams.set('storeId', next.storeId)
   if (next.keyword) nextParams.set('keyword', next.keyword)
   return nextParams
 }
@@ -50,9 +55,10 @@ export default function ProductsPage() {
   const { profileQuery } = useSession()
   const profile = profileQuery.data
   const canModerate = profile?.permissions?.includes('PRODUCT_MODERATE') === true
+  const canManageStores = profile?.permissions?.includes('USER_STORE_MANAGE') === true
 
   const filters = parseFilters(params)
-  const { page, status, keyword } = filters
+  const { page, status, storeId, keyword } = filters
   const [keywordInput, setKeywordInput] = useState(keyword)
   const [prevKeyword, setPrevKeyword] = useState(keyword)
   if (prevKeyword !== keyword) {
@@ -63,10 +69,21 @@ export default function ProductsPage() {
   }
 
   const products = useQuery({
-    queryKey: ['admin', 'products', profile?.id, 'list', { page, status, keyword }],
-    queryFn: ({ signal }) => getAdminProducts({ page, size: PAGE_SIZE, status, keyword, signal }),
+    queryKey: ['admin', 'products', profile?.id, 'list', { page, status, storeId, keyword }],
+    queryFn: ({ signal }) =>
+      getAdminProducts({ page, size: PAGE_SIZE, status, storeId, keyword, signal }),
     enabled: canModerate,
   })
+
+  const stores = useQuery({
+    queryKey: ['admin', 'stores', profile?.id, 'filter-options'],
+    queryFn: ({ signal }) => getAdminStores({ page: 1, size: 100, signal }),
+    enabled: canModerate && canManageStores,
+    staleTime: 5 * 60_000,
+  })
+  const storeOptions = stores.data?.content ?? []
+  const hasSelectedStoreInOptions =
+    !storeId || storeOptions.some((store) => store.id === storeId)
 
   function updateFilters(patch) {
     setParams((prev) => {
@@ -95,7 +112,7 @@ export default function ProductsPage() {
 
   if (!canModerate || products.error?.status === 403) return <ForbiddenState />
 
-  const hasActiveFilters = Boolean(status || keyword)
+  const hasActiveFilters = Boolean(status || storeId || keyword)
 
   return (
     <section className="admin-page" aria-labelledby="products-heading">
@@ -136,6 +153,26 @@ export default function ProductsPage() {
               </option>
             ))}
           </select>
+
+          {(canManageStores || storeId) && (
+            <select
+              id="moderation-store"
+              aria-label={t('adminProducts.storeLabel')}
+              className="kn-input admin-select"
+              value={storeId}
+              onChange={(event) => updateFilters({ storeId: event.target.value })}
+            >
+              <option value="">{t('adminProducts.allStores')}</option>
+              {!hasSelectedStoreInOptions && (
+                <option value={storeId}>{storeId}</option>
+              )}
+              {storeOptions.map((store) => (
+                <option key={store.id} value={store.id}>
+                  {store.name}
+                </option>
+              ))}
+            </select>
+          )}
 
           {hasActiveFilters && (
             <Button type="button" variant="outline" size="sm" onClick={clearFilters}>

@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
@@ -10,9 +10,21 @@ import {
   createLockUserSchema,
   createUnlockUserSchema,
   LOCK_REASON_PRESETS,
+  LOCK_CUSTOM_UNITS,
+  LOCK_DURATION_OPTIONS,
+  resolveDurationMinutes,
 } from '@/features/users/schemas/lockUserSchema'
 import { getApiErrorMessage } from '@/services/api/apiErrorMessage'
 
+
+const EMPTY_FORM = {
+  preset: '',
+  detail: '',
+  note: '',
+  duration: '',
+  customValue: '',
+  customUnit: 'MINUTES',
+}
 /**
  * Hộp thoại khóa / mở khóa tài khoản.
  * @param {{
@@ -24,7 +36,7 @@ import { getApiErrorMessage } from '@/services/api/apiErrorMessage'
  *   openOrders?: number,
  *   isSubmitting: boolean,
  *   submitError: unknown,
- *   onConfirm: (payload: { reason?: string, note?: string }) => Promise<void>,
+ *   onConfirm: (payload: { reason?: string, durationMinutes?: number | null, note?: string }) => Promise<void>,
  *   onClose: () => void
  * }} props
  */
@@ -46,17 +58,19 @@ export function UserStatusDialog({
 
   const {
     register,
+    control,
     handleSubmit,
     reset,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(schema),
-    defaultValues: { preset: '', detail: '', note: '' },
+    defaultValues: EMPTY_FORM,
   })
+  const duration = useWatch({control, name : 'duration'})
 
   // Mỗi lần mở hộp thoại cho user khác thì xóa dữ liệu cũ
   useEffect(() => {
-    reset({ preset: '', detail: '', note: '' })
+    reset(EMPTY_FORM)
   }, [pendingAction, reset])
 
   if (!pendingAction) return null
@@ -66,7 +80,7 @@ export function UserStatusDialog({
 
   const submit = handleSubmit(async (values) => {
     const payload = isLock
-      ? { reason: buildLockReason(t(`users.lockReasons.${values.preset}`), values.detail) }
+      ? { reason: buildLockReason(t(`users.lockReasons.${values.preset}`), values.detail), durationMinutes: resolveDurationMinutes(values) }
       : { note: values.note }
     try {
       await onConfirm(payload)
@@ -106,6 +120,64 @@ export function UserStatusDialog({
           )}
 
           <FormField
+            id="lock-duration"
+            label={t('users.dialog.lock.durationLabel')}
+            error={errors.duration?.message}
+          >
+            <select
+              id="lock-duration"
+              aria-invalid={Boolean(errors.duration)}
+              className="kn-input"
+              {...register('duration')}
+            >
+              <option value="">{t('users.dialog.lock.durationPlaceholder')}</option>
+              {LOCK_DURATION_OPTIONS.map((option) => (
+                <option key={option} value={option}>
+                  {t(`users.lockDurations.${option}`)}
+                </option>
+              ))}
+            </select>
+          </FormField>
+
+          {duration === 'CUSTOM' && (
+            <FormField
+              id="lock-custom-value"
+              label={t('users.dialog.lock.customLabel')}
+              error={errors.customValue?.message}
+            >
+              <div className="flex gap-2">
+                <input
+                  id="lock-custom-value"
+                  type="number"
+                  min={1}
+                  inputMode="numeric"
+                  aria-invalid={Boolean(errors.customValue)}
+                  className="kn-input"
+                  {...register('customValue')}
+                />
+
+                <select
+                  aria-label={t('users.dialog.lock.unitLabel')}
+                  className="kn-input w-auto"
+                  {...register('customUnit')}
+                >
+                  {LOCK_CUSTOM_UNITS.map((unit) => (
+                    <option key={unit} value={unit}>
+                      {t(`users.lockUnits.${unit}`)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </FormField>
+          )}
+
+          {duration === 'PERMANENT' && (
+            <div role="note" className="admin-alert admin-alert-warning">
+              <p>{t('users.dialog.lock.permanentNote')}</p>
+            </div>
+          )}
+
+          <FormField
             id="lock-preset"
             label={t('users.dialog.lock.presetLabel')}
             error={errors.preset?.message}
@@ -141,19 +213,27 @@ export function UserStatusDialog({
           </FormField>
         </div>
       ) : (
-        <FormField
-          id="unlock-note"
-          label={t('users.dialog.unlock.noteLabel')}
-          error={errors.note?.message}
-        >
-          <textarea
+        <div className="space-y-4">
+          {ownedStoreName && (
+            <div role="note" className="admin-alert admin-alert-warning">
+              <p>{t('users.dialog.unlock.ownsStore', { store: ownedStoreName })}</p>
+            </div>
+          )}
+
+          <FormField
             id="unlock-note"
-            rows={3}
-            placeholder={t('users.dialog.unlock.notePlaceholder')}
-            className="kn-input resize-y"
-            {...register('note')}
-          />
-        </FormField>
+            label={t('users.dialog.unlock.noteLabel')}
+            error={errors.note?.message}
+          >
+            <textarea
+              id="unlock-note"
+              rows={3}
+              placeholder={t('users.dialog.unlock.notePlaceholder')}
+              className="kn-input resize-y"
+              {...register('note')}
+            />
+          </FormField>
+        </div>
       )}
     </ConfirmDialog>
   )

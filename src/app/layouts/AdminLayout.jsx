@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Outlet, NavLink, useLocation, useOutletContext } from 'react-router'
+import { Link, Outlet, NavLink, useLocation, useOutletContext } from 'react-router'
 import {
   LayoutDashboard,
   Users,
@@ -19,16 +19,19 @@ import {
   X,
   Shield,
   ChevronRight,
+  ChevronDown,
 } from 'lucide-react'
 
 import { LanguageSwitcher } from '@/components/common/LanguageSwitcher'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { resolveAvatarUrl } from '@/features/profile/avatarUrl'
 import { Button } from '@/components/ui/button'
 import { signOut } from '@/features/auth/adminSession'
 import { adminDisputeKeys } from '@/features/disputes/hooks/useAdminDisputes'
 import { adminWithdrawalKeys } from '@/features/withdrawals/hooks/useAdminWithdrawals'
 import { cn } from '@/lib/utils'
 import { isDisputeReviewable } from '@/services/disputes/adminDisputeService'
+import { USER_ROLE_FILTERS } from '@/services/users/adminUserService'
 
 const NAV_GROUPS = [
   {
@@ -40,7 +43,19 @@ const NAV_GROUPS = [
     id: 'catalog',
     labelKey: 'nav.groups.catalog',
     items: [
-      { titleKey: 'nav.users', href: '/users', icon: Users },
+      {
+        titleKey: 'nav.users',
+        href: '/users',
+        icon: Users,
+        // Menu con theo vai trò: bấm vào sẽ mở /users?role=...
+        children: [
+          { titleKey: 'users.roleMenu.all', role: '' },
+          ...USER_ROLE_FILTERS.map((role) => ({
+            titleKey: `users.roles.${role}`,
+            role,
+          })),
+        ],
+      },
       { titleKey: 'nav.stores', href: '/stores', icon: Store },
       { titleKey: 'nav.products', href: '/products', icon: Package },
       { titleKey: 'adminCategories.title', href: '/categories', icon: Tags },
@@ -110,6 +125,9 @@ function BrandMark() {
 
 export default function AdminLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [usersMenuOpen, setUsersMenuOpen] = useState(() =>
+    typeof window === 'undefined' ? true : window.location.pathname.startsWith('/users')
+  )
   const [isOnline, setIsOnline] = useState(() =>
     typeof navigator === 'undefined' ? true : navigator.onLine,
   )
@@ -183,7 +201,7 @@ export default function AdminLayout() {
   const handleLogout = () => void signOut()
 
   const currentNav = navItems.find((item) => location.pathname.startsWith(item.href)) || {
-    titleKey: 'nav.portal',
+    titleKey: location.pathname.startsWith('/profile') ? 'profile.title' : 'nav.portal',
   }
 
   const displayName = user?.fullName || user?.email || t('nav.adminRoot')
@@ -195,7 +213,74 @@ export default function AdminLayout() {
     .slice(0, 2)
     .toUpperCase()
 
-  function renderNavGroups(onNavigate) {
+  const activeRole = new URLSearchParams(location.search).get('role') ?? ''
+   function renderUsersMenu(item, onNavigate, idPrefix) {
+    const Icon = item.icon
+    const onUsersPage = location.pathname.startsWith(item.href)
+    const submenuId = `${idPrefix}-users-submenu`
+
+    return (
+      <div key={item.href}>
+        <div
+          className={cn(
+            'flex h-9 items-center rounded-lg text-sm font-medium transition-colors duration-150',
+            onUsersPage
+              ? 'text-foreground'
+              : 'text-muted-foreground hover:bg-surface-subtle hover:text-foreground',
+          )}
+        >
+          <button
+            type="button"
+            aria-expanded={usersMenuOpen}
+            aria-controls={submenuId}
+            onClick={() => setUsersMenuOpen((open) => !open)}
+            className={cn(
+              'flex h-9 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm font-medium transition-colors duration-150',
+              onUsersPage
+                ? 'text-foreground'
+                : 'text-muted-foreground hover:bg-surface-subtle hover:text-foreground',
+            )}
+          >
+            <Icon aria-hidden="true" strokeWidth={1.75} className="size-4 shrink-0" />
+            <span className="min-w-0 flex-1 truncate">{t(item.titleKey)}</span>
+            {usersMenuOpen ? (
+              <ChevronDown aria-hidden="true" className="size-4 shrink-0" />
+            ) : (
+              <ChevronRight aria-hidden="true" className="size-4 shrink-0" />
+            )}
+          </button>
+        </div>
+
+        {usersMenuOpen && (
+          <ul id={submenuId} className="mt-0.5 ml-5 space-y-0.5 border-l border-border pl-2">
+            {item.children.map((child) => {
+              const isActive =
+                onUsersPage && location.pathname === item.href && activeRole === child.role
+
+              return (
+                <li key={child.role || 'all'}>
+                  <NavLink
+                    to={child.role ? `${item.href}?role=${child.role}` : item.href}
+                    onClick={onNavigate}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={cn(
+                      'flex h-8 items-center rounded-md px-3 text-sm transition-colors duration-150',
+                      isActive
+                        ? 'bg-primary text-primary-foreground'
+                        : 'text-muted-foreground hover:bg-surface-subtle hover:text-foreground',
+                    )}
+                  >
+                    {t(child.titleKey)}
+                  </NavLink>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </div>
+    )
+  }
+  function renderNavGroups(onNavigate, idPrefix = 'desktop') {
     return navGroups.map((group, groupIndex) => (
       <div key={group.id} className={groupIndex > 0 ? 'mt-5' : undefined}>
         {group.labelKey && (
@@ -205,6 +290,7 @@ export default function AdminLayout() {
         )}
         <div className="space-y-0.5">
           {group.items.map((item) => {
+            if (item.children) return renderUsersMenu(item, onNavigate, idPrefix)
             const Icon = item.icon
             const badgeCount = item.badgeKey ? queueCounts[item.badgeKey] : 0
             return (
@@ -268,19 +354,24 @@ export default function AdminLayout() {
         </div>
 
         <nav aria-label={t('nav.ariaLabel')} className="flex-1 overflow-y-auto px-3 py-4">
-          {renderNavGroups(undefined)}
+          {renderNavGroups(() => setMobileMenuOpen(false), 'mobile')}
         </nav>
 
         <div className="flex items-center justify-between gap-3 border-t border-border bg-sidebar p-4">
-          <div className="flex min-w-0 items-center gap-3">
+          <Link
+            to="/profile"
+            aria-label={t('profile.open')}
+            className="flex min-w-0 items-center gap-3 rounded-md hover:opacity-80"
+          >
             <Avatar className="size-9 shrink-0 bg-surface-subtle text-xs font-medium text-foreground">
+              <AvatarImage src={resolveAvatarUrl(user?.avatarUrl)} alt="" />
               <AvatarFallback>{initials}</AvatarFallback>
             </Avatar>
             <div className="flex min-w-0 flex-col">
               <p className="truncate text-xs font-medium text-foreground">{displayName}</p>
               <p className="truncate text-xs text-muted-foreground">{user?.email}</p>
             </div>
-          </div>
+          </Link>
           <Button
             variant="ghost"
             size="icon-sm"
@@ -333,15 +424,21 @@ export default function AdminLayout() {
             </nav>
 
             <div className="space-y-3 border-t border-border p-4">
-              <div className="flex min-w-0 items-center gap-3">
-                <Avatar className="size-8 shrink-0 bg-surface-subtle text-xs font-medium text-foreground">
+              <Link
+                onClick={() => setMobileMenuOpen(false)}
+                to="/profile"
+                aria-label={t('profile.open')}
+                className="flex min-w-0 items-center gap-3 rounded-md hover:opacity-80"
+              >
+                <Avatar className="size-9 shrink-0 bg-surface-subtle text-xs font-medium text-foreground">
+                  <AvatarImage src={resolveAvatarUrl(user?.avatarUrl)} alt="" />
                   <AvatarFallback>{initials}</AvatarFallback>
                 </Avatar>
                 <div className="flex min-w-0 flex-col">
                   <p className="truncate text-xs font-medium text-foreground">{displayName}</p>
                   <p className="truncate text-xs text-muted-foreground">{user?.email}</p>
                 </div>
-              </div>
+              </Link>
               <Button
                 variant="outline"
                 size="sm"

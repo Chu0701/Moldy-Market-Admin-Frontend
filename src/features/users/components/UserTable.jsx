@@ -1,5 +1,6 @@
 import { ArrowUpRight, Lock, LockOpen } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import i8n from '@/i18n'
 import { Link } from 'react-router'
 
 import { StatusBadge } from '@/components/common/StatusBadge'
@@ -48,6 +49,16 @@ export function UserTable({ users, onLock, onUnlock }) {
                 </td>
                 <td>
                   <StatusBadge type="user" value={user.status} />
+                  {
+                    user.status === 'LOCKED' && (
+                      <p className="mt-1 text-xs whitespace-nowrap text-muted-foreground">
+                        {user.lockedUntil
+                          ? t('users.lockUntil', {
+                            time: formatDateTime(user.lockedUntil, i8n.language),
+                          })
+                          : t('users.lockPermanent')} 
+                    </p>
+                  )}
                 </td>
                 <td className="kn-table-num">{user.trustPoints ?? 0}</td>
                 <td className="text-xs whitespace-nowrap text-muted-foreground">

@@ -23,6 +23,7 @@ import { AdminUserDetailPage } from '@/features/users/pages/AdminUserDetailPage'
 import { AdminUsersPage } from '@/features/users/pages/AdminUsersPage'
 import { AdminVouchersPage } from '@/features/vouchers/pages/AdminVouchersPage'
 import { AdminWithdrawalsPage } from '@/features/withdrawals/pages/AdminWithdrawalsPage'
+import ProfilePage from '@/features/profile/pages/ProfilePage'
 
 function UserManagementRoutes() {
   const profile = useOutletContext()
@@ -63,6 +64,7 @@ export default function AppRoutes() {
           <Route path="/withdrawals" element={<AdminWithdrawalsPage />} />
           <Route path="/vouchers" element={<AdminVouchersPage />} />
           <Route path="/finance" element={<Navigate to="/withdrawals" replace />} />
+          <Route path="/profile" element={<ProfilePage />} />
         </Route>
       </Route>
 

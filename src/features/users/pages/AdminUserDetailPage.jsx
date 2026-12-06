@@ -134,6 +134,13 @@ export function AdminUserDetailPage() {
           <div>
             <p className="font-medium">{t('users.detail.lockedBanner')}</p>
             <p>{user.lock.reason}</p>
+            <p className="text-xs font-medium">
+              {user.lock.lockedUntil
+                ? t('users.lockUntilAuto', {
+                  time: formatDateTime(user.lock.lockedUntil, i18n.language),
+                })
+                : t('users.lockPermanent')}
+            </p>
             <p className="text-xs">
               {t('users.detail.historyBy', {
                 name: user.lock.lockedBy?.fullName || user.lock.lockedBy?.email || '—',

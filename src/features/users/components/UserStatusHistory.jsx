@@ -24,9 +24,18 @@ export function UserStatusHistory({ items }) {
             <StatusBadge type="user" value={item.toStatus} />
           </div>
           {item.reason && <p className="mt-1 text-sm">{item.reason}</p>}
+          {item.toStatus === 'LOCKED' && (
+            <p className="mt-1 text-xs font-medium">
+                {item.lockedUntil
+                ? t('users.lockUntilAuto', {
+                  time: formatDateTime(item.lockedUntil, i18n.language),
+                })
+                : t('users.lockPermanent')}
+            </p>
+          )}
           <p className="mt-1 text-xs text-muted-foreground">
             {t('users.detail.historyBy', {
-              name: item.actor?.fullName || item.actor?.email || '—',
+              name: item.actor?.fullName || item.actor?.email || t('users.detail.systemActor'),
               time: formatDateTime(item.createdAt, i18n.language),
             })}
           </p>

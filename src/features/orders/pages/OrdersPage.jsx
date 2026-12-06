@@ -25,6 +25,7 @@ import { formatDateTime, formatVnd } from '@/lib/formatters'
 import { cn } from '@/lib/utils'
 import { getApiErrorMessage } from '@/services/api/apiErrorMessage'
 import { exportAllFilteredAdminOrders, MAX_EXPORT_PAGES } from '@/services/orders/adminOrderService'
+import { OrderShippingAction } from '@/features/orders/components/OrderShippingAction'
 
 const PAGE_SIZE = 20
 const MAX_PAGE = Math.floor(2_147_483_647 / PAGE_SIZE)
@@ -365,6 +366,7 @@ export default function OrdersPage() {
                     {t('adminOrders.totalAmount')}
                   </th>
                   <th scope="col">{t('adminOrders.createdAt')}</th>
+                  <th scope="col">{t('adminOrders.actions')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -389,6 +391,16 @@ export default function OrdersPage() {
                     </td>
                     <td className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
                       {formatDateTime(order.createdAt, i18n.language)}
+                    </td>
+                    <td>
+                      {/* shipping simulator the same as detail page*/}
+                      <div className="flex flex-wrap items-center gap-2">
+                          <OrderShippingAction 
+                            order={order}
+                            adminId={profile?.id}
+                            refreshing={orders.isFetching}
+                          />
+                      </div>
                     </td>
                   </tr>
                 ))}

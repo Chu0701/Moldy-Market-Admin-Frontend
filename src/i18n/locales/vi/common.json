@@ -468,6 +468,8 @@
     "name": "Tên sản phẩm",
     "statusLabel": "Trạng thái",
     "allStatuses": "Tất cả trạng thái",
+    "storeLabel": "Gian hàng",
+    "allStores": "Tất cả gian hàng",
     "price": "Giá",
     "createdAt": "Ngày đăng",
     "loadError": "Không thể tải dữ liệu sản phẩm",
@@ -542,9 +544,10 @@
     "roles": {
       "USER": "Người dùng",
       "OWNER": "Chủ shop",
-      "STAFF": "Nhân viên",
+      "STAFF": "Nhân viên shop",
       "APPRAISER": "Thẩm định viên",
-      "ADMIN": "Quản trị viên"
+      "ADMIN": "Quản trị viên",
+      "INDIVIDUAL": "Cá nhân"
     },
     "actions": {
       "lock": "Khóa",
@@ -567,21 +570,29 @@
         "presetPlaceholder": "Chọn loại vi phạm",
         "detailLabel": "Mô tả vi phạm",
         "detailPlaceholder": "Ví dụ: Đăng 30 tin trùng lặp trong 1 giờ",
-        "ownsStore": "Người dùng này là chủ gian hàng \"{{store}}\". Gian hàng sẽ không bị chặn tự động.",
-        "openOrders": "Người dùng còn {{count}} đơn hàng đang xử lý. Các đơn này vẫn tiếp tục."
+        "ownsStore": "Người dùng này là chủ gian hàng \"{{store}}\". Gian hàng sẽ bị chặn cùng lúc; nhân viên không thể thao tác cho gian hàng. Sản phẩm của shop không thể mua mới.",
+        "openOrders": "Người dùng còn {{count}} đơn hàng đang xử lý. Các đơn này vẫn tiếp tục.",
+        "durationLabel": "Thời hạn khóa",
+        "durationPlaceholder": "Chọn thời hạn khóa",
+        "customLabel": "Thời hạn tự nhập",
+        "unitLabel": "Đơn vị",
+        "permanentNote": "Khóa vĩnh viễn: các đơn COD đang chờ xác nhận của người này sẽ bị hủy tự động."
       },
       "unlock": {
         "title": "Mở khóa tài khoản",
         "description": "Mở khóa tài khoản {{name}} ({{email}}). Người dùng có thể đăng nhập lại.",
         "noteLabel": "Ghi chú (không bắt buộc)",
-        "notePlaceholder": "Ví dụ: Đã xác minh lại thông tin"
+        "notePlaceholder": "Ví dụ: Đã xác minh lại thông tin",
+        "ownsStore": "Người dùng này là chủ gian hàng \"{{store}}\". Gian hàng sẽ được mở lại nếu bị chặn do khóa chủ shop."
       }
     },
     "validation": {
       "presetRequired": "Vui lòng chọn loại vi phạm.",
       "detailRequired": "Vui lòng mô tả vi phạm (ít nhất 5 ký tự).",
       "detailTooLong": "Mô tả quá dài.",
-      "noteTooLong": "Ghi chú tối đa 500 ký tự."
+      "noteTooLong": "Ghi chú tối đa 500 ký tự.",
+      "durationRequired": "Vui lòng chọn thời hạn khóa.",
+      "customDurationInvalid": "Nhập số nguyên dương, tối đa 365 ngày (525.600 phút)."
     },
     "pagination": {
       "label": "Phân trang",
@@ -601,8 +612,32 @@
       "openOrdersWarning": "Còn đơn hàng đang xử lý: {{buyer}} đơn với vai trò người mua, {{seller}} đơn với vai trò người bán.",
       "historyTitle": "Lịch sử khóa / mở khóa",
       "historyEmpty": "Chưa có lịch sử.",
-      "historyBy": "Bởi {{name}} · {{time}}"
-    }
+      "historyBy": "Bởi {{name}} · {{time}}",
+      "systemActor": "Hệ thống"
+    },
+    "roleMenu": {
+      "all": "Tất cả",
+      "label": "Vai trò người dùng"
+    },
+     "lockDurations": {
+      "30": "30 phút",
+      "60": "1 giờ (60 phút)",
+      "180": "3 giờ",
+      "1440": "1 ngày",
+      "4320": "3 ngày",
+      "10080": "7 ngày",
+      "43200": "30 ngày",
+      "PERMANENT": "Vĩnh viễn",
+      "CUSTOM": "Tự nhập…"
+    },
+    "lockUnits": {
+      "MINUTES": "Phút",
+      "HOURS": "Giờ",
+      "DAYS": "Ngày"
+    },
+    "lockUntil": "Đến {{time}}",
+    "lockUntilAuto": "Tự mở khóa lúc {{time}}",
+    "lockPermanent": "Khóa vĩnh viễn"
   },
   "adminOrders": {
     "title": "Đơn hàng",
@@ -616,6 +651,7 @@
     "statusLabel": "Trạng thái",
     "totalAmount": "Tổng tiền",
     "createdAt": "Ngày tạo",
+    "actions": "Thao tác",
     "statusFilter": "Lọc theo trạng thái",
     "allStatuses": "Tất cả trạng thái",
     "loadError": "Không tải được đơn hàng",
@@ -899,6 +935,47 @@
       "store": "Gian hàng",
       "orders": "Đơn hoàn tất",
       "revenue": "Doanh thu"
+    }
+  },
+  "profile":
+  {
+    "title": "Hồ sơ của tôi",
+    "subtitle": "Cập nhật thông tin cá nhân, ảnh đại diện và mật khẩu tài khoản quản trị.",
+    "open": "Mở hồ sơ của tôi",
+    "saved": "Đã cập nhật hồ sơ.",
+    "avatarSaved": "Đã cập nhật ảnh đại diện.",
+    "avatarRemoved": "Đã gỡ ảnh đại diện.",
+    "changeAvatar": "Đổi ảnh",
+    "removeAvatar": "Gỡ ảnh",
+    "avatarInput": "Chọn ảnh đại diện",
+    "avatarHint": "JPG, PNG hoặc WebP, tối đa 5 MB.",
+    "roles": "Vai trò",
+    "status": "Trạng thái",
+    "createdAt": "Ngày tạo",
+    "infoTitle": "Thông tin cá nhân",
+    "email": "Email",
+    "emailHint": "Email đăng nhập, không thể thay đổi.",
+    "fullName": "Họ và tên",
+    "phone": "Số điện thoại",
+    "address": "Địa chỉ",
+    "save": "Lưu thay đổi",
+    "passwordTitle": "Đổi mật khẩu",
+    "passwordNote": "Sau khi đổi, mọi thiết bị (kể cả thiết bị này) sẽ bị đăng xuất và bạn cần đăng nhập lại.",
+    "currentPassword": "Mật khẩu hiện tại",
+    "newPassword": "Mật khẩu mới",
+    "newPasswordHint": "Tối thiểu 8 ký tự.",
+    "confirmPassword": "Nhập lại mật khẩu mới",
+    "changePassword": "Đổi mật khẩu",
+    "validation": {
+      "fullNameRequired": "Vui lòng nhập họ tên.",
+      "fullNameTooLong": "Họ tên tối đa 100 ký tự.",
+      "phoneInvalid": "Số điện thoại Việt Nam không hợp lệ (ví dụ 0912345678).",
+      "addressTooLong": "Địa chỉ tối đa 500 ký tự.",
+      "currentRequired": "Vui lòng nhập mật khẩu hiện tại.",
+      "newTooShort": "Mật khẩu mới tối thiểu 8 ký tự.",
+      "newTooLong": "Mật khẩu mới tối đa 72 ký tự.",
+      "confirmMismatch": "Mật khẩu nhập lại không khớp.",
+      "sameAsCurrent": "Mật khẩu mới phải khác mật khẩu hiện tại."
     }
   }
 }

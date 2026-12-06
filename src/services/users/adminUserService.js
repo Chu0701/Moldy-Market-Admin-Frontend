@@ -17,6 +17,7 @@ const ADMIN_USERS_PATH = '/api/v1/admin/users'
  *   roles: RoleName[],
  *   createdAt: string,
  *   lockedAt?: string | null,
+ *   lockedUntil?: string | null,
  *   canLock: boolean,
  *   canUnlock: boolean
  * }} AdminUserSummary
@@ -34,7 +35,7 @@ const ADMIN_USERS_PATH = '/api/v1/admin/users'
  *   roles: RoleName[],
  *   createdAt: string,
  *   updatedAt: string,
- *   lock: { reason: string, lockedAt: string, lockedBy?: ActorRef | null } | null,
+ *   lock: { reason: string, lockedAt: string, lockedUntil?: string | null, lockedBy?: ActorRef | null } | null,
  *   ownedStore: { id: string, name: string, status: 'ACTIVE' | 'BLOCKED' } | null,
  *   openOrdersAsBuyer: number,
  *   openOrdersAsSeller: number,
@@ -47,6 +48,7 @@ const ADMIN_USERS_PATH = '/api/v1/admin/users'
  *   fromStatus: UserStatus,
  *   toStatus: UserStatus,
  *   reason?: string | null,
+ *   lockUntil?: string | null,
  *   actor?: ActorRef | null,
  *   createdAt: string
  * }} UserStatusHistoryItem
@@ -63,6 +65,13 @@ const ADMIN_USERS_PATH = '/api/v1/admin/users'
 
 export const USER_STATUSES = /** @type {const} */ (['ACTIVE', 'LOCKED', 'PENDING_VERIFICATION'])
 export const USER_ROLES = /** @type {const} */ (['USER', 'OWNER', 'STAFF', 'APPRAISER', 'ADMIN'])
+export const USER_ROLE_FILTERS = /** @type {const} */ ([
+  'ADMIN',
+  'APPRAISER',
+  'OWNER',
+  'STAFF',
+  'USER',
+])
 
 /**
  * Danh sách user cho admin. `page` bắt đầu từ 1 (theo PaginationConfig của Backend).
@@ -86,6 +95,7 @@ export async function getAdminUsers(
 
 /**
  * @param {string} userId
+ *  @param {{ reason: string, durationMinutes?: number | null }} payload `durationMinutes` null/undefined = khóa vĩnh viễn
  * @returns {Promise<AdminUserDetail>}
  */
 export async function getAdminUserDetail(userId, { signal } = {}) {
@@ -112,10 +122,12 @@ export async function getAdminUserStatusHistory(userId, { signal } = {}) {
  * @param {{ reason: string }} payload
  * @returns {Promise<AdminUserDetail>}
  */
-export async function lockAdminUser(userId, { reason }) {
-  const response = await apiClient.patch(`${ADMIN_USERS_PATH}/${encodeURIComponent(userId)}/lock`, {
-    reason,
-  })
+export async function lockAdminUser(userId, { reason, durationMinutes }) {
+  const body = durationMinutes ? { reason, durationMinutes } : { reason }
+  const response = await apiClient.patch(
+    `${ADMIN_USERS_PATH}/${encodeURIComponent(userId)}/lock`,
+    body,
+  )
   return unwrap(response)
 }
 

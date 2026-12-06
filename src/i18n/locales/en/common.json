@@ -468,6 +468,8 @@
     "name": "Product name",
     "statusLabel": "Status",
     "allStatuses": "All statuses",
+    "storeLabel": "Store",
+    "allStores": "All stores",
     "price": "Price",
     "createdAt": "Posted",
     "loadError": "Unable to load product data",
@@ -542,9 +544,10 @@
     "roles": {
       "USER": "User",
       "OWNER": "Store owner",
-      "STAFF": "Staff",
+      "STAFF": "Store staff",
       "APPRAISER": "Appraiser",
-      "ADMIN": "Admin"
+      "ADMIN": "Admin",
+      "INDIVIDUAL": "Individual"
     },
     "actions": {
       "lock": "Lock",
@@ -567,21 +570,29 @@
         "presetPlaceholder": "Choose a violation type",
         "detailLabel": "Violation details",
         "detailPlaceholder": "e.g. Posted 30 duplicate listings within 1 hour",
-        "ownsStore": "This user owns the store \"{{store}}\". The store will not be blocked automatically.",
-        "openOrders": "This user has {{count}} orders in progress. They will continue."
+        "ownsStore": "This user owns the store \"{{store}}\". The store is blocked at the same time; staff cannot operate it. Its products cannot be newly purchased.",
+        "openOrders": "This user has {{count}} orders in progress. They will continue.",
+        "durationLabel": "Lock duration",
+        "durationPlaceholder": "Select lock duration",
+        "customLabel": "Custom duration",
+        "unitLabel": "Unit",
+        "permanentNote": "Permanent lock: this user's pending-confirmation COD orders will be cancelled automatically."
       },
       "unlock": {
         "title": "Unlock account",
         "description": "Unlock {{name}} ({{email}}). They will be able to sign in again.",
         "noteLabel": "Note (optional)",
-        "notePlaceholder": "e.g. Information re-verified"
+        "notePlaceholder": "e.g. Information re-verified",
+        "ownsStore": "This user owns the store \"{{store}}\". It will reopen if it was blocked by the owner lock."
       }
     },
     "validation": {
       "presetRequired": "Please choose a violation type.",
       "detailRequired": "Please describe the violation (at least 5 characters).",
       "detailTooLong": "Description is too long.",
-      "noteTooLong": "Note must be at most 500 characters."
+      "noteTooLong": "Note must be at most 500 characters.",
+      "durationRequired": "Please choose a lock duration.",
+      "customDurationInvalid": "Enter a positive whole number, up to 365 days (525,600 minutes)."
     },
     "pagination": {
       "label": "Pagination",
@@ -601,8 +612,32 @@
       "openOrdersWarning": "Orders in progress: {{buyer}} as buyer, {{seller}} as seller.",
       "historyTitle": "Lock / unlock history",
       "historyEmpty": "No history yet.",
-      "historyBy": "By {{name}} · {{time}}"
-    }
+      "historyBy": "By {{name}} · {{time}}",
+      "systemActor": "System"
+    },
+    "roleMenu":{
+      "all": "All",
+      "label": "User roles"
+    },
+     "lockDurations": {
+      "30": "30 minutes",
+      "60": "1 hour (60 minutes)",
+      "180": "3 hours",
+      "1440": "1 day",
+      "4320": "3 days",
+      "10080": "7 days",
+      "43200": "30 days",
+      "PERMANENT": "Permanent",
+      "CUSTOM": "Custom…"
+    },
+    "lockUnits": {
+      "MINUTES": "Minutes",
+      "HOURS": "Hours",
+      "DAYS": "Days"
+    },
+    "lockUntil": "Until {{time}}",
+    "lockUntilAuto": "Auto-unlocks at {{time}}",
+    "lockPermanent": "Permanent lock"
   },
   "adminOrders": {
     "title": "Orders",
@@ -616,6 +651,7 @@
     "statusLabel": "Status",
     "totalAmount": "Total",
     "createdAt": "Created at",
+    "actions": "Actions",
     "statusFilter": "Filter by status",
     "allStatuses": "All statuses",
     "loadError": "Could not load orders",
@@ -900,5 +936,45 @@
       "orders": "Completed orders",
       "revenue": "Revenue"
     }
+  }, 
+  "profile": {
+      "title": "My profile",
+      "subtitle": "Update your personal details, avatar and password.",
+      "open": "Open my profile",
+      "saved": "Profile updated.",
+      "avatarSaved": "Avatar updated.",
+      "avatarRemoved": "Avatar removed.",
+      "changeAvatar": "Change photo",
+      "removeAvatar": "Remove photo",
+      "avatarInput": "Choose avatar image",
+      "avatarHint": "JPG, PNG or WebP, up to 5 MB.",
+      "roles": "Roles",
+      "status": "Status",
+      "createdAt": "Created",
+      "infoTitle": "Personal information",
+      "email": "Email",
+      "emailHint": "Login email, cannot be changed.",
+      "fullName": "Full name",
+      "phone": "Phone number",
+      "address": "Address",
+      "save": "Save changes",
+      "passwordTitle": "Change password",
+      "passwordNote": "After changing, every device (including this one) is signed out and you must sign in again.",
+      "currentPassword": "Current password",
+      "newPassword": "New password",
+      "newPasswordHint": "At least 8 characters.",
+      "confirmPassword": "Confirm new password",
+      "changePassword": "Change password",
+      "validation": {
+        "fullNameRequired": "Please enter your full name.",
+        "fullNameTooLong": "Full name must be 100 characters or fewer.",
+        "phoneInvalid": "Invalid Vietnamese phone number (e.g. 0912345678).",
+        "addressTooLong": "Address must be 500 characters or fewer.",
+        "currentRequired": "Please enter your current password.",
+        "newTooShort": "New password must be at least 8 characters.",
+        "newTooLong": "New password must be 72 characters or fewer.",
+        "confirmMismatch": "Passwords do not match.",
+        "sameAsCurrent": "New password must differ from the current one."
+      }
   }
 }
