@@ -40,8 +40,8 @@ const NAV_GROUPS = [
     id: 'catalog',
     labelKey: 'nav.groups.catalog',
     items: [
-      { titleKey: 'nav.users', href: '/users', icon: Users },
-      { titleKey: 'nav.stores', href: '/stores', icon: Store },
+      { titleKey: 'nav.users', href: '/users', icon: Users, permission: 'USER_STORE_MANAGE' },
+      { titleKey: 'nav.stores', href: '/stores', icon: Store, permission: 'USER_STORE_MANAGE' },
       { titleKey: 'nav.products', href: '/products', icon: Package },
       { titleKey: 'adminCategories.title', href: '/categories', icon: Tags },
       {
@@ -67,6 +67,7 @@ const NAV_GROUPS = [
       {
         titleKey: 'nav.disputes',
         href: '/disputes',
+        permission: 'DISPUTE_ADJUDICATE',
         icon: AlertTriangle,
         badgeKey: 'disputes',
         badgeTone: 'urgent',
@@ -80,11 +81,17 @@ const NAV_GROUPS = [
       {
         titleKey: 'nav.withdrawals',
         href: '/withdrawals',
+        permission: 'ADMIN_PORTAL_ACCESS',
         icon: BanknoteArrowUp,
         badgeKey: 'withdrawals',
         badgeTone: 'urgent',
       },
-      { titleKey: 'nav.vouchers', href: '/vouchers', icon: TicketPercent },
+      {
+        titleKey: 'nav.vouchers',
+        href: '/vouchers',
+        icon: TicketPercent,
+        permission: 'VOUCHER_SYSTEM_MANAGE',
+      },
     ],
   },
 ]
