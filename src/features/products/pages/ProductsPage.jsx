@@ -82,8 +82,7 @@ export default function ProductsPage() {
     staleTime: 5 * 60_000,
   })
   const storeOptions = stores.data?.content ?? []
-  const hasSelectedStoreInOptions =
-    !storeId || storeOptions.some((store) => store.id === storeId)
+  const hasSelectedStoreInOptions = !storeId || storeOptions.some((store) => store.id === storeId)
 
   function updateFilters(patch) {
     setParams((prev) => {
@@ -163,9 +162,7 @@ export default function ProductsPage() {
               onChange={(event) => updateFilters({ storeId: event.target.value })}
             >
               <option value="">{t('adminProducts.allStores')}</option>
-              {!hasSelectedStoreInOptions && (
-                <option value={storeId}>{storeId}</option>
-              )}
+              {!hasSelectedStoreInOptions && <option value={storeId}>{storeId}</option>}
               {storeOptions.map((store) => (
                 <option key={store.id} value={store.id}>
                   {store.name}

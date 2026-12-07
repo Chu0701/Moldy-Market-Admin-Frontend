@@ -46,6 +46,7 @@ const NAV_GROUPS = [
       {
         titleKey: 'nav.users',
         href: '/users',
+        permission: 'USER_STORE_MANAGE',
         icon: Users,
         // Menu con theo vai trò: bấm vào sẽ mở /users?role=...
         children: [
@@ -56,7 +57,7 @@ const NAV_GROUPS = [
           })),
         ],
       },
-      { titleKey: 'nav.stores', href: '/stores', icon: Store },
+      { titleKey: 'nav.stores', href: '/stores', icon: Store, permission: 'USER_STORE_MANAGE' },
       { titleKey: 'nav.products', href: '/products', icon: Package },
       { titleKey: 'adminCategories.title', href: '/categories', icon: Tags },
       {
@@ -82,6 +83,7 @@ const NAV_GROUPS = [
       {
         titleKey: 'nav.disputes',
         href: '/disputes',
+        permission: 'DISPUTE_ADJUDICATE',
         icon: AlertTriangle,
         badgeKey: 'disputes',
         badgeTone: 'urgent',
@@ -95,11 +97,17 @@ const NAV_GROUPS = [
       {
         titleKey: 'nav.withdrawals',
         href: '/withdrawals',
+        permission: 'ADMIN_PORTAL_ACCESS',
         icon: BanknoteArrowUp,
         badgeKey: 'withdrawals',
         badgeTone: 'urgent',
       },
-      { titleKey: 'nav.vouchers', href: '/vouchers', icon: TicketPercent },
+      {
+        titleKey: 'nav.vouchers',
+        href: '/vouchers',
+        icon: TicketPercent,
+        permission: 'VOUCHER_SYSTEM_MANAGE',
+      },
     ],
   },
 ]
@@ -126,7 +134,7 @@ function BrandMark() {
 export default function AdminLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [usersMenuOpen, setUsersMenuOpen] = useState(() =>
-    typeof window === 'undefined' ? true : window.location.pathname.startsWith('/users')
+    typeof window === 'undefined' ? true : window.location.pathname.startsWith('/users'),
   )
   const [isOnline, setIsOnline] = useState(() =>
     typeof navigator === 'undefined' ? true : navigator.onLine,
@@ -214,7 +222,7 @@ export default function AdminLayout() {
     .toUpperCase()
 
   const activeRole = new URLSearchParams(location.search).get('role') ?? ''
-   function renderUsersMenu(item, onNavigate, idPrefix) {
+  function renderUsersMenu(item, onNavigate, idPrefix) {
     const Icon = item.icon
     const onUsersPage = location.pathname.startsWith(item.href)
     const submenuId = `${idPrefix}-users-submenu`

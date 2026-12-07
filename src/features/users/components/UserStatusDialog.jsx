@@ -16,7 +16,6 @@ import {
 } from '@/features/users/schemas/lockUserSchema'
 import { getApiErrorMessage } from '@/services/api/apiErrorMessage'
 
-
 const EMPTY_FORM = {
   preset: '',
   detail: '',
@@ -66,7 +65,7 @@ export function UserStatusDialog({
     resolver: zodResolver(schema),
     defaultValues: EMPTY_FORM,
   })
-  const duration = useWatch({control, name : 'duration'})
+  const duration = useWatch({ control, name: 'duration' })
 
   // Mỗi lần mở hộp thoại cho user khác thì xóa dữ liệu cũ
   useEffect(() => {
@@ -80,7 +79,10 @@ export function UserStatusDialog({
 
   const submit = handleSubmit(async (values) => {
     const payload = isLock
-      ? { reason: buildLockReason(t(`users.lockReasons.${values.preset}`), values.detail), durationMinutes: resolveDurationMinutes(values) }
+      ? {
+          reason: buildLockReason(t(`users.lockReasons.${values.preset}`), values.detail),
+          durationMinutes: resolveDurationMinutes(values),
+        }
       : { note: values.note }
     try {
       await onConfirm(payload)

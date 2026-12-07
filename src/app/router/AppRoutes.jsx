@@ -25,9 +25,13 @@ import { AdminVouchersPage } from '@/features/vouchers/pages/AdminVouchersPage'
 import { AdminWithdrawalsPage } from '@/features/withdrawals/pages/AdminWithdrawalsPage'
 import ProfilePage from '@/features/profile/pages/ProfilePage'
 
-function UserManagementRoutes() {
+function RequirePermission({ permission }) {
   const profile = useOutletContext()
-  return profile?.permissions?.includes('USER_STORE_MANAGE') ? <Outlet /> : <ForbiddenState />
+  return profile?.permissions?.includes(permission) ? (
+    <Outlet context={profile} />
+  ) : (
+    <ForbiddenState />
+  )
 }
 
 export default function AppRoutes() {
@@ -41,12 +45,12 @@ export default function AppRoutes() {
         <Route element={<AdminLayout />}>
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
           <Route path="/dashboard" element={<DashboardPage />} />
-          <Route element={<UserManagementRoutes />}>
+          <Route element={<RequirePermission permission="USER_STORE_MANAGE" />}>
             <Route path="/users" element={<AdminUsersPage />} />
             <Route path="/users/:userId" element={<AdminUserDetailPage />} />
+            <Route path="/stores" element={<StoresPage />} />
+            <Route path="/stores/:storeId" element={<StoreDetailPage />} />
           </Route>
-          <Route path="/stores" element={<StoresPage />} />
-          <Route path="/stores/:storeId" element={<StoreDetailPage />} />
           <Route path="/products" element={<ProductsPage />} />
           <Route path="/products/:productId" element={<ProductModerationDetailPage />} />
           <Route path="/categories" element={<CategoryManagementPage />} />
@@ -59,10 +63,16 @@ export default function AppRoutes() {
           <Route path="/appraisers/:appraiserId" element={<AppraiserDetailPage />} />
           <Route path="/orders" element={<OrdersPage />} />
           <Route path="/orders/:orderId" element={<OrderDetailPage />} />
-          <Route path="/disputes" element={<AdminDisputesPage />} />
-          <Route path="/disputes/:disputeId" element={<AdminDisputeDetailPage />} />
-          <Route path="/withdrawals" element={<AdminWithdrawalsPage />} />
-          <Route path="/vouchers" element={<AdminVouchersPage />} />
+          <Route element={<RequirePermission permission="DISPUTE_ADJUDICATE" />}>
+            <Route path="/disputes" element={<AdminDisputesPage />} />
+            <Route path="/disputes/:disputeId" element={<AdminDisputeDetailPage />} />
+          </Route>
+          <Route element={<RequirePermission permission="ADMIN_PORTAL_ACCESS" />}>
+            <Route path="/withdrawals" element={<AdminWithdrawalsPage />} />
+          </Route>
+          <Route element={<RequirePermission permission="VOUCHER_SYSTEM_MANAGE" />}>
+            <Route path="/vouchers" element={<AdminVouchersPage />} />
+          </Route>
           <Route path="/finance" element={<Navigate to="/withdrawals" replace />} />
           <Route path="/profile" element={<ProfilePage />} />
         </Route>

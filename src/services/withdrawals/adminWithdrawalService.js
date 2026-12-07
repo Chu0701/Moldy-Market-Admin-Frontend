@@ -30,7 +30,9 @@ export async function getAdminWithdrawals({ signal } = {}) {
  * @returns {Promise<WithdrawalResponse>}
  */
 export async function approveWithdrawal(withdrawalId) {
-  const response = await apiClient.patch(`/api/v1/withdrawals/${withdrawalId}/approve`)
+  const response = await apiClient.patch(
+    `/api/v1/withdrawals/${encodeURIComponent(withdrawalId)}/approve`,
+  )
   return unwrap(response)
 }
 
@@ -40,7 +42,9 @@ export async function approveWithdrawal(withdrawalId) {
  * @returns {Promise<WithdrawalResponse>}
  */
 export async function completeWithdrawal(withdrawalId) {
-  const response = await apiClient.patch(`/api/v1/withdrawals/${withdrawalId}/complete`)
+  const response = await apiClient.patch(
+    `/api/v1/withdrawals/${encodeURIComponent(withdrawalId)}/complete`,
+  )
   return unwrap(response)
 }
 
@@ -51,7 +55,10 @@ export async function completeWithdrawal(withdrawalId) {
  * @returns {Promise<WithdrawalResponse>}
  */
 export async function rejectWithdrawal(withdrawalId, { reason }) {
-  const response = await apiClient.patch(`/api/v1/withdrawals/${withdrawalId}/reject`, { reason })
+  const response = await apiClient.patch(
+    `/api/v1/withdrawals/${encodeURIComponent(withdrawalId)}/reject`,
+    { reason },
+  )
   return unwrap(response)
 }
 
@@ -62,6 +69,9 @@ export async function rejectWithdrawal(withdrawalId, { reason }) {
  * @returns {Promise<WithdrawalResponse>}
  */
 export async function failWithdrawal(withdrawalId, { reason }) {
-  const response = await apiClient.patch(`/api/v1/withdrawals/${withdrawalId}/fail`, { reason })
+  const response = await apiClient.patch(
+    `/api/v1/withdrawals/${encodeURIComponent(withdrawalId)}/fail`,
+    { reason },
+  )
   return unwrap(response)
 }

@@ -53,7 +53,9 @@ export function useChangeUserStatus() {
 
   return useMutation({
     mutationFn: ({ action, userId, reason, durationMinutes, note }) =>
-      action === 'lock' ? lockAdminUser(userId, { reason, durationMinutes }) : unlockAdminUser(userId, { note }),
+      action === 'lock'
+        ? lockAdminUser(userId, { reason, durationMinutes })
+        : unlockAdminUser(userId, { note }),
     onSuccess: (updatedUser, { userId }) => {
       if (updatedUser) queryClient.setQueryData(adminUserKeys.detail(userId), updatedUser)
       queryClient.invalidateQueries({ queryKey: adminUserKeys.lists() })

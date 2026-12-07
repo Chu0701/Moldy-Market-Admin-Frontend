@@ -42,7 +42,7 @@ it('loads the user detail and sends lock and unlock through the signed-in API cl
     }
 
     if (config.url === root) {
-       expect(config.params).toMatchObject({ page: 1, status: 'ACTIVE', role: 'INDIVIDUAL' })
+      expect(config.params).toMatchObject({ page: 1, status: 'ACTIVE', role: 'USER' })
       return response(config, { content: [userData()], page: 1, hasNext: false, totalElements: 1 })
     }
 
@@ -67,7 +67,7 @@ it('loads the user detail and sends lock and unlock through the signed-in API cl
     throw new Error('Unexpected request: ' + config.url)
   }
 
-  renderWithProviders(<AppRoutes />, { route: '/users?status=ACTIVE&role=INDIVIDUAL' })
+  renderWithProviders(<AppRoutes />, { route: '/users?status=ACTIVE&role=USER' })
   await user.click(await screen.findByRole('link', { name: 'Xem chi tiết ' + account.fullName }))
   expect(await screen.findByRole('heading', { name: account.fullName })).toBeInTheDocument()
   expect(await screen.findByText('Chưa có lịch sử.')).toBeInTheDocument()

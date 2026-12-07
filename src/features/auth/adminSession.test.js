@@ -2,7 +2,13 @@ import { AxiosError } from 'axios'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { queryClient } from '@/app/providers/queryClient'
-import { installAdminRefreshInterceptor, meQueryKey, signIn, signOut } from './adminSession'
+import {
+  installAdminRefreshInterceptor,
+  meQueryKey,
+  restoreAdminSession,
+  signIn,
+  signOut,
+} from './adminSession'
 import { clearAccessToken, getAccessToken, setAccessToken } from '@/lib/tokenStorage'
 import { apiClient } from '@/services/api/client'
 
@@ -40,11 +46,27 @@ afterEach(() => {
 })
 
 describe('Admin session', () => {
+  it('restores only an admin session from the cookie without persisting the access token', async () => {
+    apiClient.defaults.adapter = async (config) => {
+      if (config.url.endsWith('/refresh')) {
+        expect(config.withCredentials).toBe(true)
+        expect(config.headers.get('X-Moldy-Auth')).toBe('admin')
+        return ok(config, { userId, accessToken: newToken })
+      }
+      return ok(config, admin)
+    }
+
+    await restoreAdminSession()
+    expect(getAccessToken()).toBe(newToken)
+    expect(localStorage.getItem('moldy-market:admin:access-token')).toBeNull()
+    expect(queryClient.getQueryData(meQueryKey)).toEqual(admin)
+  })
+
   it('stores only the access token after Backend confirms the ADMIN role', async () => {
     apiClient.defaults.adapter = async (config) => {
       if (config.url.endsWith('/login')) {
         expect(config.withCredentials).toBe(true)
-        expect(config.headers.get('X-Moldy-Auth')).toBe('1')
+        expect(config.headers.get('X-Moldy-Auth')).toBe('admin')
         expect(JSON.parse(config.data)).toEqual({
           email: 'admin@example.test',
           password: 'fixture',
@@ -71,7 +93,7 @@ describe('Admin session', () => {
 
       expect(config.url).toBe('/api/v1/auth/logout')
       expect(config.withCredentials).toBe(true)
-      expect(config.headers.get('X-Moldy-Auth')).toBe('1')
+      expect(config.headers.get('X-Moldy-Auth')).toBe('admin')
       expect(config.data).toBeUndefined()
       logout()
       return ok(config, null)
@@ -92,7 +114,7 @@ describe('Admin session', () => {
     apiClient.defaults.adapter = async (config) => {
       if (config.url.endsWith('/refresh')) {
         expect(config.withCredentials).toBe(true)
-        expect(config.headers.get('X-Moldy-Auth')).toBe('1')
+        expect(config.headers.get('X-Moldy-Auth')).toBe('admin')
         expect(config.data).toBeUndefined()
         refresh()
         return ok(config, { userId, accessToken: newToken })

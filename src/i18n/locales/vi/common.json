@@ -619,7 +619,7 @@
       "all": "Tất cả",
       "label": "Vai trò người dùng"
     },
-     "lockDurations": {
+    "lockDurations": {
       "30": "30 phút",
       "60": "1 giờ (60 phút)",
       "180": "3 giờ",
@@ -937,8 +937,7 @@
       "revenue": "Doanh thu"
     }
   },
-  "profile":
-  {
+  "profile": {
     "title": "Hồ sơ của tôi",
     "subtitle": "Cập nhật thông tin cá nhân, ảnh đại diện và mật khẩu tài khoản quản trị.",
     "open": "Mở hồ sơ của tôi",

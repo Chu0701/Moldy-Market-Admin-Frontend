@@ -26,9 +26,14 @@ const loginSchema = z.object({
 function returnPath(from) {
   if (typeof from !== 'string' || !from.startsWith('/')) return '/dashboard'
 
-  const target = URL.parse(from, window.location.origin)
+  let target
+  try {
+    target = new URL(from, window.location.origin)
+  } catch {
+    return '/dashboard'
+  }
   if (
-    target?.origin !== window.location.origin ||
+    target.origin !== window.location.origin ||
     target.pathname.startsWith('//') ||
     /^\/login\/?$/i.test(target.pathname)
   ) {

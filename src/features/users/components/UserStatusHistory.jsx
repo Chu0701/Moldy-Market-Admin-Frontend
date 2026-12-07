@@ -26,10 +26,10 @@ export function UserStatusHistory({ items }) {
           {item.reason && <p className="mt-1 text-sm">{item.reason}</p>}
           {item.toStatus === 'LOCKED' && (
             <p className="mt-1 text-xs font-medium">
-                {item.lockedUntil
+              {item.lockedUntil
                 ? t('users.lockUntilAuto', {
-                  time: formatDateTime(item.lockedUntil, i18n.language),
-                })
+                    time: formatDateTime(item.lockedUntil, i18n.language),
+                  })
                 : t('users.lockPermanent')}
             </p>
           )}

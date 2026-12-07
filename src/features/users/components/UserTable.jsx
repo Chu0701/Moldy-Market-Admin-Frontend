@@ -49,14 +49,13 @@ export function UserTable({ users, onLock, onUnlock }) {
                 </td>
                 <td>
                   <StatusBadge type="user" value={user.status} />
-                  {
-                    user.status === 'LOCKED' && (
-                      <p className="mt-1 text-xs whitespace-nowrap text-muted-foreground">
-                        {user.lockedUntil
-                          ? t('users.lockUntil', {
+                  {user.status === 'LOCKED' && (
+                    <p className="mt-1 text-xs whitespace-nowrap text-muted-foreground">
+                      {user.lockedUntil
+                        ? t('users.lockUntil', {
                             time: formatDateTime(user.lockedUntil, i8n.language),
                           })
-                          : t('users.lockPermanent')} 
+                        : t('users.lockPermanent')}
                     </p>
                   )}
                 </td>

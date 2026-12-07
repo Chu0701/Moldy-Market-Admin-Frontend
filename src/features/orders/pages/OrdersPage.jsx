@@ -395,11 +395,11 @@ export default function OrdersPage() {
                     <td>
                       {/* shipping simulator the same as detail page*/}
                       <div className="flex flex-wrap items-center gap-2">
-                          <OrderShippingAction 
-                            order={order}
-                            adminId={profile?.id}
-                            refreshing={orders.isFetching}
-                          />
+                        <OrderShippingAction
+                          order={order}
+                          adminId={profile?.id}
+                          refreshing={orders.isFetching}
+                        />
                       </div>
                     </td>
                   </tr>

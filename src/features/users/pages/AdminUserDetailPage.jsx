@@ -137,8 +137,8 @@ export function AdminUserDetailPage() {
             <p className="text-xs font-medium">
               {user.lock.lockedUntil
                 ? t('users.lockUntilAuto', {
-                  time: formatDateTime(user.lock.lockedUntil, i18n.language),
-                })
+                    time: formatDateTime(user.lock.lockedUntil, i18n.language),
+                  })
                 : t('users.lockPermanent')}
             </p>
             <p className="text-xs">

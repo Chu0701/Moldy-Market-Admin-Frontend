@@ -615,11 +615,11 @@
       "historyBy": "By {{name}} · {{time}}",
       "systemActor": "System"
     },
-    "roleMenu":{
+    "roleMenu": {
       "all": "All",
       "label": "User roles"
     },
-     "lockDurations": {
+    "lockDurations": {
       "30": "30 minutes",
       "60": "1 hour (60 minutes)",
       "180": "3 hours",
@@ -936,45 +936,45 @@
       "orders": "Completed orders",
       "revenue": "Revenue"
     }
-  }, 
+  },
   "profile": {
-      "title": "My profile",
-      "subtitle": "Update your personal details, avatar and password.",
-      "open": "Open my profile",
-      "saved": "Profile updated.",
-      "avatarSaved": "Avatar updated.",
-      "avatarRemoved": "Avatar removed.",
-      "changeAvatar": "Change photo",
-      "removeAvatar": "Remove photo",
-      "avatarInput": "Choose avatar image",
-      "avatarHint": "JPG, PNG or WebP, up to 5 MB.",
-      "roles": "Roles",
-      "status": "Status",
-      "createdAt": "Created",
-      "infoTitle": "Personal information",
-      "email": "Email",
-      "emailHint": "Login email, cannot be changed.",
-      "fullName": "Full name",
-      "phone": "Phone number",
-      "address": "Address",
-      "save": "Save changes",
-      "passwordTitle": "Change password",
-      "passwordNote": "After changing, every device (including this one) is signed out and you must sign in again.",
-      "currentPassword": "Current password",
-      "newPassword": "New password",
-      "newPasswordHint": "At least 8 characters.",
-      "confirmPassword": "Confirm new password",
-      "changePassword": "Change password",
-      "validation": {
-        "fullNameRequired": "Please enter your full name.",
-        "fullNameTooLong": "Full name must be 100 characters or fewer.",
-        "phoneInvalid": "Invalid Vietnamese phone number (e.g. 0912345678).",
-        "addressTooLong": "Address must be 500 characters or fewer.",
-        "currentRequired": "Please enter your current password.",
-        "newTooShort": "New password must be at least 8 characters.",
-        "newTooLong": "New password must be 72 characters or fewer.",
-        "confirmMismatch": "Passwords do not match.",
-        "sameAsCurrent": "New password must differ from the current one."
-      }
+    "title": "My profile",
+    "subtitle": "Update your personal details, avatar and password.",
+    "open": "Open my profile",
+    "saved": "Profile updated.",
+    "avatarSaved": "Avatar updated.",
+    "avatarRemoved": "Avatar removed.",
+    "changeAvatar": "Change photo",
+    "removeAvatar": "Remove photo",
+    "avatarInput": "Choose avatar image",
+    "avatarHint": "JPG, PNG or WebP, up to 5 MB.",
+    "roles": "Roles",
+    "status": "Status",
+    "createdAt": "Created",
+    "infoTitle": "Personal information",
+    "email": "Email",
+    "emailHint": "Login email, cannot be changed.",
+    "fullName": "Full name",
+    "phone": "Phone number",
+    "address": "Address",
+    "save": "Save changes",
+    "passwordTitle": "Change password",
+    "passwordNote": "After changing, every device (including this one) is signed out and you must sign in again.",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "newPasswordHint": "At least 8 characters.",
+    "confirmPassword": "Confirm new password",
+    "changePassword": "Change password",
+    "validation": {
+      "fullNameRequired": "Please enter your full name.",
+      "fullNameTooLong": "Full name must be 100 characters or fewer.",
+      "phoneInvalid": "Invalid Vietnamese phone number (e.g. 0912345678).",
+      "addressTooLong": "Address must be 500 characters or fewer.",
+      "currentRequired": "Please enter your current password.",
+      "newTooShort": "New password must be at least 8 characters.",
+      "newTooLong": "New password must be 72 characters or fewer.",
+      "confirmMismatch": "Passwords do not match.",
+      "sameAsCurrent": "New password must differ from the current one."
+    }
   }
 }

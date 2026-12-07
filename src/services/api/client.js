@@ -3,9 +3,18 @@ import axios from 'axios'
 import { getAccessToken } from '@/lib/tokenStorage'
 import { ApiError } from '@/services/api/ApiError'
 
+const configuredOrigin = import.meta.env.VITE_API_BASE_URL?.trim() ?? ''
+const isProduction = import.meta.env.PROD
+if (
+  (isProduction && !configuredOrigin) ||
+  (configuredOrigin && !(isProduction ? /^https:\/\//i : /^https?:\/\//i).test(configuredOrigin))
+) {
+  throw new Error('VITE_API_BASE_URL must be an HTTPS backend origin for production builds')
+}
+
 export const apiClient = axios.create({
   // Services supply the complete path because Backend uses both /api/v1 and /api.
-  baseURL: import.meta.env.VITE_API_BASE_URL || '',
+  baseURL: configuredOrigin.replace(/\/+$/, ''),
   timeout: 15_000,
   headers: { Accept: 'application/json' },
 })

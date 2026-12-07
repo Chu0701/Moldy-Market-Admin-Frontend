@@ -24,6 +24,9 @@ export async function getAdminAppraiserDetail(appraiserId, { signal } = {}) {
 
 /** @param {string} appraiserId @param {'approve'|'reject'|'suspend'|'resume'} action */
 export async function updateAdminAppraiserStatus(appraiserId, action, body) {
+  if (!['approve', 'reject', 'suspend', 'resume'].includes(action)) {
+    throw new TypeError('Invalid appraiser status action')
+  }
   const response = await apiClient.patch(
     `/api/v1/admin/appraisers/${encodeURIComponent(appraiserId)}/${action}`,
     body,
