@@ -17,6 +17,26 @@ export default defineConfig([
       globals: globals.browser,
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
+    rules: {
+      'no-alert': 'error',
+      'no-restricted-globals': [
+        'error',
+        ...['confirm', 'alert', 'prompt'].map((name) => ({
+          name,
+          message: 'Use ConfirmProvider or ToastProvider instead of a native dialog.',
+        })),
+      ],
+      'no-restricted-properties': [
+        'error',
+        ...['window', 'globalThis', 'self'].flatMap((object) =>
+          ['confirm', 'alert', 'prompt'].map((property) => ({
+            object,
+            property,
+            message: 'Use ConfirmProvider or ToastProvider instead of a native dialog.',
+          })),
+        ),
+      ],
+    },
   },
   {
     // shadcn/ui generated code: keep upstream style, do not edit by hand
