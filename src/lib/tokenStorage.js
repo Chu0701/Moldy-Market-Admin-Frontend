@@ -1,50 +1,58 @@
-const ACCESS_TOKEN_KEY = 'moldy-market:admin:access-token'
-const AccessTokenEvents = new EventTarget()
+const LEGACY_ACCESS_TOKEN_KEY = 'moldy-market:admin:access-token'
+const sessionName = 'moldy-market:admin:session'
+const accessTokenEvents = new EventTarget()
+const channel =
+  typeof window !== 'undefined' && typeof window.BroadcastChannel === 'function'
+    ? new window.BroadcastChannel(sessionName)
+    : null
+let accessToken = null
+let sessionRevision = 0
 
-// Drop the legacy persisted session, which included a refresh token field.
 try {
+  localStorage.removeItem(LEGACY_ACCESS_TOKEN_KEY)
   localStorage.removeItem('moldy_admin_auth')
 } catch {
-  // Storage can be unavailable in restricted browser contexts.
+  // Browser storage can be unavailable.
 }
 
 export function getAccessToken() {
-  try {
-    return localStorage.getItem(ACCESS_TOKEN_KEY)
-  } catch {
-    return null
-  }
+  return accessToken
 }
 
-/** @param {() => void} listener */
+export function getSessionRevision() {
+  return sessionRevision
+}
+
+export function withSessionLock(operation) {
+  return globalThis.navigator?.locks ? navigator.locks.request(sessionName, operation) : operation()
+}
+
 export function subscribeToAccessToken(listener) {
-  AccessTokenEvents.addEventListener('change', listener)
-  const unsubscribeStorage = subscribeToCrossTabTokenChange(listener)
-  return () => {
-    AccessTokenEvents.removeEventListener('change', listener)
-    unsubscribeStorage()
-  }
+  accessTokenEvents.addEventListener('change', listener)
+  return () => accessTokenEvents.removeEventListener('change', listener)
 }
 
-/** @param {() => void} listener */
 export function subscribeToCrossTabTokenChange(listener) {
-  if (typeof window === 'undefined') return () => {}
-  const handleStorage = (event) => {
-    if (event.key === null || event.key === ACCESS_TOKEN_KEY) {
-      listener()
-    }
-  }
-  window.addEventListener('storage', handleStorage)
-  return () => window.removeEventListener('storage', handleStorage)
+  accessTokenEvents.addEventListener('cross-tab', listener)
+  return () => accessTokenEvents.removeEventListener('cross-tab', listener)
 }
 
-/** @param {string} token */
 export function setAccessToken(token) {
-  localStorage.setItem(ACCESS_TOKEN_KEY, token)
-  AccessTokenEvents.dispatchEvent(new Event('change'))
+  accessToken = token
+  accessTokenEvents.dispatchEvent(new Event('change'))
 }
 
 export function clearAccessToken() {
-  localStorage.removeItem(ACCESS_TOKEN_KEY)
-  AccessTokenEvents.dispatchEvent(new Event('change'))
+  sessionRevision += 1
+  setAccessToken(null)
 }
+
+export function announceSessionChange() {
+  channel?.postMessage('session-changed')
+}
+
+channel?.addEventListener('message', ({ data }) => {
+  if (data !== 'session-changed') return
+  clearAccessToken()
+  accessTokenEvents.dispatchEvent(new Event('cross-tab'))
+})

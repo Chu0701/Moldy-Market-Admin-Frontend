@@ -25,11 +25,18 @@ const removed = {
   media: [],
 }
 
+const storeA = {
+  id: '11111111-1111-4111-8111-111111111111',
+  name: 'Cửa hàng Máy Ảnh A',
+}
+
 function installAdapter(permissions) {
   const requests = vi.fn(async (config) => {
     let data
     if (config.url === '/api/v1/users/me') {
       data = { id: 'admin-id', roles: ['ADMIN'], permissions }
+    } else if (config.url === '/api/v1/stores') {
+      data = { page: 1, size: 100, content: [storeA], hasNext: false }
     } else if (config.url === '/api/v1/products/admin') {
       const { page, size, status } = config.params
       data = {
@@ -174,4 +181,31 @@ it('preserves status changed during keyword debounce window without clobbering f
   expect(screen.getByLabelText('Trạng thái')).toHaveValue('REMOVED')
   const link = await screen.findByRole('link', { name: removed.title })
   expect(link).toHaveAttribute('href', `/products/${removed.id}?status=REMOVED&keyword=Canon`)
+})
+
+it('filters products by storeId and preserves storeId in detail links', async () => {
+  const requests = installAdapter(['PRODUCT_MODERATE', 'USER_STORE_MANAGE'])
+  const user = userEvent.setup()
+  renderWithProviders(<AppRoutes />, { route: '/products' })
+
+  await screen.findByRole('link', { name: active.title })
+  const storeSelect = await screen.findByLabelText('Gian hàng')
+  await screen.findByRole('option', { name: storeA.name })
+
+  await user.selectOptions(storeSelect, storeA.id)
+
+  await waitFor(() => {
+    const listParams = requests.mock.calls
+      .map(([config]) => config)
+      .filter((config) => config.url === '/api/v1/products/admin')
+      .map((config) => config.params)
+    expect(listParams).toContainEqual({
+      page: 1,
+      size: 20,
+      storeId: storeA.id,
+    })
+  })
+
+  const link = await screen.findByRole('link', { name: active.title })
+  expect(link).toHaveAttribute('href', `/products/${active.id}?storeId=${storeA.id}`)
 })

@@ -1,12 +1,13 @@
 import { apiClient } from '@/services/api/client'
 import { unwrap } from '@/services/api/unwrap'
 
-/** @param {{ page: number, size: number, status?: string, keyword?: string, signal?: AbortSignal }} options */
-export async function getAdminProducts({ page, size, status, keyword, signal }) {
+/** @param {{ page: number, size: number, status?: string, keyword?: string, storeId?: string, signal?: AbortSignal }} options */
+export async function getAdminProducts({ page, size, status, keyword, storeId, signal }) {
   const params = { page, size }
   if (status) params.status = status
   const trimmedKeyword = keyword?.trim()
   if (trimmedKeyword) params.keyword = trimmedKeyword
+  if (storeId) params.storeId = storeId
 
   const response = await apiClient.get('/api/v1/products/admin', {
     params,

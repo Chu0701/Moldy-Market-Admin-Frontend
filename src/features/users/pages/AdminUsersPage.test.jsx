@@ -52,7 +52,7 @@ it('loads the user detail and sends lock and unlock through the signed-in API cl
 
     if (config.url === detailPath + '/lock') {
       expect(config.method).toBe('patch')
-      expect(JSON.parse(config.data)).toEqual({ reason: expectedReason })
+      expect(JSON.parse(config.data)).toEqual({ reason: expectedReason, durationMinutes: 60 })
       locked = true
       return response(config, userData())
     }
@@ -74,6 +74,7 @@ it('loads the user detail and sends lock and unlock through the signed-in API cl
 
   await user.click(screen.getByRole('button', { name: 'Khóa' }))
   const lockDialog = within(screen.getByRole('dialog'))
+  await user.selectOptions(lockDialog.getByLabelText('Thời hạn khóa'), '60')
   await user.selectOptions(lockDialog.getByLabelText('Loại vi phạm'), 'SPAM')
   await user.type(lockDialog.getByLabelText('Mô tả vi phạm'), 'Đăng nhiều bài trùng')
   await user.click(lockDialog.getByRole('button', { name: 'Khóa' }))

@@ -1,5 +1,11 @@
 import { queryClient } from '@/app/providers/queryClient'
-import { clearAccessToken, getAccessToken, setAccessToken } from '@/lib/tokenStorage'
+import {
+  clearAccessToken,
+  getAccessToken,
+  getSessionRevision,
+  setAccessToken,
+  subscribeToCrossTabTokenChange,
+} from '@/lib/tokenStorage'
 import { ApiError } from '@/services/api/ApiError'
 import { apiClient } from '@/services/api/client'
 import { getMe, login, logout, refreshSession } from '@/services/auth/authService'
@@ -27,6 +33,22 @@ function clearSession() {
   lastRotation = undefined
   clearAccessToken()
   queryClient.clear()
+}
+
+export async function restoreAdminSession() {
+  const revision = getSessionRevision()
+  try {
+    const session = await refreshSession()
+    if (!session?.accessToken || getSessionRevision() !== revision) return
+
+    const profile = await getMe({ accessToken: session.accessToken })
+    if (getSessionRevision() === revision && profile?.id === session.userId && isAdmin(profile)) {
+      queryClient.setQueryData(meQueryKey, profile)
+      setAccessToken(session.accessToken)
+    }
+  } catch {
+    // Anonymous users and expired sessions start signed out.
+  }
 }
 
 export function signOut() {
@@ -102,6 +124,10 @@ async function rotateToken(previousToken) {
 }
 
 export function installAdminRefreshInterceptor() {
+  const unsubscribe = subscribeToCrossTabTokenChange(() => {
+    lastRotation = undefined
+    queryClient.clear()
+  })
   const id = apiClient.interceptors.response.use(undefined, async (error) => {
     const config = error?.response?.config
     const currentToken = getAccessToken()
@@ -144,5 +170,8 @@ export function installAdminRefreshInterceptor() {
     return apiClient.request({ ...config, authRetried: true })
   })
 
-  return () => apiClient.interceptors.response.eject(id)
+  return () => {
+    unsubscribe()
+    apiClient.interceptors.response.eject(id)
+  }
 }

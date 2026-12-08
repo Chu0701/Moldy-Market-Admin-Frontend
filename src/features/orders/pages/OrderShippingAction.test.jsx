@@ -141,19 +141,19 @@ it.each([{ status: 'PENDING_CONFIRMED' }, { paymentMethod: null, paymentStatus: 
 )
 
 it.each([
-  ['COD', 'PENDING', 'DELIVERED', 'Đã giao'],
-  ['ONLINE_BANKING', 'SUCCESSFUL', 'COMPLETED', 'Hoàn tất'],
+  ['COD', 'PENDING'],
+  ['ONLINE_BANKING', 'SUCCESSFUL'],
 ])(
   'marks a %s order as delivered using the state returned by the API',
-  async (method, paymentStatus, nextStatus, nextLabel) => {
+  async (method, paymentStatus) => {
     const user = userEvent.setup()
     const { patch, load } = installOrderAdapter(
       { ...fixture, status: 'SHIPPING', paymentMethod: method, paymentStatus },
       (current) => ({
         ...current,
-        status: nextStatus,
+        status: 'DELIVERED',
         deliveredAt: '2026-11-29T12:00:00Z',
-        completedAt: method === 'ONLINE_BANKING' ? '2026-11-29T12:00:00Z' : null,
+        completedAt: null,
       }),
       deliveryEndpoint,
     )
@@ -163,7 +163,7 @@ it.each([
     expect(dialog.getByText(/ORD-SHIPPING/)).toBeInTheDocument()
     await user.click(dialog.getByRole('button', { name: 'Đánh dấu đã giao' }))
 
-    expect(await screen.findByText(nextLabel)).toBeInTheDocument()
+    expect(await screen.findByText('Đã giao')).toBeInTheDocument()
     expect(await screen.findByText('Đã ghi nhận giao hàng.')).toBeInTheDocument()
     expect(screen.getByText('Giao thành công')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Đánh dấu đã giao' })).not.toBeInTheDocument()
@@ -180,7 +180,6 @@ it('shows the order amount and confirms COD through the POST endpoint', async ()
     codOrder,
     (current) => ({
       ...current,
-      status: 'COMPLETED',
       paymentStatus: 'SUCCESSFUL',
       paidAt: '2026-11-29T12:00:00Z',
     }),
@@ -195,7 +194,7 @@ it('shows the order amount and confirms COD through the POST endpoint', async ()
 
   expect(await screen.findByText('Thanh toán thành công')).toBeInTheDocument()
   expect(await screen.findByText('Đã ghi nhận thu COD.')).toBeInTheDocument()
-  expect(screen.getByText('Hoàn tất')).toBeInTheDocument()
+  expect(screen.getByText('Đã giao')).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Xác nhận đã thu COD' })).not.toBeInTheDocument()
   expect(submit).toHaveBeenCalledTimes(1)
   expect(load).toHaveBeenCalledTimes(2)

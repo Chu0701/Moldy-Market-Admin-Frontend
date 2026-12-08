@@ -13,6 +13,7 @@ const ordersPath = '/api/v1/admin/orders'
 const appraisersPath = '/api/v1/admin/appraisers'
 const disputesPath = '/api/v1/disputes/admin'
 const withdrawalsPath = '/api/v1/withdrawals/admin'
+const reportsPath = '/api/v1/admin/product-reports'
 const operations = 'ADMIN_PORTAL_ACCESS'
 const appraiserPermission = 'APPRAISER_APPROVE'
 const disputesPermission = 'DISPUTE_ADJUDICATE'
@@ -63,6 +64,9 @@ function installAdapter({
       data = ['OPEN', 'PENDING_APPROVAL', 'APPROVED', 'CANCELLED'].map((status) => ({ status }))
     } else if (config.url === withdrawalsPath) {
       data = ['REQUESTED', 'REQUESTED', 'REQUESTED', 'PROCESSING'].map((status) => ({ status }))
+    } else if (config.url === reportsPath) {
+      expect(config.params).toMatchObject({ page: 1, size: 1, status: 'PENDING' })
+      data = { content: [{ id: 'report' }], totalElements: 8 }
     } else {
       throw new Error('Unexpected request: ' + config.url)
     }
@@ -132,6 +136,19 @@ it('only requests counters allowed by the admin profile', async () => {
   expect(screen.queryByRole('link', { name: title.appraisers })).not.toBeInTheDocument()
   expect(screen.queryByRole('link', { name: title.withdrawals })).not.toBeInTheDocument()
   expect(requests).toEqual(['/api/v1/users/me', disputesPath])
+})
+
+it('links the live listing report count to the pending queue', async () => {
+  const requests = installAdapter({ permissions: ['PRODUCT_MODERATE'] })
+  renderWithProviders(<AppRoutes />, { route: '/dashboard' })
+  const name = 'Báo cáo bài đăng chờ xử lý'
+  const metric = await card(name)
+  expect(await metric.findByText('8')).toBeInTheDocument()
+  expect(metric.getByRole('link', { name })).toHaveAttribute(
+    'href',
+    '/product-reports?status=PENDING',
+  )
+  expect(requests).toEqual(['/api/v1/users/me', reportsPath])
 })
 
 it('shows only the pending appraisers card when Admin only has APPRAISER_APPROVE', async () => {

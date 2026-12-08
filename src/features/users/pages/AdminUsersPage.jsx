@@ -14,7 +14,7 @@ import { UserTable } from '@/features/users/components/UserTable'
 import { useAdminUsers, useChangeUserStatus } from '@/features/users/hooks/useAdminUsers'
 import { cn } from '@/lib/utils'
 import { getApiErrorMessage } from '@/services/api/apiErrorMessage'
-import { USER_ROLES, USER_STATUSES } from '@/services/users/adminUserService'
+import { USER_ROLE_FILTERS, USER_STATUSES } from '@/services/users/adminUserService'
 
 const PAGE_SIZE = 20
 const SEARCH_DEBOUNCE_MS = 400
@@ -27,7 +27,7 @@ function parseFilters(searchParams) {
   return {
     keyword: searchParams.get('keyword') ?? '',
     status: USER_STATUSES.includes(status) ? status : '',
-    role: USER_ROLES.includes(role) ? role : '',
+    role: USER_ROLE_FILTERS.includes(role) ? role : '',
     page: Number.isInteger(page) && page > 0 ? page : 1,
   }
 }
@@ -134,19 +134,19 @@ export function AdminUsersPage() {
               </option>
             ))}
           </select>
-          <select
+          {/* <select
             aria-label={t('users.filters.role')}
             value={filters.role}
             onChange={(event) => updateFilters({ role: event.target.value })}
             className="kn-input admin-select"
           >
             <option value="">{t('users.filters.allRoles')}</option>
-            {USER_ROLES.map((role) => (
+            {USER_ROLE_FILTERS.map((role) => (
               <option key={role} value={role}>
                 {t(`users.roles.${role}`)}
               </option>
             ))}
-          </select>
+          </select> */}
         </div>
 
         <div className="admin-search-wrap">

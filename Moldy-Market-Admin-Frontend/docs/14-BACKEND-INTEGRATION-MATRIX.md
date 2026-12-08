@@ -465,3 +465,15 @@ Xem [HANDOFF-ADMIN-FRONTEND.md](HANDOFF-ADMIN-FRONTEND.md). Snapshot auth/token/
 - Cập nhật tài liệu này **trong cùng Pull Request** mỗi khi một branch Backend được merge hoặc một Frontend service được thêm.
 - Khi một dòng đổi trạng thái, ghi lại commit hoặc PR của Backend làm căn cứ.
 - Giữ file này giống hệt nhau ở cả hai repo Frontend.
+
+### Báo cáo bài đăng, nhật ký Admin và hàng chờ · 2026-12-04
+
+Các endpoint dưới đây đã được triển khai trong working tree Backend. Danh sách trả `ApiResponse<PagedResponse<T>>` với `page` bắt đầu từ 1, `size`, `content`, `hasNext` và `totalElements`.
+
+- `POST /api/v1/product-reports/{productId}` yêu cầu đăng nhập. Body gồm `reason` (`MISLEADING`, `PROHIBITED`, `SPAM`, `OTHER`) và `detail` (tối đa 500 ký tự, bắt buộc với `OTHER`). Chỉ nhận bài đang công khai và chặn báo cáo bài của mình hoặc gian hàng mình tham gia quản lý. Mỗi người có tối đa một báo cáo `PENDING` cho cùng một bài.
+- `GET /api/v1/product-reports/me` trả báo cáo của tài khoản đang đăng nhập.
+- `GET /api/v1/admin/product-reports?status=PENDING` và `PATCH /api/v1/admin/product-reports/{id}` yêu cầu Admin có `PRODUCT_MODERATE`. Body khi xử lý gồm `status` (`DISMISSED` hoặc `REMOVED`) và `resolution` (1–500 ký tự). Việc gỡ dùng nghiệp vụ kiểm duyệt hiện có. Nếu bài đang giữ chỗ, thao tác báo lỗi và báo cáo vẫn `PENDING`.
+- `GET /api/v1/admin/audit?action=PRODUCT_REMOVE` yêu cầu Admin có `ADMIN_PORTAL_ACCESS`. `action` là bộ lọc tùy chọn. Kết quả có mã và tên người thực hiện, mã đối tượng, trạng thái trước/sau và thời điểm.
+- Dashboard lấy tổng báo cáo chờ xử lý từ cùng endpoint danh sách bằng `size=1`. Hồ sơ chuyên gia, khiếu nại và rút tiền dùng các API hiện có.
+
+Backend dùng `ddl-auto=validate`. Cần áp dụng migration `deploy/sql/20261204-product-reports-admin-audit.sql` trong repo Backend trước khi khởi động bản có tính năng này.

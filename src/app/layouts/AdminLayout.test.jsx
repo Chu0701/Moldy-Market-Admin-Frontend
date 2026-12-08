@@ -20,7 +20,14 @@ function installAdapter() {
         fullName: 'Quản trị viên',
         email: 'admin@example.test',
         roles: ['ADMIN'],
-        permissions: ['ADMIN_PORTAL_ACCESS', 'APPRAISER_APPROVE', 'DISPUTE_ADJUDICATE'],
+        permissions: [
+          'ADMIN_PORTAL_ACCESS',
+          'APPRAISER_APPROVE',
+          'CATEGORY_MANAGE',
+          'DISPUTE_ADJUDICATE',
+          'PRODUCT_MODERATE',
+          'USER_STORE_MANAGE',
+        ],
       }
     } else if (config.url === '/api/v1/admin/orders' || config.url === '/api/v1/admin/appraisers') {
       data = { content: [], totalElements: 0 }

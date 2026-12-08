@@ -1,4 +1,5 @@
 import { apiClient } from '@/services/api/client'
+import { normalizeMediaUrl } from '@/services/api/mediaUrl'
 import { unwrap } from '@/services/api/unwrap'
 /**
  * @typedef {'OPEN' | 'PENDING_APPROVAL' | 'APPROVED' | 'REJECTED' | 'CANCELLED'} DisputeStatus
@@ -53,7 +54,9 @@ export async function getAdminDisputes({ signal } = {}) {
  * @returns {Promise<DisputeResponse>}
  */
 export async function getAdminDisputeDetail(disputeId, { signal } = {}) {
-  const response = await apiClient.get(`/api/v1/disputes/admin/${disputeId}`, { signal })
+  const response = await apiClient.get(`/api/v1/disputes/admin/${encodeURIComponent(disputeId)}`, {
+    signal,
+  })
   return unwrap(response)
 }
 
@@ -63,10 +66,13 @@ export async function getAdminDisputeDetail(disputeId, { signal } = {}) {
  * @returns {Promise<DisputeResponse>}
  */
 export async function reviewAdminDispute(disputeId, { decision, note }) {
-  const response = await apiClient.patch(`/api/v1/disputes/admin/${disputeId}/review`, {
-    decision,
-    note,
-  })
+  const response = await apiClient.patch(
+    `/api/v1/disputes/admin/${encodeURIComponent(disputeId)}/review`,
+    {
+      decision,
+      note,
+    },
+  )
   return unwrap(response)
 }
 
@@ -77,9 +83,11 @@ export async function reviewAdminDispute(disputeId, { decision, note }) {
  */
 export function getDisputeEvidenceUrls(dispute) {
   if (!dispute) return []
-  const mediaUrls = (dispute.media ?? []).map((item) => item?.viewUrl).filter(Boolean)
+  const mediaUrls = (dispute.media ?? [])
+    .map((item) => normalizeMediaUrl(item?.viewUrl))
+    .filter(Boolean)
   if (mediaUrls.length > 0) return mediaUrls
-  return (dispute.imageUrls ?? []).filter(Boolean)
+  return (dispute.imageUrls ?? []).map(normalizeMediaUrl).filter(Boolean)
 }
 
 /** @param {string | undefined} status */
