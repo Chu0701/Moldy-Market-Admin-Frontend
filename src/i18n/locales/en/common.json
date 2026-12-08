@@ -1,4 +1,83 @@
 {
+  "confirmation": {
+    "discardVoucher": {
+      "title": "Discard voucher draft?",
+      "description": "Unsaved information in this form will be lost.",
+      "action": "Discard draft",
+      "keep": "Keep editing"
+    },
+    "error": "The action could not be completed. Try again.",
+    "typeToConfirm": "Type “{{text}}” to confirm",
+    "pending": "Working…",
+    "undo": "Undo",
+    "undoError": "Couldn't undo the action. Try again."
+  },
+  "moderation": {
+    "heading": "Work queue",
+    "pendingReports": "Pending listing reports",
+    "previous": "Previous page",
+    "next": "Next page",
+    "page": "Page {{page}}",
+    "confirm": "Confirm",
+    "errorTitle": "Could not load data",
+    "reports": {
+      "title": "Listing reports",
+      "subtitle": "Review what users submitted and record a decision.",
+      "filter": "Report status",
+      "empty": "There are no reports in this group.",
+      "dismiss": "Dismiss report",
+      "remove": "Remove listing and close report",
+      "resolution": "Decision reason",
+      "decisionDescription": "The reporter will see this reason.",
+      "status": {
+        "ALL": "All",
+        "PENDING": "Pending",
+        "DISMISSED": "Dismissed",
+        "REMOVED": "Listing removed"
+      },
+      "reason": {
+        "MISLEADING": "Misleading photos or description",
+        "PROHIBITED": "Prohibited item",
+        "SPAM": "Spam or duplicate listing",
+        "OTHER": "Other"
+      }
+    },
+    "audit": {
+      "title": "Admin audit log",
+      "subtitle": "Review admin actions recorded since logging was enabled.",
+      "filter": "Action",
+      "empty": "No actions match this filter.",
+      "actor": "Performed by",
+      "target": "Target ID",
+      "change": "{{before}} → {{after}}",
+      "actions": {
+        "ALL": "All",
+        "PRODUCT_REMOVE": "Remove listing",
+        "PRODUCT_RESTORE": "Restore listing",
+        "USER_LOCK": "Lock account",
+        "USER_UNLOCK": "Unlock account",
+        "APPRAISER_APPROVE": "Approve appraiser",
+        "APPRAISER_REJECT": "Reject appraiser",
+        "APPRAISER_SUSPEND": "Suspend appraiser",
+        "APPRAISER_RESUME": "Reinstate appraiser",
+        "ORDER_COD_COLLECT": "Confirm COD collected",
+        "PRODUCT_REPORT_REMOVE": "Resolve report with removal",
+        "PRODUCT_REPORT_DISMISS": "Dismiss report"
+      },
+      "status": {
+        "ALL": "All",
+        "PENDING": "Pending",
+        "DISMISSED": "Dismissed",
+        "REMOVED": "Listing removed",
+        "ACTIVE": "Active",
+        "LOCKED": "Locked",
+        "SUSPENDED": "Suspended",
+        "REJECTED": "Rejected",
+        "DELIVERED": "Delivered",
+        "COMPLETED": "Completed"
+      }
+    }
+  },
   "app": {
     "name": "Moldy Market Admin",
     "tagline": "Administration portal for the escrow secondhand marketplace."
@@ -84,6 +163,8 @@
     "forbiddenMessage": "Your account does not have permission to view or perform this action."
   },
   "errors": {
+    "REPORT_001": "This report was not found.",
+    "REPORT_004": "This report has already been resolved. Check the list for the latest status.",
     "default": "Could not complete the request. Please try again later.",
     "FE_NETWORK_ERROR": "Unable to reach the server. Check your connection and try again.",
     "FE_UNKNOWN_ERROR": "An unexpected error occurred. Please try again.",
@@ -91,6 +172,7 @@
     "COMMON_004": "You do not have permission to perform this action.",
     "DISPUTE_001": "Dispute record was not found.",
     "DISPUTE_005": "This dispute is no longer open for review.",
+    "ORDER_FUNDS_RECONCILIATION_REQUIRED": "Reconcile this order's funds before approving a refund. The dispute remains open.",
     "WALLET_005": "Withdrawal request was not found.",
     "WALLET_006": "Withdrawal state does not allow this action.",
     "VOUCHER_001": "Voucher code was not found.",
@@ -106,6 +188,8 @@
     "CATEGORY_NOT_FOUND": "The category was not found. Reload the list.",
     "CATEGORY_HAS_CHILDREN": "This category has subcategories. Handle them before deleting it.",
     "CATEGORY_HAS_LISTINGS": "This category is still used by products.",
+    "CAT_002": "This category has subcategories. Resolve them before deleting.",
+    "CAT_003": "This category is still used by products.",
     "PRODUCT_RESERVED": "This product is reserved for checkout. Try again later.",
     "PRODUCT_ALREADY_REMOVED": "This product has already been removed.",
     "PRODUCT_NOT_REMOVED": "This product is not in removed status.",
@@ -437,18 +521,51 @@
     }
   },
   "adminCategories": {
+    "tree": "Category tree",
+    "search": "Search categories",
+    "noMatches": "No matching categories.",
+    "edit": "Edit",
+    "editLabel": "Edit {{name}}",
+    "menuLabel": "Actions for {{name}}",
+    "expand": "Expand {{name}}",
+    "collapse": "Collapse {{name}}",
+    "childCount_one": "{{count}} item",
+    "childCount_other": "{{count}} items",
+    "productCount": "{{count}} products",
+    "hidden": "Hidden",
+    "rootLabel": "Root category",
+    "back": "Back to category tree",
+    "choose": "Select a category in the tree to edit it.",
+    "children": "Subcategories",
+    "noChildren": "No subcategories yet.",
+    "addChild": "Add subcategory",
+    "saveChanges": "Save changes",
+    "saved": "Category saved.",
+    "deleted": "Category deleted.",
+    "danger": "Danger zone",
+    "adminOnly": "Only administrators can delete categories.",
+    "status": {
+      "ACTIVE": "Visible",
+      "INACTIVE": "Hidden"
+    },
+    "discard": {
+      "title": "Unsaved changes",
+      "description": "Leaving this editor will discard your edits.",
+      "confirm": "Discard changes"
+    },
     "title": "Manage categories",
     "subtitle": "Organize root categories and subcategories across the marketplace",
     "loadError": "Unable to load categories",
-    "emptyTitle": "No active categories",
-    "emptyDescription": "Active categories will appear here.",
+    "emptyTitle": "No categories yet",
+    "emptyDescription": "Add the first root category for your marketplace.",
     "form": {
       "create": "Add category",
       "edit": "Edit category",
       "name": "Category name",
       "description": "Description",
       "parent": "Parent category",
-      "root": "None — create a root category",
+      "root": "— Root —",
+      "duplicate": "This name is already used under the same parent.",
       "nameRequired": "Enter a category name.",
       "nameTooLong": "The category name must be at most 100 characters.",
       "descriptionTooLong": "The description must be at most 500 characters.",
@@ -457,6 +574,9 @@
     "remove": {
       "action": "Delete",
       "actionLabel": "Delete {{name}}",
+      "children": "This category has subcategories. Resolve them before deleting.",
+      "products": "This category has {{count}} products. Resolve those products before deleting.",
+      "checkDescription": "Delete “{{name}}” from the tree? The system will check whether any products still use it.",
       "title": "Delete category",
       "description": "Delete “{{name}}” from the category tree?"
     }

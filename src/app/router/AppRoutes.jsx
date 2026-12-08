@@ -9,6 +9,8 @@ import AppraisersPage from '@/features/appraisers/pages/AppraisersPage'
 import LoginPage from '@/features/auth/pages/LoginPage'
 import CategoryManagementPage from '@/features/categories/pages/CategoryManagementPage'
 import DashboardPage from '@/features/dashboard/pages/DashboardPage'
+import AdminAuditPage from '@/features/moderation/pages/AdminAuditPage'
+import ProductReportsPage from '@/features/moderation/pages/ProductReportsPage'
 import { AdminDisputesPage } from '@/features/disputes/pages/AdminDisputesPage'
 import { AdminDisputeDetailPage } from '@/features/disputes/pages/AdminDisputeDetailPage'
 import OrderDetailPage from '@/features/orders/pages/OrderDetailPage'
@@ -45,6 +47,8 @@ export default function AppRoutes() {
         <Route element={<AdminLayout />}>
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
           <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/product-reports" element={<ProductReportsPage />} />
+          <Route path="/audit" element={<AdminAuditPage />} />
           <Route element={<RequirePermission permission="USER_STORE_MANAGE" />}>
             <Route path="/users" element={<AdminUsersPage />} />
             <Route path="/users/:userId" element={<AdminUserDetailPage />} />

@@ -1,10 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { CalendarClock, Loader2, Shuffle, Sparkles, TicketPercent, X } from 'lucide-react'
-import { useEffect, useMemo } from 'react'
+import { useCallback, useEffect, useMemo } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
 import { FormField } from '@/components/common/FormField'
+import { useConfirm } from '@/components/confirmation/confirmContext'
 import { Button } from '@/components/ui/button'
 import {
   createPlatformVoucherSchema,
@@ -95,6 +96,7 @@ export function PlatformVoucherForm({
   onCancel,
 }) {
   const { t, i18n } = useTranslation()
+  const { confirm, isOpen } = useConfirm()
   const schema = useMemo(() => createPlatformVoucherSchema(t), [t])
 
   const {
@@ -142,25 +144,28 @@ export function PlatformVoucherForm({
 
   const errorText = submitError ? getApiErrorMessage(submitError, t) : null
 
+  const requestClose = useCallback(async () => {
+    if (isSubmitting || isOpen) return
+    const discard =
+      !isDirty ||
+      (await confirm({
+        title: t('confirmation.discardVoucher.title'),
+        description: t('confirmation.discardVoucher.description'),
+        targetLabel: watchedCode.trim() || t('vouchers.form.title'),
+        severity: 'warning',
+        confirmText: t('confirmation.discardVoucher.action'),
+        cancelText: t('confirmation.discardVoucher.keep'),
+      }))
+    if (discard) onCancel()
+  }, [confirm, isDirty, isOpen, isSubmitting, onCancel, t, watchedCode])
+
   useEffect(() => {
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape' && !isSubmitting) {
-        if (!isDirty || window.confirm(t('vouchers.form.discardConfirm'))) {
-          onCancel()
-        }
-      }
+    function handleKeyDown(event) {
+      if (event.key === 'Escape' && !event.defaultPrevented && !isOpen) void requestClose()
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isDirty, isSubmitting, onCancel, t])
-
-  function requestClose() {
-    if (isSubmitting) return
-    if (isDirty && !window.confirm(t('vouchers.form.discardConfirm'))) {
-      return
-    }
-    onCancel()
-  }
+  }, [isOpen, requestClose])
 
   function applyTemplate(template) {
     setValue('code', template.code, { shouldDirty: true, shouldValidate: true })

@@ -1,4 +1,83 @@
 {
+  "confirmation": {
+    "discardVoucher": {
+      "title": "Bỏ bản nháp voucher?",
+      "description": "Thông tin chưa lưu sẽ mất.",
+      "action": "Bỏ bản nháp",
+      "keep": "Tiếp tục nhập"
+    },
+    "error": "Không thể hoàn tất thao tác. Vui lòng thử lại.",
+    "typeToConfirm": "Gõ “{{text}}” để xác nhận",
+    "pending": "Đang xử lý…",
+    "undo": "Hoàn tác",
+    "undoError": "Không thể hoàn tác. Vui lòng thử lại."
+  },
+  "moderation": {
+    "heading": "Việc cần xử lý",
+    "pendingReports": "Báo cáo bài đăng chờ xử lý",
+    "previous": "Trang trước",
+    "next": "Trang sau",
+    "page": "Trang {{page}}",
+    "confirm": "Xác nhận",
+    "errorTitle": "Không tải được dữ liệu",
+    "reports": {
+      "title": "Báo cáo bài đăng",
+      "subtitle": "Xem nội dung người dùng gửi và ghi quyết định xử lý.",
+      "filter": "Trạng thái báo cáo",
+      "empty": "Không có báo cáo trong nhóm này.",
+      "dismiss": "Bỏ qua báo cáo",
+      "remove": "Gỡ bài và đóng báo cáo",
+      "resolution": "Lý do xử lý",
+      "decisionDescription": "Người gửi báo cáo sẽ thấy lý do này.",
+      "status": {
+        "ALL": "Tất cả",
+        "PENDING": "Chờ xử lý",
+        "DISMISSED": "Đã bỏ qua",
+        "REMOVED": "Đã gỡ bài"
+      },
+      "reason": {
+        "MISLEADING": "Ảnh hoặc mô tả gây hiểu nhầm",
+        "PROHIBITED": "Sản phẩm bị cấm",
+        "SPAM": "Spam hoặc bài đăng trùng",
+        "OTHER": "Lý do khác"
+      }
+    },
+    "audit": {
+      "title": "Nhật ký Admin",
+      "subtitle": "Xem các thao tác quản trị đã thực hiện kể từ khi bật nhật ký.",
+      "filter": "Thao tác",
+      "empty": "Chưa có thao tác phù hợp bộ lọc.",
+      "actor": "Người thực hiện",
+      "target": "Mã đối tượng",
+      "change": "{{before}} → {{after}}",
+      "actions": {
+        "ALL": "Tất cả",
+        "PRODUCT_REMOVE": "Gỡ bài đăng",
+        "PRODUCT_RESTORE": "Khôi phục bài đăng",
+        "USER_LOCK": "Khóa tài khoản",
+        "USER_UNLOCK": "Mở khóa tài khoản",
+        "APPRAISER_APPROVE": "Duyệt hồ sơ chuyên gia",
+        "APPRAISER_REJECT": "Từ chối hồ sơ chuyên gia",
+        "APPRAISER_SUSPEND": "Đình chỉ chuyên gia",
+        "APPRAISER_RESUME": "Khôi phục chuyên gia",
+        "ORDER_COD_COLLECT": "Xác nhận đã thu COD",
+        "PRODUCT_REPORT_REMOVE": "Xử lý báo cáo và gỡ bài",
+        "PRODUCT_REPORT_DISMISS": "Bỏ qua báo cáo"
+      },
+      "status": {
+        "ALL": "Tất cả",
+        "PENDING": "Chờ xử lý",
+        "DISMISSED": "Đã bỏ qua",
+        "REMOVED": "Đã gỡ bài",
+        "ACTIVE": "Hoạt động",
+        "LOCKED": "Đã khóa",
+        "SUSPENDED": "Đã đình chỉ",
+        "REJECTED": "Đã từ chối",
+        "DELIVERED": "Đã giao",
+        "COMPLETED": "Hoàn tất"
+      }
+    }
+  },
   "app": {
     "name": "Moldy Market Admin",
     "tagline": "Cổng quản trị sàn giao dịch đồ cũ ký quỹ."
@@ -84,6 +163,8 @@
     "forbiddenMessage": "Tài khoản của bạn không có quyền thực hiện thao tác hoặc xem mục này."
   },
   "errors": {
+    "REPORT_001": "Không tìm thấy báo cáo này.",
+    "REPORT_004": "Báo cáo đã được xử lý. Hãy xem lại danh sách.",
     "default": "Không thể hoàn tất yêu cầu. Vui lòng thử lại sau.",
     "FE_NETWORK_ERROR": "Không thể kết nối tới máy chủ. Vui lòng kiểm tra mạng và thử lại.",
     "FE_UNKNOWN_ERROR": "Đã xảy ra lỗi không xác định. Vui lòng thử lại.",
@@ -91,6 +172,7 @@
     "COMMON_004": "Bạn không có quyền thực hiện thao tác này.",
     "DISPUTE_001": "Không tìm thấy yêu cầu khiếu nại này.",
     "DISPUTE_005": "Khiếu nại không còn ở trạng thái cho phép xử lý.",
+    "ORDER_FUNDS_RECONCILIATION_REQUIRED": "Cần đối soát tiền của đơn này trước khi duyệt hoàn tiền. Khiếu nại vẫn đang mở.",
     "WALLET_005": "Không tìm thấy yêu cầu rút tiền này.",
     "WALLET_006": "Trạng thái yêu cầu rút tiền không hợp lệ cho thao tác này.",
     "VOUCHER_001": "Không tìm thấy mã voucher.",
@@ -106,6 +188,8 @@
     "CATEGORY_NOT_FOUND": "Không tìm thấy danh mục. Vui lòng tải lại danh sách.",
     "CATEGORY_HAS_CHILDREN": "Danh mục này còn mục con. Hãy xử lý các mục con trước khi xóa.",
     "CATEGORY_HAS_LISTINGS": "Danh mục này đang được sản phẩm sử dụng.",
+    "CAT_002": "Danh mục này còn danh mục con. Hãy xử lý các mục con trước khi xóa.",
+    "CAT_003": "Danh mục này đang được sản phẩm sử dụng.",
     "PRODUCT_RESERVED": "Sản phẩm đang được giữ chỗ cho một lượt thanh toán. Vui lòng thử lại sau.",
     "PRODUCT_ALREADY_REMOVED": "Sản phẩm này đã được gỡ.",
     "PRODUCT_NOT_REMOVED": "Sản phẩm này không ở trạng thái đã gỡ.",
@@ -437,18 +521,50 @@
     }
   },
   "adminCategories": {
+    "tree": "Cây danh mục",
+    "search": "Tìm danh mục",
+    "noMatches": "Không tìm thấy danh mục phù hợp.",
+    "edit": "Sửa",
+    "editLabel": "Sửa {{name}}",
+    "menuLabel": "Thao tác cho {{name}}",
+    "expand": "Mở {{name}}",
+    "collapse": "Thu gọn {{name}}",
+    "childCount_other": "{{count}} mục",
+    "productCount": "{{count}} sản phẩm",
+    "hidden": "Đã ẩn",
+    "rootLabel": "Danh mục gốc",
+    "back": "Về cây danh mục",
+    "choose": "Chọn một danh mục trong cây để chỉnh sửa.",
+    "children": "Danh mục con",
+    "noChildren": "Chưa có danh mục con.",
+    "addChild": "Thêm danh mục con",
+    "saveChanges": "Lưu thay đổi",
+    "saved": "Đã lưu danh mục.",
+    "deleted": "Đã xóa danh mục.",
+    "danger": "Thao tác nguy hiểm",
+    "adminOnly": "Chỉ quản trị viên được xóa danh mục.",
+    "status": {
+      "ACTIVE": "Đang hiển thị",
+      "INACTIVE": "Đã ẩn"
+    },
+    "discard": {
+      "title": "Có thay đổi chưa lưu",
+      "description": "Nếu rời khỏi mục này, các thay đổi vừa nhập sẽ mất.",
+      "confirm": "Bỏ thay đổi"
+    },
     "title": "Quản lý danh mục",
     "subtitle": "Tổ chức cây danh mục sản phẩm cấp gốc và danh mục con trên sàn",
     "loadError": "Không thể tải danh mục",
-    "emptyTitle": "Chưa có danh mục đang hoạt động",
-    "emptyDescription": "Danh mục đang hoạt động sẽ xuất hiện tại đây.",
+    "emptyTitle": "Chưa có danh mục",
+    "emptyDescription": "Thêm danh mục gốc đầu tiên cho sàn.",
     "form": {
       "create": "Thêm danh mục",
       "edit": "Sửa danh mục",
       "name": "Tên danh mục",
       "description": "Mô tả",
       "parent": "Danh mục cha",
-      "root": "Không có — tạo danh mục gốc",
+      "root": "— Gốc —",
+      "duplicate": "Tên này đã được dùng trong cùng cấp danh mục.",
       "nameRequired": "Vui lòng nhập tên danh mục.",
       "nameTooLong": "Tên danh mục không được quá 100 ký tự.",
       "descriptionTooLong": "Mô tả không được quá 500 ký tự.",
@@ -457,6 +573,9 @@
     "remove": {
       "action": "Xóa",
       "actionLabel": "Xóa {{name}}",
+      "children": "Danh mục này còn danh mục con. Hãy xử lý các mục con trước khi xóa.",
+      "products": "Danh mục này có {{count}} sản phẩm. Hãy xử lý các sản phẩm trước khi xóa.",
+      "checkDescription": "Xóa “{{name}}” khỏi cây danh mục? Hệ thống sẽ kiểm tra sản phẩm đang sử dụng danh mục này.",
       "title": "Xóa danh mục",
       "description": "Xóa “{{name}}” khỏi cây danh mục?"
     }

@@ -46,3 +46,11 @@ npm run build         # Production Vite build
 - Earlier Admin handoff brief: [`Moldy-Market-Admin-Frontend/docs/HANDOFF-ADMIN-FRONTEND.md`](./Moldy-Market-Admin-Frontend/docs/HANDOFF-ADMIN-FRONTEND.md)
 - Routes & pages catalog: [`Moldy-Market-Admin-Frontend/docs/04-ROUTING-AND-PAGES.md`](./Moldy-Market-Admin-Frontend/docs/04-ROUTING-AND-PAGES.md)
 - Master 3-repo Codex onboarding doc: `CODEX_HANDOFF.md` in Backend repository (`Moldy-Market`).
+
+## Xác nhận thao tác
+
+- **Hoàn tác** dùng cho thao tác nhẹ có cách phục hồi thực tế. Thực hiện ngay rồi gọi `undoable({ message, onUndo, duration: 6000 })` từ `useToast()`. Nếu API có thao tác ngược, dùng API đó và lấy lại trạng thái mới.
+- **Xác nhận tại chỗ** phù hợp khi tác động nhỏ và đối tượng đã rõ trên dòng đang thao tác. Cho phép hủy, hết hạn xác nhận và chặn gửi lặp.
+- **ConfirmDialog** dùng cho thao tác cần đọc hậu quả hoặc ảnh hưởng người khác. Gọi `await confirm(options)` từ `useConfirm()`, đặt tên đối tượng trong `targetLabel` và thực hiện mutation trong `onConfirm` để hiện lỗi ngay trong hộp. Khi hủy trả `false`, khi đồng ý trả `true` hoặc `{ reason }` nếu cần lý do.
+- Thao tác thu hồi quyền hoặc không thể phục hồi nên có xác nhận bổ sung. Dùng `requireReason` khi API nhận lý do, hoặc `requireTypedText` cho bước gõ lại. Xác thực lại bằng mật khẩu hoặc OTP cần luồng Backend dành riêng cho hành động đó.
+- Viết nội dung qua i18n. `npm run build` chạy ESLint trước khi build để chặn hộp thoại trình duyệt.

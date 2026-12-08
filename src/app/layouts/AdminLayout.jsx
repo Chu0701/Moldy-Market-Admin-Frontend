@@ -20,6 +20,8 @@ import {
   Shield,
   ChevronRight,
   ChevronDown,
+  Flag,
+  History,
 } from 'lucide-react'
 
 import { LanguageSwitcher } from '@/components/common/LanguageSwitcher'
@@ -59,6 +61,12 @@ const NAV_GROUPS = [
       },
       { titleKey: 'nav.stores', href: '/stores', icon: Store, permission: 'USER_STORE_MANAGE' },
       { titleKey: 'nav.products', href: '/products', icon: Package },
+      {
+        titleKey: 'moderation.reports.title',
+        href: '/product-reports',
+        icon: Flag,
+        permission: 'PRODUCT_MODERATE',
+      },
       { titleKey: 'adminCategories.title', href: '/categories', icon: Tags },
       {
         titleKey: 'nav.referencePrices',
@@ -88,6 +96,12 @@ const NAV_GROUPS = [
         badgeKey: 'disputes',
         badgeTone: 'urgent',
       },
+      {
+        titleKey: 'moderation.audit.title',
+        href: '/audit',
+        icon: History,
+        permission: 'ADMIN_PORTAL_ACCESS',
+      },
     ],
   },
   {
@@ -102,12 +116,7 @@ const NAV_GROUPS = [
         badgeKey: 'withdrawals',
         badgeTone: 'urgent',
       },
-      {
-        titleKey: 'nav.vouchers',
-        href: '/vouchers',
-        icon: TicketPercent,
-        permission: 'VOUCHER_SYSTEM_MANAGE',
-      },
+      { titleKey: 'nav.vouchers', href: '/vouchers', icon: TicketPercent, permission: 'VOUCHER_SYSTEM_MANAGE' },
     ],
   },
 ]

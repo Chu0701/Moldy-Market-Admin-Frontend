@@ -7,6 +7,12 @@
 @import '@fontsource/be-vietnam-pro/700.css';
 @import '@fontsource-variable/playfair-display';
 
+/* Keep feature styles under this entry so Tailwind declares the layer order first. */
+@import './components/confirmation/confirmation.css';
+@import './features/categories/categories.css';
+@import './features/dashboard/dashboardQueue.css';
+@import './features/moderation/moderation.css';
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -229,14 +235,6 @@
 
   .admin-section-heading {
     @apply font-sans text-base leading-6 font-semibold text-foreground;
-  }
-
-  .admin-queue-grid {
-    @apply grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5;
-  }
-
-  .admin-queue-card {
-    @apply flex flex-col justify-between gap-3 rounded-xl border border-border bg-card p-4 text-card-foreground shadow-[0_1px_3px_rgb(0_0_0/0.05)] transition-colors duration-150 hover:border-foreground/25;
   }
 
   .admin-toolbar {

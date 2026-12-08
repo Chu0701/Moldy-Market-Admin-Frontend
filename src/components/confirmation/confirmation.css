@@ -1,0 +1,105 @@
+@layer components {
+  .confirmation-overlay {
+    @apply fixed inset-0 z-[90] bg-foreground/40 backdrop-blur-[2px];
+  }
+
+  .confirmation-panel {
+    @apply fixed inset-x-0 bottom-0 z-[91] grid max-h-[90dvh] gap-4 overflow-auto rounded-t-2xl border border-border bg-card p-5 text-card-foreground shadow-lg sm:inset-auto sm:top-1/2 sm:left-1/2 sm:w-[min(calc(100%-2rem),30rem)] sm:rounded-2xl sm:p-6;
+    --confirmation-offset-x: 0;
+    --confirmation-offset-y: 0;
+    transform: translate(var(--confirmation-offset-x), var(--confirmation-offset-y));
+  }
+
+  @media (width >= 640px) {
+    .confirmation-panel {
+      --confirmation-offset-x: -50%;
+      --confirmation-offset-y: -50%;
+    }
+  }
+
+  .confirmation-heading {
+    @apply grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3;
+  }
+
+  .confirmation-icon {
+    @apply grid size-9 place-items-center rounded-full bg-muted text-muted-foreground;
+  }
+
+  .confirmation-icon svg {
+    @apply size-5;
+  }
+  .confirmation-panel[data-severity='warning'] .confirmation-icon {
+    @apply bg-warning/15 text-warning;
+  }
+  .confirmation-panel[data-severity='danger'] .confirmation-icon {
+    @apply bg-destructive/10 text-destructive;
+  }
+  .confirmation-title {
+    @apply text-xl leading-snug font-semibold wrap-anywhere;
+  }
+  .confirmation-target {
+    @apply mt-1 font-semibold wrap-anywhere;
+  }
+  .confirmation-description {
+    @apply mt-1.5 text-sm text-muted-foreground wrap-anywhere;
+  }
+  .confirmation-form {
+    @apply grid gap-3;
+  }
+  .confirmation-field {
+    @apply grid gap-1.5 text-sm font-medium wrap-anywhere;
+  }
+  .confirmation-field :is(input, textarea) {
+    @apply min-h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm font-normal focus-visible:outline-2 focus-visible:outline-ring;
+  }
+  .confirmation-error {
+    @apply rounded-md bg-destructive/10 p-2.5 text-sm text-destructive;
+  }
+  .confirmation-actions {
+    @apply flex flex-wrap justify-end gap-2 pt-1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .confirmation-overlay[data-state='open'] {
+      animation: confirmation-fade 180ms ease-out both;
+    }
+    .confirmation-overlay[data-state='closed'] {
+      animation: confirmation-fade 160ms ease-in reverse both;
+    }
+    .confirmation-panel[data-state='open'] {
+      animation: confirmation-enter 180ms ease-out both;
+    }
+    .confirmation-panel[data-state='closed'] {
+      animation: confirmation-exit 160ms ease-in both;
+    }
+  }
+
+  @keyframes confirmation-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes confirmation-enter {
+    from {
+      opacity: 0;
+      transform: translate(var(--confirmation-offset-x), var(--confirmation-offset-y)) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: translate(var(--confirmation-offset-x), var(--confirmation-offset-y)) scale(1);
+    }
+  }
+  @keyframes confirmation-exit {
+    from {
+      opacity: 1;
+      transform: translate(var(--confirmation-offset-x), var(--confirmation-offset-y)) scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: translate(var(--confirmation-offset-x), var(--confirmation-offset-y)) scale(0.985);
+    }
+  }
+}
