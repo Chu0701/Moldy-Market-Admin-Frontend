@@ -1,32 +1,33 @@
-# Bàn giao Admin Frontend
+# CODEX HANDOFF — Moldy Market Admin Frontend
 
-Cập nhật 01/12/2026. Phạm vi là repo `Moldy-Market-Admin-Frontend` (nhánh `codex/admin-auth-contract`).
+> **Cập nhật:** `2026-12-08` · **Nhánh:** `main` (`b7b897f`, `34` commits) · **Backend:** `d262df2`  
+> Tài liệu bàn giao chi tiết theo từng phân hệ xem tại [`Moldy-Market-Admin-Frontend/docs/HANDOFF-ADMIN-FRONTEND.md`](./Moldy-Market-Admin-Frontend/docs/HANDOFF-ADMIN-FRONTEND.md).
 
-## Đọc trước khi làm
+---
 
-1. Mở file này và `admin/AGENTS.md`. Chạy `git status --short --branch`. Tránh stage hàng loạt (chú ý `.env`, `.env.example`, `.vitest/`).
-2. Chọn gói cùng Chu qua popup có lựa chọn đề xuất. Cho Chu đọc code trước khi chép, trừ CSS hoặc khi Chu đã duyệt rõ việc sửa và kiểm thử cả gói. Chỉ commit hoặc push khi được yêu cầu riêng.
-3. Để xác minh API, tìm đúng endpoint trong `Moldy-Market-Admin-Frontend/docs/14-BACKEND-INTEGRATION-MATRIX.md` rồi kiểm tra phản hồi local hoặc lọc đúng path trong `/v3/api-docs` nếu cần. Ưu tiên code và phản hồi hiện tại. Giữ mọi thay đổi trong repo Admin Frontend.
+## 1. Trạng thái hiện tại của Repo Admin Frontend
 
-## Phần đã làm (Gói 1–3 hoàn tất ngày 01/12/2026)
+Admin Frontend đã hoàn thiện toàn bộ các luồng vận hành từ Xác thực Admin → Thống kê Dashboard → Quản lý User/Store/Product/Moderation/Audit → Danh mục & Giá tham chiếu → Chuyên gia thẩm định → Đơn hàng & Khiếu nại → Rút tiền & Voucher sàn:
 
-- **Auth & Shell:** `/login` và guard Admin dùng session thật (`src/features/auth/adminSession.js`, `src/app/router/ProtectedRoute.jsx`, `src/lib/tokenStorage.js`). Hồ sơ và quyền lấy từ `GET /api/v1/users/me`. Access token lưu theo namespace Admin, refresh token do Backend đặt trong cookie HttpOnly. `AdminLayout` đã Việt hóa toàn bộ menu, breadcrumb và mobile drawer, có gắn `LanguageSwitcher` (`VI`/`EN`) và đã rà khung nhìn `390px` (không tràn ngang).
-- **Quản trị lõi:** `/users` (danh sách, chi tiết, khóa/mở khóa, lịch sử; không bypass Email OTP), `/stores` (chi tiết, chặn/mở chặn), `/products` (bộ lọc, chi tiết, gỡ bài `ACTIVE` chưa giữ chỗ), `/categories` (cây danh mục + CRUD).
-- **Vận hành & Thẩm định:** `/orders` (danh sách, chi tiết, 3 thao tác giao hàng & thu COD), `/appraisers` (danh sách, chi tiết, duyệt/từ chối, đình chỉ/khôi phục theo quyền `APPRAISER_APPROVE`).
-- **Giá tham chiếu (Gói 1):** `/reference-prices` và `/reference-prices/:referencePriceId` nối đủ 5 endpoint `/api/admin/reference-prices` (`GET` phân trang Spring `Page`, `GET /{id}`, `POST`, `PUT /{id}`, `DELETE /{id}` `204`), map tên danh mục từ `getCategoryTree`, khóa read-only `categoryId`/`brand`/`modelName` khi sửa theo đúng hành vi Backend.
-- **Dashboard & Hàng chờ (Gói 2):** `/dashboard` hiển thị số liệu thật gồm cả thẻ **Hồ sơ thẩm định chờ duyệt** (`APPRAISER_APPROVE` → `/appraisers?status=PENDING`), dẫn thẳng `/orders?status=CONFIRMED`, `/orders?status=SHIPPING`, `/disputes?status=PENDING`, `/withdrawals?status=REQUESTED`. Tab `/disputes` và `/withdrawals` đồng bộ URL `?status=`, giữ query khi vào chi tiết/Back và fallback an toàn về `ALL` khi query sai.
-- **Tài liệu & Kiểm thử (Gói 3):** Đã đối chiếu và cập nhật `Moldy-Market-Admin-Frontend/docs/14-BACKEND-INTEGRATION-MATRIX.md` khớp service & controller hiện hành (Users, Stores, Categories, Disputes, Withdrawals, Vouchers, Reference Prices).
-- **Baseline mới nhất:** **91/91 tests (21/21 file) pass**, Prettier, ESLint, `vite build` và `git diff --check` đều xanh. Chrome đã kiểm thử trực tiếp trên `http://127.0.0.1:5174` với API thật: full CRUD Reference Prices (tạo/chi tiết/sửa/xóa + dọn dữ liệu mẫu), 5 thẻ Dashboard + URL sync reload/Back/invalid status, đổi `VI`/`EN`, mobile drawer `390px`, và luồng Orders/Appraisers (0 lỗi console).
+- **Module thực tế (`15` folder dưới `src/features/`):** `analytics` (`AdminAnalyticsSection`, `DailyRevenueChart`), `appraisers`, `auth`, `categories`, `dashboard`, `disputes`, `moderation` (`ProductReportsPage` & `AdminAuditPage`), `orders` (kèm `csvExport.js`), `products`, `profile`, `referencePrices`, `stores`, `users`, `vouchers`, `withdrawals`.
+- **Kiểm thử hiện có:** `30` file test Vitest (`130` tests pass), ESLint 10 sạch, Prettier sạch.
+- **Bảo mật Build (`vite.config.js`):** Dev server ghim cứng cổng `5174` (`strictPort: true`), production build bắt buộc `VITE_API_BASE_URL` phải là `https://` origin và tự tiêm `<meta http-equiv="Content-Security-Policy">`.
 
-## Việc còn mở sau demo (nếu Chu mở rộng tiếp)
+---
 
-- **Backend Reference Prices (chưa sửa trong đợt Admin FE-only):** `ReferencePriceService` hiện chỉ lưu `referencePrice` khi `PUT` và ném `IllegalArgumentException` (trả `500 INTERNAL_SERVER_ERROR` thay vì `404`/`409` khi không tìm thấy hoặc trùng `brand` + `modelName`).
-- **Thống kê doanh thu & ký quỹ toàn sàn:** Cần contract Admin riêng ở Backend (`ANALYTICS_SYSTEM_VIEW` hiện chưa có controller).
-- **Đề xuất UI nhỏ:** Bảng `/reference-prices` (7 cột) có thanh cuộn ngang nhẹ ở `1280px` cho 3 cột cuối — có thể gộp gọn cột `Đơn vị tiền` nếu cần.
+## 2. Hợp đồng Auth & RBAC đang chạy
 
-## Quy ước để khỏi mất thời gian
+1. **Tách cookie Refresh (`src/services/auth/authService.js`):** Mọi request `/api/v1/auth/{login,refresh,logout}` gửi `headers: { 'X-Moldy-Auth': 'admin' }` và `withCredentials: true`, khớp HttpOnly cookie `moldy_admin_refresh` của Backend.
+2. **In-Memory Token & Cross-Tab Sync (`src/lib/tokenStorage.js`):** Access token nằm trong RAM (`moldy-market:admin:session`), dùng `BroadcastChannel` + `navigator.locks` (`withSessionLock`) và tự dọn legacy keys `moldy-market:admin:access-token` / `moldy_admin_auth`.
+3. **Guards (`ProtectedRoute.jsx` & `RequirePermission` trong `AppRoutes.jsx`):**
+   - `ProtectedRoute`: yêu cầu `hasAccessToken` và `isAdmin(profileQuery.data)` (`roles.includes('ADMIN')`); thiếu chuyển về `/login`.
+   - `RequirePermission`: bảo vệ `/users*` & `/stores*` (`USER_STORE_MANAGE`), `/disputes*` (`DISPUTE_ADJUDICATE`), `/withdrawals` (`ADMIN_PORTAL_ACCESS`), `/vouchers` (`VOUCHER_SYSTEM_MANAGE`).
+   - Ngoài ra `AdminLayout.jsx` ẩn/hiện menu theo `ADMIN_PORTAL_ACCESS`, `PRODUCT_MODERATE`, `APPRAISER_APPROVE`, `USER_STORE_MANAGE`, `DISPUTE_ADJUDICATE`, `VOUCHER_SYSTEM_MANAGE`.
 
-- React, Vite, JavaScript, React Router, TanStack Query, Axios, i18next. Service trong `src/services/<module>/` dùng `apiClient` và `unwrap`. URL dùng đường dẫn đầy đủ theo contract vì Backend có cả `/api/v1/...` và `/api/...`.
-- Phân trang theo contract từng API. Appraisers và Reference Prices nhận `page` từ 1, trả Spring `Page.number` từ 0. Orders và Users trả `PagedResponse.page` từ 1. Khóa cache cho dữ liệu Admin theo tài khoản, truyền `AbortSignal` cho GET và làm mới chi tiết/danh sách sau thao tác thành công. Backend quyết định quyền và trạng thái cuối.
-- Dev Admin ở `http://127.0.0.1:5174`, proxy `/api` tới Backend local `http://localhost:8080`. Khi cần bật Admin, chạy `npm run dev -- --host 127.0.0.1 --port 5174 --strictPort`. Giữ cấu hình `.env.local` của Chu.
-- Format file đã sửa với Prettier, rồi chạy `npm run lint`, `npm test -- --maxWorkers=2`, `npm run build` và `git diff --check`. Dùng Chrome kiểm tra phần vừa thay đổi với API thật.
+---
+
+## 3. Lưu ý tích hợp cần biết
+
+- **`uploadWithdrawalProof` (`src/services/files/fileUploadService.js`):** Code UI gửi `purpose: 'WITHDRAWAL_PROOF'` tới `/api/v1/files/presigned-url`, trong khi enum `FilePurpose` hiện tại của Backend `d262df2` chỉ liệt kê `PRODUCT_IMAGE`, `APPRAISAL_EVIDENCE`, `APPRAISAL_REPORT`, `DISPUTE_EVIDENCE`, `USER_AVATAR`, `ORDER_DOCUMENT`. Hàm `uploadAvatarImage` dùng `USER_AVATAR` khớp Backend.
+- **`src/constants/navigation.js`:** File cũ chứa `ADMIN_NAV_ITEMS` (4 mục v0.1); menu thực tế của ứng dụng hiện khai báo trong `NAV_GROUPS` bên trong `src/app/layouts/AdminLayout.jsx`.
+- **CSV Export (`src/lib/csvExport.js`):** Xuất CSV ở Client (không gọi endpoint backend) với BOM UTF-8, CRLF, format giờ `Asia/Ho_Chi_Minh` và thoát ký tự đầu `=`, `+`, `-`, `@` chống formula injection Excel.

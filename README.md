@@ -1,56 +1,35 @@
-# Moldy Market — Admin Frontend (`Moldy-Market-Admin-Frontend`)
+# Moldy Market — Admin Frontend
 
-Ứng dụng web quản trị độc lập dành cho **Quản trị viên (`ADMIN`)** của nền tảng **Moldy Market**.
+> **Trạng thái:** Đã triển khai hoàn chỉnh · **Cập nhật:** `2026-12-08` (`main` `b7b897f`, đồng bộ Backend `d262df2`)
 
-## Tech Stack
+Cổng quản trị nội bộ tách riêng cho quản trị viên (`ROLE_ADMIN`) vận hành sàn thương mại điện tử **Moldy Market**. Tách hoàn toàn khỏi bundle người dùng (`Moldy-Market-User-Frontend`) và yêu cầu quyền hạn tách biệt qua header `X-Moldy-Auth: admin` + cookie `moldy_admin_refresh`.
 
-- **Runtime & Build:** Node 22 (`.nvmrc`), Vite 8, React 19, JavaScript (ESM + JSDoc, no TypeScript)
-- **Routing & State:** React Router v7 (`BrowserRouter` and protected Admin routes), TanStack Query v5, Zustand v5 (`sidebarStore` UI state only)
-- **Forms & Validation:** `react-hook-form` + Zod v4 + `@hookform/resolvers`
-- **Styling & UI:** Tailwind CSS v4 (`@layer components` semantic classes & design tokens in `src/index.css`), shadcn/ui (`radix-nova`), `lucide-react`
-- **i18n:** `i18next` (`vi` default, `en` mirrored, namespace `common`)
-- **Testing & Quality:** Vitest + React Testing Library, ESLint 10, Prettier
+## Ngăn xếp công nghệ
 
-## Scripts
+- **Build & Runtime:** Vite `8.3.5` (cổng dev `5174`, `strictPort: true`), React `19.3.1` (JavaScript + JSDoc), Node `>=22.12.0`
+- **Styling & UI:** Tailwind CSS v4 (`@tailwindcss/vite`, graphite ledger theme `#f5f5f6` / `#171717`), `shadcn/ui` (`radix-ui`), `lucide-react`, `@fontsource/be-vietnam-pro`, `@fontsource-variable/playfair-display`
+- **Data, State & Form:** TanStack Query v5 (`@tanstack/react-query`), React Router v7, Zustand v5 (`sidebarStore`), React Hook Form v7 + Zod v4, `i18next` (`vi`/`en`)
+- **Kiểm thử & Chất lượng:** Vitest `5.1.0` (`30` file test / `130` tests), ESLint 10 (flat config, chặn native dialogs), Prettier `3.9.10`
 
-```bash
-npm ci
-npm run dev -- --host 127.0.0.1 --port 5174 --strictPort
-npm run format        # Prettier write
-npm run format:check  # Prettier verify
-npm run lint          # ESLint
-npm run test          # Vitest
-npm run build         # Production Vite build
+## Chức năng đã triển khai (`15` feature folders)
+
+- **Auth & Profile:** `/login` (`LoginPage`, kiểm tra `roles.includes('ADMIN')`), `/profile` (sửa thông tin, avatar `USER_AVATAR`, đổi mật khẩu).
+- **Dashboard & Analytics:** `/dashboard` (`AdminAnalyticsSection` + `DailyRevenueChart` tương tác SVG theo ngày).
+- **Người dùng & Gian hàng:** `/users`, `/users/:userId` (khóa có thời hạn hoặc vĩnh viễn + lý do + lịch sử trạng thái + menu con lọc theo role), `/stores`, `/stores/:storeId` (khóa/mở gian hàng).
+- **Sản phẩm, Kiểm duyệt & Nhật ký:** `/products`, `/products/:productId`, `/product-reports` (xử lý báo cáo tin đăng), `/audit` (`AdminAuditPage` trong `features/moderation`).
+- **Danh mục, Giá tham chiếu & Chuyên gia:** `/categories` (cây 2 tầng chỉnh sửa inline kèm guard điều hướng), `/reference-prices`, `/reference-prices/:referencePriceId`, `/appraisers`, `/appraisers/:appraiserId` (duyệt/từ chối/đình chỉ/khôi phục).
+- **Đơn hàng, Khiếu nại & Tài chính:** `/orders`, `/orders/:orderId` (xác nhận giao hàng / thu COD / **Xuất CSV UTF-8 BOM chống formula injection**), `/disputes`, `/disputes/:disputeId`, `/withdrawals` (`/finance` tự chuyển hướng về `/withdrawals`), `/vouchers` (tạo & quản lý voucher sàn `PLATFORM`).
+
+## Cài đặt và lệnh kiểm tra
+
+```powershell
+nvm use          # Node 22
+npm install
+Copy-Item .env.example .env.local
+npm run dev      # http://localhost:5174 (proxy /api -> http://localhost:8080)
+npm run test     # Vitest (30 files / 130 tests)
+npm run lint     # ESLint 10
+npm run format:check
 ```
 
-## Chạy User và Admin đồng thời
-
-- Mở User Frontend tại `http://localhost:5173` và Admin Frontend tại `http://127.0.0.1:5174` để hai ứng dụng có cookie riêng.
-- Hai app dùng Vite proxy cho `/api`. Trong cấu hình dev, để trống `VITE_API_BASE_URL` và dùng `API_PROXY_TARGET` nếu Backend chạy ở địa chỉ khác mặc định `http://localhost:8080`.
-- Cấu hình Backend dev với `CORS_ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5174` để chấp nhận request từ cả hai origin.
-
-## Implemented Scope
-
-- **App Shell & Infra:** `AppProviders`, `queryClient`, `AdminLayout`, `src/lib/tokenStorage.js` (`moldy-market:admin:access-token`), `src/services/api/{ApiError,unwrap,client,apiErrorMessage}.js`, shared `common/` & `feedback/` components, `@layer components` CSS in `src/index.css`.
-- **Admin Auth:** `/login` checks `GET /api/v1/users/me` for `ADMIN`. Refresh and logout use the Backend's HttpOnly cookie.
-- **Group 2 Modules (Implemented & Tested):**
-  - **Disputes** (`/disputes`, `/disputes/:disputeId`): list, detail, evidence gallery, approve/reject review form.
-  - **Withdrawals** (`/withdrawals`): queue, process/complete/reject action dialogs with validation.
-  - **Platform Vouchers** (`/vouchers`): create platform voucher form + table.
-- **Operations:** Users, stores, product moderation, categories, orders, appraiser profiles, and Dashboard counters.
-
-## Documentation & Agent Onboarding
-
-- Agent rules & reading map: [`admin/AGENTS.md`](./admin/AGENTS.md) and `admin/.agents/skills/`
-- Current Admin handoff: [CODEX_HANDOFF.md](./CODEX_HANDOFF.md)
-- Earlier Admin handoff brief: [`Moldy-Market-Admin-Frontend/docs/HANDOFF-ADMIN-FRONTEND.md`](./Moldy-Market-Admin-Frontend/docs/HANDOFF-ADMIN-FRONTEND.md)
-- Routes & pages catalog: [`Moldy-Market-Admin-Frontend/docs/04-ROUTING-AND-PAGES.md`](./Moldy-Market-Admin-Frontend/docs/04-ROUTING-AND-PAGES.md)
-- Master 3-repo Codex onboarding doc: `CODEX_HANDOFF.md` in Backend repository (`Moldy-Market`).
-
-## Xác nhận thao tác
-
-- **Hoàn tác** dùng cho thao tác nhẹ có cách phục hồi thực tế. Thực hiện ngay rồi gọi `undoable({ message, onUndo, duration: 6000 })` từ `useToast()`. Nếu API có thao tác ngược, dùng API đó và lấy lại trạng thái mới.
-- **Xác nhận tại chỗ** phù hợp khi tác động nhỏ và đối tượng đã rõ trên dòng đang thao tác. Cho phép hủy, hết hạn xác nhận và chặn gửi lặp.
-- **ConfirmDialog** dùng cho thao tác cần đọc hậu quả hoặc ảnh hưởng người khác. Gọi `await confirm(options)` từ `useConfirm()`, đặt tên đối tượng trong `targetLabel` và thực hiện mutation trong `onConfirm` để hiện lỗi ngay trong hộp. Khi hủy trả `false`, khi đồng ý trả `true` hoặc `{ reason }` nếu cần lý do.
-- Thao tác thu hồi quyền hoặc không thể phục hồi nên có xác nhận bổ sung. Dùng `requireReason` khi API nhận lý do, hoặc `requireTypedText` cho bước gõ lại. Xác thực lại bằng mật khẩu hoặc OTP cần luồng Backend dành riêng cho hành động đó.
-- Viết nội dung qua i18n. `npm run build` chạy ESLint trước khi build để chặn hộp thoại trình duyệt.
+Tài liệu chi tiết xem tại [`CODEX_HANDOFF.md`](./CODEX_HANDOFF.md) và [`Moldy-Market-Admin-Frontend/docs/01-PROJECT-OVERVIEW.md`](./Moldy-Market-Admin-Frontend/docs/01-PROJECT-OVERVIEW.md).
