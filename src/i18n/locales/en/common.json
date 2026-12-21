@@ -141,7 +141,8 @@
     "users": "Users",
     "orders": "Orders",
     "appraisers": "Appraisers",
-    "referencePrices": "Reference prices"
+    "referencePrices": "Reference prices",
+    "settlements": "Settlements"
   },
   "dashboard": {
     "title": "Admin workspace",
@@ -359,7 +360,14 @@
       "fail": {
         "title": "Mark withdrawal #{{id}} as failed?",
         "description": "Record payout failure of {{amount}} for {{holder}} ({{bank}}) and return funds to available balance."
-      }
+      },
+      "evidenceLabel": "Transfer evidence",
+      "evidenceHint": "JPG, PNG, WebP (max 5 MB) or PDF (max 20 MB). Up to 5 files.",
+      "evidenceRequired": "Please upload at least one transfer evidence file.",
+      "evidenceMaxFiles": "You can upload up to 5 evidence files.",
+      "selectedEvidence": "Selected files",
+      "noteLabel": "Note (optional)",
+      "notePlaceholder": "Add a note about this bank transfer..."
     },
     "success": {
       "approve": "Withdrawal #{{id}} moved to processing.",
@@ -378,6 +386,61 @@
       "rejectionReason": "Rejection / failure reason",
       "requestedAt": "Requested at",
       "processedAt": "Processed at"
+    }
+  },
+  "settlements": {
+    "title": "Seller settlements",
+    "subtitle": "Review seller bank details and record completed bank transfers.",
+    "loadError": "Could not load settlement details",
+    "emptyTitle": "No pending settlements",
+    "emptyDescription": "There are no settlements awaiting bank transfer.",
+    "columns": {
+      "order": "Order",
+      "seller": "Seller",
+      "amount": "Payout amount",
+      "bank": "Bank",
+      "requestedAt": "Requested at",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "states": {
+      "PENDING_BANK_TRANSFER": "Pending bank transfer"
+    },
+    "detail": {
+      "title": "Settlement details",
+      "backToList": "Back to settlements",
+      "loadError": "Could not load settlement details",
+      "infoTitle": "Settlement information",
+      "orderId": "Order ID",
+      "orderCode": "Order code",
+      "sellerId": "Seller ID",
+      "state": "Settlement status",
+      "buyerPaidAmount": "Buyer paid amount",
+      "sellerPayoutAmount": "Seller payout amount",
+      "requestedAt": "Settlement requested at",
+      "returnDeadline": "Return deadline",
+      "settledAt": "Settled at",
+      "bankInfoTitle": "Seller bank account",
+      "bankName": "Bank name",
+      "accountNumber": "Account number",
+      "accountHolder": "Account holder",
+      "evidenceTitle": "Transfer evidence",
+      "noEvidence": "No transfer evidence has been submitted.",
+      "fileUnavailable": "File unavailable",
+      "evidenceImage": "Transfer evidence image",
+      "completeTitle": "Complete bank transfer",
+      "completedTitle": "Settlement processing",
+      "notPending": "This settlement is no longer awaiting bank transfer.",
+      "evidenceFiles": "Transfer evidence files",
+      "fileHint": "Upload 1–5 JPG, PNG, WebP, or PDF files.",
+      "maxFiles": "You can upload a maximum of 5 files.",
+      "fileRequired": "Please upload at least one evidence file.",
+      "note": "Transfer note",
+      "notePlaceholder": "Enter the bank transfer reference or additional information...",
+      "noteTooLong": "The note cannot exceed 255 characters.",
+      "submitting": "Uploading and submitting...",
+      "completeButton": "Confirm bank transfer completed",
+      "completeSuccess": "Bank transfer completion recorded successfully."
     }
   },
   "vouchers": {

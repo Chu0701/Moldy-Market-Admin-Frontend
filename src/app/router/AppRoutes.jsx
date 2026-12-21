@@ -25,6 +25,8 @@ import { AdminUserDetailPage } from '@/features/users/pages/AdminUserDetailPage'
 import { AdminUsersPage } from '@/features/users/pages/AdminUsersPage'
 import { AdminVouchersPage } from '@/features/vouchers/pages/AdminVouchersPage'
 import { AdminWithdrawalsPage } from '@/features/withdrawals/pages/AdminWithdrawalsPage'
+import { AdminSettlementsPage } from '@/features/settlement/pages/AdminSettlementsPage'
+import { AdminSettlementDetailPage } from '@/features/settlement/pages/AdminSettlementDetailPage'
 import ProfilePage from '@/features/profile/pages/ProfilePage'
 
 function RequirePermission({ permission }) {
@@ -73,6 +75,11 @@ export default function AppRoutes() {
           </Route>
           <Route element={<RequirePermission permission="ADMIN_PORTAL_ACCESS" />}>
             <Route path="/withdrawals" element={<AdminWithdrawalsPage />} />
+            <Route path="/settlements" element={<AdminSettlementsPage />} />
+            <Route
+              path="/settlements/:orderId"
+              element={<AdminSettlementDetailPage />}
+            />
           </Route>
           <Route element={<RequirePermission permission="VOUCHER_SYSTEM_MANAGE" />}>
             <Route path="/vouchers" element={<AdminVouchersPage />} />

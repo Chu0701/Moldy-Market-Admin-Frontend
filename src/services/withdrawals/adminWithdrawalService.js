@@ -38,13 +38,21 @@ export async function approveWithdrawal(withdrawalId) {
 
 /**
  * Transitions PROCESSING -> COMPLETED.
+ * Backend requires transfer evidence before completing a withdrawal.
+ *
  * @param {number} withdrawalId
+ * @param {{ fileIds: string[], note?: string }} payload
  * @returns {Promise<WithdrawalResponse>}
  */
-export async function completeWithdrawal(withdrawalId) {
+export async function completeWithdrawal(withdrawalId, { fileIds, note }) {
   const response = await apiClient.patch(
     `/api/v1/withdrawals/${encodeURIComponent(withdrawalId)}/complete`,
+    {
+      fileIds,
+      note: note?.trim() || undefined,
+    },
   )
+
   return unwrap(response)
 }
 

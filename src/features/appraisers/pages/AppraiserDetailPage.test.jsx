@@ -95,7 +95,9 @@ it('opens detail from the list with profile data and reads status by Profile ID'
 it('supports direct URL reload with status actions and unavailable profile fields', async () => {
   const { statusRead, unknownDetailRead } = installAdapter()
   renderWithProviders(<AppRoutes />, { route })
-  expect(await screen.findByRole('heading', { name: 'Chi tiết chuyên gia thẩm định' })).toBeInTheDocument()
+  expect(
+    await screen.findByRole('heading', { name: 'Chi tiết chuyên gia thẩm định' }),
+  ).toBeInTheDocument()
   expect(screen.getAllByText('Chưa có dữ liệu').length).toBeGreaterThan(0)
   expect(await screen.findByRole('button', { name: 'Duyệt hồ sơ' })).toBeEnabled()
   expect(statusRead).toHaveBeenCalledTimes(1)

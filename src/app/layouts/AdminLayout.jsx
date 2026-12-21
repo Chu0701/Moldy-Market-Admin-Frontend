@@ -22,6 +22,7 @@ import {
   ChevronDown,
   Flag,
   History,
+  Landmark
 } from 'lucide-react'
 
 import { LanguageSwitcher } from '@/components/common/LanguageSwitcher'
@@ -116,7 +117,18 @@ const NAV_GROUPS = [
         badgeKey: 'withdrawals',
         badgeTone: 'urgent',
       },
-      { titleKey: 'nav.vouchers', href: '/vouchers', icon: TicketPercent, permission: 'VOUCHER_SYSTEM_MANAGE' },
+      {
+        titleKey: 'nav.settlements',
+        href: '/settlements',
+        permission: 'ADMIN_PORTAL_ACCESS',
+        icon: Landmark,
+      },
+      {
+        titleKey: 'nav.vouchers',
+        href: '/vouchers',
+        icon: TicketPercent,
+        permission: 'VOUCHER_SYSTEM_MANAGE',
+      },
     ],
   },
 ]

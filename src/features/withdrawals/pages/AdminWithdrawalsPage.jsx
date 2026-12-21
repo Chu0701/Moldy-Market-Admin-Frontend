@@ -86,16 +86,34 @@ export function AdminWithdrawalsPage() {
     setPendingAction(payload)
   }
 
-  async function handleConfirmAction(reason) {
+  async function handleConfirmAction(payload) {
     if (!pendingAction) return
-    await actionMutation.mutateAsync({
+
+    const actionParams = {
       action: pendingAction.action,
       withdrawalId: pendingAction.withdrawal.id,
-      reason,
-    })
+    }
+
+    if (pendingAction.action === 'complete') {
+      actionParams.fileIds = payload?.fileIds ?? []
+      actionParams.note = payload?.note ?? ''
+    }
+
+    if (
+      pendingAction.action === 'reject' ||
+      pendingAction.action === 'fail'
+    ) {
+      actionParams.reason = payload ?? ''
+    }
+
+    await actionMutation.mutateAsync(actionParams)
+
     setSuccessMessage(
-      t(`withdrawals.success.${pendingAction.action}`, { id: pendingAction.withdrawal.id }),
+      t(`withdrawals.success.${pendingAction.action}`, {
+        id: pendingAction.withdrawal.id,
+      }),
     )
+
     setPendingAction(null)
   }
 

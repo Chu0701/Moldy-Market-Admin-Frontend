@@ -29,25 +29,41 @@ export function useWithdrawalAction() {
      * @param {{
      *   action: 'approve' | 'complete' | 'reject' | 'fail',
      *   withdrawalId: number,
-     *   reason?: string
+     *   reason?: string,
+     *   fileIds?: string[],
+     *   note?: string
      * }} params
      */
-    mutationFn: ({ action, withdrawalId, reason }) => {
+    mutationFn: ({ action, withdrawalId, reason, fileIds, note }) => {
       switch (action) {
         case 'approve':
           return approveWithdrawal(withdrawalId)
+
         case 'complete':
-          return completeWithdrawal(withdrawalId)
+          return completeWithdrawal(withdrawalId, {
+            fileIds: fileIds ?? [],
+            note,
+          })
+
         case 'reject':
-          return rejectWithdrawal(withdrawalId, { reason: reason ?? '' })
+          return rejectWithdrawal(withdrawalId, {
+            reason: reason ?? '',
+          })
+
         case 'fail':
-          return failWithdrawal(withdrawalId, { reason: reason ?? '' })
+          return failWithdrawal(withdrawalId, {
+            reason: reason ?? '',
+          })
+
         default:
           throw new Error(`Unsupported withdrawal action: ${action}`)
       }
     },
+
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: adminWithdrawalKeys.list() })
+      queryClient.invalidateQueries({
+        queryKey: adminWithdrawalKeys.list(),
+      })
     },
   })
 }

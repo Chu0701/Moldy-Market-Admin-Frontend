@@ -141,7 +141,8 @@
     "users": "Người dùng",
     "orders": "Đơn hàng",
     "appraisers": "Chuyên gia thẩm định",
-    "referencePrices": "Giá tham chiếu"
+    "referencePrices": "Giá tham chiếu",
+    "settlements": "Thanh toán người bán"
   },
   "dashboard": {
     "title": "Khu vực quản trị",
@@ -359,7 +360,14 @@
       "fail": {
         "title": "Đánh dấu thất bại yêu cầu #{{id}}?",
         "description": "Ghi nhận giao dịch chuyển {{amount}} tới {{holder}} ({{bank}}) thất bại và hoàn lại tiền về ví người dùng."
-      }
+      },
+      "evidenceLabel": "Minh chứng chuyển khoản",
+      "evidenceHint": "JPG, PNG, WebP (tối đa 5 MB) hoặc PDF (tối đa 20 MB). Tối đa 5 tệp.",
+      "evidenceRequired": "Vui lòng tải lên ít nhất một tệp minh chứng chuyển khoản.",
+      "evidenceMaxFiles": "Bạn chỉ có thể tải lên tối đa 5 tệp minh chứng.",
+      "selectedEvidence": "Các tệp đã chọn",
+      "noteLabel": "Ghi chú (không bắt buộc)",
+      "notePlaceholder": "Nhập ghi chú về giao dịch chuyển khoản..."
     },
     "success": {
       "approve": "Đã duyệt yêu cầu rút tiền #{{id}} sang trạng thái đang xử lý.",
@@ -378,6 +386,61 @@
       "rejectionReason": "Lý do từ chối / thất bại",
       "requestedAt": "Thời điểm yêu cầu",
       "processedAt": "Thời điểm xử lý"
+    }
+  },
+  "settlements": {
+    "title": "Thanh toán cho người bán",
+    "subtitle": "Kiểm tra thông tin ngân hàng và ghi nhận các giao dịch chuyển khoản cho người bán.",
+    "loadError": "Không tải được thông tin thanh toán",
+    "emptyTitle": "Không có khoản thanh toán đang chờ",
+    "emptyDescription": "Hiện không có khoản thanh toán nào đang chờ chuyển khoản.",
+    "columns": {
+      "order": "Đơn hàng",
+      "seller": "Người bán",
+      "amount": "Số tiền thanh toán",
+      "bank": "Ngân hàng",
+      "requestedAt": "Thời điểm yêu cầu",
+      "status": "Trạng thái",
+      "actions": "Thao tác"
+    },
+    "states": {
+      "PENDING_BANK_TRANSFER": "Chờ chuyển khoản"
+    },
+    "detail": {
+      "title": "Chi tiết thanh toán",
+      "backToList": "Quay lại danh sách thanh toán",
+      "loadError": "Không tải được chi tiết thanh toán",
+      "infoTitle": "Thông tin thanh toán",
+      "orderId": "Mã đơn hàng",
+      "orderCode": "Mã đơn",
+      "sellerId": "Mã người bán",
+      "state": "Trạng thái thanh toán",
+      "buyerPaidAmount": "Số tiền người mua đã thanh toán",
+      "sellerPayoutAmount": "Số tiền người bán nhận",
+      "requestedAt": "Thời điểm yêu cầu thanh toán",
+      "returnDeadline": "Hạn hoàn trả",
+      "settledAt": "Thời điểm hoàn tất thanh toán",
+      "bankInfoTitle": "Tài khoản ngân hàng người bán",
+      "bankName": "Tên ngân hàng",
+      "accountNumber": "Số tài khoản",
+      "accountHolder": "Chủ tài khoản",
+      "evidenceTitle": "Bằng chứng chuyển khoản",
+      "noEvidence": "Chưa có bằng chứng chuyển khoản.",
+      "fileUnavailable": "Không thể tải tệp",
+      "evidenceImage": "Hình ảnh bằng chứng chuyển khoản",
+      "completeTitle": "Hoàn tất chuyển khoản",
+      "completedTitle": "Trạng thái thanh toán",
+      "notPending": "Khoản thanh toán này không còn ở trạng thái chờ chuyển khoản.",
+      "evidenceFiles": "Tệp bằng chứng chuyển khoản",
+      "fileHint": "Tải lên từ 1–5 tệp JPG, PNG, WebP hoặc PDF.",
+      "maxFiles": "Bạn chỉ có thể tải lên tối đa 5 tệp.",
+      "fileRequired": "Vui lòng tải lên ít nhất một tệp bằng chứng.",
+      "note": "Ghi chú chuyển khoản",
+      "notePlaceholder": "Nhập mã giao dịch ngân hàng hoặc thông tin bổ sung...",
+      "noteTooLong": "Ghi chú không được vượt quá 255 ký tự.",
+      "submitting": "Đang tải tệp và gửi yêu cầu...",
+      "completeButton": "Xác nhận đã chuyển khoản",
+      "completeSuccess": "Đã ghi nhận hoàn tất chuyển khoản thành công."
     }
   },
   "vouchers": {

@@ -39,9 +39,9 @@ function isHttpsUrl(value) {
  * @param {File} file
  * @returns {Promise<{ fileId: string }>}
  */
-export async function uploadWithdrawalProof(file) {
+export async function uploadTransferEvidence(file) {
   validateProofFile(file)
-  return uploadValidatedFile(file, 'WITHDRAWAL_PROOF')
+  return uploadValidatedFile(file, 'TRANSFER_EVIDENCE')
 }
 
 /** Kiểm tra ảnh đại diện: chỉ JPG/PNG/WebP ≤ 5 MB. */
