@@ -11,21 +11,20 @@ import { Button } from '@/components/ui/button'
 import { AppraiserActions } from '@/features/appraisers/components/AppraiserActions'
 import { formatDateTime } from '@/lib/formatters'
 import { getApiErrorMessage } from '@/services/api/apiErrorMessage'
-import { getAdminAppraiserStatus } from '@/services/appraisers/adminAppraiserService'
+import { getAdminAppraiserDetail } from '@/services/appraisers/adminAppraiserService'
 
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 
 export default function AppraiserDetailPage() {
   const { t, i18n } = useTranslation()
   const { appraiserId = '' } = useParams()
-  const { search, state } = useLocation()
+  const { search } = useLocation()
   const viewer = useOutletContext()
   const canView = viewer?.permissions?.includes('APPRAISER_APPROVE') === true
   const validId = UUID.test(appraiserId)
-  const profile = state?.appraiser?.id === appraiserId ? state.appraiser : null
-  const statusQuery = useQuery({
+  const detailQuery = useQuery({
     queryKey: ['admin', 'appraisers', viewer?.id, 'detail', appraiserId],
-    queryFn: ({ signal }) => getAdminAppraiserStatus(appraiserId, { signal }),
+    queryFn: ({ signal }) => getAdminAppraiserDetail(appraiserId, { signal }),
     enabled: canView && validId,
   })
   const back = (
@@ -34,8 +33,8 @@ export default function AppraiserDetailPage() {
     </Button>
   )
 
-  if (!canView || statusQuery.error?.status === 403) return <ForbiddenState />
-  if (!validId || statusQuery.error?.status === 404) {
+  if (!canView || detailQuery.error?.status === 403) return <ForbiddenState />
+  if (!validId || detailQuery.error?.status === 404) {
     return (
       <EmptyState
         title={t('adminAppraisers.detail.notFound')}
@@ -44,25 +43,20 @@ export default function AppraiserDetailPage() {
       />
     )
   }
-  if (statusQuery.isPending) return <RouteLoading />
-  if (statusQuery.isError) {
+  if (detailQuery.isPending) return <RouteLoading />
+  if (detailQuery.isError) {
     return (
       <ErrorState
         title={t('adminAppraisers.detail.loadError')}
-        description={getApiErrorMessage(statusQuery.error, t)}
-        onRetry={() => void statusQuery.refetch()}
-        isRetrying={statusQuery.isFetching}
+        description={getApiErrorMessage(detailQuery.error, t)}
+        onRetry={() => void detailQuery.refetch()}
+        isRetrying={detailQuery.isFetching}
       />
     )
   }
 
-  const status = statusQuery.data
-  const appraiser = {
-    ...profile,
-    id: status?.id ?? appraiserId,
-    status: status?.status,
-    verificationLevel: status?.verificationLevel,
-  }
+  const { profile, rejectionReason, suspensionReason, suspensionUntil } = detailQuery.data
+  const appraiser = profile
   const unavailable = t('adminAppraisers.detail.unavailable')
   const fields = [
     [
@@ -95,14 +89,14 @@ export default function AppraiserDetailPage() {
     ],
   ]
 
-  if (status?.rejectionReason) fields.push(['detail.rejectionReason', status.rejectionReason])
-  if (status?.status === 'SUSPENDED') {
+  if (rejectionReason) fields.push(['detail.rejectionReason', rejectionReason])
+  if (profile.status === 'SUSPENDED') {
     fields.push(
-      ['detail.suspensionReason', status.suspensionReason || unavailable],
+      ['detail.suspensionReason', suspensionReason || unavailable],
       [
         'detail.until',
-        status.suspensionUntil
-          ? formatDateTime(status.suspensionUntil, i18n.language)
+        suspensionUntil
+          ? formatDateTime(suspensionUntil, i18n.language)
           : t('adminAppraisers.detail.indefinite'),
       ],
     )
@@ -121,7 +115,7 @@ export default function AppraiserDetailPage() {
           key={viewer.id + ':' + appraiser.id}
           appraiser={appraiser}
           adminId={viewer.id}
-          refreshing={statusQuery.isFetching}
+          refreshing={detailQuery.isFetching}
         />
       </div>
 

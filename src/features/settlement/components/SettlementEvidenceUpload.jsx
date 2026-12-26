@@ -1,21 +1,18 @@
-
 import { useState } from 'react'
 import { FilePlus2, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
+import { InvalidAccountDialog } from './InvalidAccountDialog'
 import { validateProofFile } from '@/services/files/fileUploadService'
 import { getApiErrorMessage } from '@/services/api/apiErrorMessage'
 
-export function SettlementEvidenceUpload({
-  onSubmit,
-  isSubmitting,
-  submitError,
-}) {
+export function SettlementEvidenceUpload({ storeSettlement, onSubmit, isSubmitting, submitError }) {
   const { t } = useTranslation()
   const [files, setFiles] = useState([])
   const [note, setNote] = useState('')
   const [validationError, setValidationError] = useState('')
+  const [reviewing, setReviewing] = useState(false)
 
   function handleSelectFiles(event) {
     const selected = Array.from(event.target.files ?? [])
@@ -37,9 +34,7 @@ export function SettlementEvidenceUpload({
       setFiles(nextFiles)
       setValidationError('')
     } catch (error) {
-      setValidationError(
-        error.message || getApiErrorMessage(error, t),
-      )
+      setValidationError(error.message || getApiErrorMessage(error, t))
     }
   }
 
@@ -67,11 +62,9 @@ export function SettlementEvidenceUpload({
 
   return (
     <section className="admin-card">
-      <h2 className="admin-card-title">
-        {t('settlements.detail.completeTitle')}
-      </h2>
+      <h2 className="admin-card-title">{t('settlements.detail.completeTitle')}</h2>
 
-      <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+      <form onSubmit={handleSubmit} className="mt-4 space-y-4" hidden={reviewing}>
         <div>
           <label className="mb-2 block text-sm font-medium">
             {t('settlements.detail.evidenceFiles')}
@@ -86,9 +79,7 @@ export function SettlementEvidenceUpload({
             className="kn-input w-full"
           />
 
-          <p className="mt-1 text-xs text-muted-foreground">
-            {t('settlements.detail.fileHint')}
-          </p>
+          <p className="mt-1 text-xs text-muted-foreground">{t('settlements.detail.fileHint')}</p>
         </div>
 
         {files.length > 0 && (
@@ -98,9 +89,7 @@ export function SettlementEvidenceUpload({
                 key={`${file.name}-${file.lastModified}-${index}`}
                 className="flex items-center justify-between gap-3 rounded-md border border-border p-2"
               >
-                <span className="min-w-0 break-all text-sm">
-                  {file.name}
-                </span>
+                <span className="min-w-0 break-all text-sm">{file.name}</span>
 
                 <button
                   type="button"
@@ -116,10 +105,7 @@ export function SettlementEvidenceUpload({
         )}
 
         <div>
-          <label
-            htmlFor="settlement-note"
-            className="mb-2 block text-sm font-medium"
-          >
+          <label htmlFor="settlement-note" className="mb-2 block text-sm font-medium">
             {t('settlements.detail.note')}
           </label>
 
@@ -134,9 +120,7 @@ export function SettlementEvidenceUpload({
             className="kn-input w-full"
           />
 
-          <p className="mt-1 text-right text-xs text-muted-foreground">
-            {note.length}/255
-          </p>
+          <p className="mt-1 text-right text-xs text-muted-foreground">{note.length}/255</p>
         </div>
 
         {(validationError || submitError) && (
@@ -145,16 +129,30 @@ export function SettlementEvidenceUpload({
           </div>
         )}
 
-        <Button
-          type="submit"
-          disabled={isSubmitting || files.length === 0}
-        >
+        <Button type="submit" disabled={isSubmitting || files.length === 0}>
           <FilePlus2 aria-hidden="true" className="size-4" />
           {isSubmitting
             ? t('settlements.detail.submitting')
             : t('settlements.detail.completeButton')}
         </Button>
       </form>
+      {storeSettlement &&
+        !files.length &&
+        !note.trim() &&
+        !submitError &&
+        !isSubmitting &&
+        (reviewing ? (
+          <InvalidAccountDialog settlement={storeSettlement} onClose={() => setReviewing(false)} />
+        ) : (
+          <Button
+            type="button"
+            className="mt-4"
+            variant="outline"
+            onClick={() => setReviewing(true)}
+          >
+            {t('invalidAccount.action')}
+          </Button>
+        ))}
     </section>
   )
 }

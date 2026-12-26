@@ -1,4 +1,25 @@
 {
+  "invalidAccount": {
+    "check": "Check the bank, account number and recipient name. Interbank transfers are allowed. Only flag invalid details after verifying no transfer was sent.",
+    "action": "Invalid bank account",
+    "warning": "Order {{code}} will be settled by crediting {{amount}} to the wallet of store owner {{holder}}. This closes the bank transfer request. If a transfer was sent or is pending, stop and reconcile it first.",
+    "reason": "Reason shown to the store owner (5–255 characters, omit account numbers)",
+    "attestation": "I checked the bank records and confirm that no transfer was sent or is pending.",
+    "confirm": "Credit the store owner’s wallet",
+    "paidToWallet": "Credited to the store owner’s wallet",
+    "result": "{{amount}} was credited. Do not send a bank transfer for this order.",
+    "error": "The outcome is uncertain. Reload the details and check the wallet transaction before continuing."
+  },
+  "transferClaim": {
+    "claim": "Claim transfer",
+    "open": "View transfer",
+    "busy": "Already assigned. Do not transfer funds.",
+    "warning": "Check the recipient and bank history first. If funds have already been sent, only attach evidence. Never resend after an upload error.",
+    "failed": "Could not verify the transfer assignment. Refresh before continuing.",
+    "ref": "Reference",
+    "close": "Close",
+    "deadline": "Seller confirmation deadline"
+  },
   "confirmation": {
     "discardVoucher": {
       "title": "Discard voucher draft?",
@@ -60,6 +81,9 @@
         "APPRAISER_REJECT": "Reject appraiser",
         "APPRAISER_SUSPEND": "Suspend appraiser",
         "APPRAISER_RESUME": "Reinstate appraiser",
+        "ORDER_ADMIN_CANCEL": "Administrative cancellation",
+        "PAYMENT_TX_REFUND": "Refund bank transaction",
+        "WITHDRAWAL_ACCOUNT_VIEW": "View withdrawal account",
         "ORDER_COD_COLLECT": "Confirm COD collected",
         "PRODUCT_REPORT_REMOVE": "Resolve report with removal",
         "PRODUCT_REPORT_DISMISS": "Dismiss report"
@@ -404,6 +428,8 @@
       "actions": "Actions"
     },
     "states": {
+      "BANK_TRANSFER_COMPLETED": "Bank transfer completed",
+      "BANK_ACCOUNT_INVALID": "Invalid account · Wallet credited",
       "PENDING_BANK_TRANSFER": "Pending bank transfer"
     },
     "detail": {
@@ -822,6 +848,42 @@
     "lockUntilAuto": "Auto-unlocks at {{time}}",
     "lockPermanent": "Permanent lock"
   },
+  "reconcile": {
+    "title": "Payment reconciliation",
+    "subtitle": "Check incoming transfers before issuing a wallet refund.",
+    "cancelOrder": "Cancel COD order",
+    "refundOrder": "Cancel and refund",
+    "paidWarning": "Refund {{amount}} for order {{code}} to the buyer’s wallet. Check the goods before confirming.",
+    "codWarning": "No payment has been collected for {{code}}. Cancellation releases the goods. Confirm recovery if shipped.",
+    "lockedOnly": "Only available for a permanently locked seller or store owner.",
+    "reason": "Reason",
+    "refundTransfer": "Refund transfer",
+    "confirm": "Confirm wallet refund",
+    "transferWarning": "Refund {{amount}} for transfer {{code}}. Check the recipient against the original transfer record.",
+    "recipient": "Recipient ID (UUID)",
+    "verified": "I verified the recipient and the amount.",
+    "loadError": "Could not load transfers",
+    "empty": "No pending transfers on this page.",
+    "done": "Transfer {{code}} refunded to wallet.",
+    "reference": "Transfer ID",
+    "received": "Received",
+    "amount": "Amount",
+    "status": "Status",
+    "action": "Action",
+    "LATE": "Late",
+    "DUPLICATE": "Duplicate",
+    "AMOUNT_MISMATCH": "Amount mismatch",
+    "UNMATCHED": "Unmatched",
+    "previous": "Previous",
+    "next": "Next",
+    "refundStatus": "Refund status",
+    "RECONCILIATION_REQUIRED": "Reconciliation required",
+    "REFUNDED": "Refunded",
+    "cancelledBy": "Cancelled by",
+    "ADMIN": "Administrator",
+    "BUYER": "Buyer",
+    "SELLER": "Seller"
+  },
   "adminOrders": {
     "title": "Orders",
     "subtitle": "Track fulfillment milestones, COD collections, and export reconciliation CSVs",
@@ -1080,12 +1142,17 @@
     "tooltips": {
       "gmv": "Total value of placed orders (before cancellations/refunds) in the selected range.",
       "completedRevenue": "Total revenue from orders that have been successfully completed.",
-      "platformFee": "Platform fees collected from settled online escrow transactions (COD orders do not carry escrow fees)."
+      "platformFee": "Platform fees are the difference between buyer payments and seller payouts for orders settled during the period."
     },
     "finance": {
       "title": "Current escrow & payout balances",
       "escrowHeld": "Escrow held",
       "escrowDisputed": "Escrow in dispute",
+      "pendingBank": "Pending seller transfers",
+      "completedBank": "Bank transfers completed",
+      "walletPaid": "Credited to seller wallets",
+      "refunded": "Refunded to buyers",
+      "totalSettled": "Total settled",
       "pendingWithdrawals": "Pending withdrawals",
       "completedWithdrawals": "Completed withdrawals",
       "countHint": "{{count}} records",

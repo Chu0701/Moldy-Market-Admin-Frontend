@@ -14,6 +14,7 @@ import ProductReportsPage from '@/features/moderation/pages/ProductReportsPage'
 import { AdminDisputesPage } from '@/features/disputes/pages/AdminDisputesPage'
 import { AdminDisputeDetailPage } from '@/features/disputes/pages/AdminDisputeDetailPage'
 import OrderDetailPage from '@/features/orders/pages/OrderDetailPage'
+import ReconciliationPage from '@/features/orders/pages/ReconciliationPage'
 import OrdersPage from '@/features/orders/pages/OrdersPage'
 import ProductModerationDetailPage from '@/features/products/pages/ProductModerationDetailPage'
 import ProductsPage from '@/features/products/pages/ProductsPage'
@@ -74,12 +75,10 @@ export default function AppRoutes() {
             <Route path="/disputes/:disputeId" element={<AdminDisputeDetailPage />} />
           </Route>
           <Route element={<RequirePermission permission="ADMIN_PORTAL_ACCESS" />}>
+            <Route path="/orders/reconciliation" element={<ReconciliationPage />} />
             <Route path="/withdrawals" element={<AdminWithdrawalsPage />} />
             <Route path="/settlements" element={<AdminSettlementsPage />} />
-            <Route
-              path="/settlements/:orderId"
-              element={<AdminSettlementDetailPage />}
-            />
+            <Route path="/settlements/:orderId" element={<AdminSettlementDetailPage />} />
           </Route>
           <Route element={<RequirePermission permission="VOUCHER_SYSTEM_MANAGE" />}>
             <Route path="/vouchers" element={<AdminVouchersPage />} />

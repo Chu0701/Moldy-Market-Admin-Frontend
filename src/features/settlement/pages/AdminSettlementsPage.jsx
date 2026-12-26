@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import { RefreshCw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -20,14 +19,7 @@ export function AdminSettlementsPage() {
   const { t } = useTranslation()
   const [page, setPage] = useState(0)
 
-  const {
-    data,
-    isPending,
-    isFetching,
-    isError,
-    error,
-    refetch,
-  } = usePendingSettlements({
+  const { data, isPending, isFetching, isError, error, refetch } = usePendingSettlements({
     page,
     size: PAGE_SIZE,
   })
@@ -84,7 +76,7 @@ export function AdminSettlementsPage() {
       ) : (
         <SettlementTable
           settlements={settlements}
-          page={page}
+          page={data.page}
           hasNext={hasNext}
           isFetching={isFetching}
           onSelectPage={handleSelectPage}

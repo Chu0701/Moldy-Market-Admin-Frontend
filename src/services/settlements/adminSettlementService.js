@@ -1,4 +1,3 @@
-
 import { apiClient } from '@/services/api/client'
 import { unwrap } from '@/services/api/unwrap'
 
@@ -22,24 +21,18 @@ import { unwrap } from '@/services/api/unwrap'
 /**
  * Get pending bank settlements.
  *
- * Spring Pageable uses zero-based page indexing.
+ * The table uses zero-based indices. The API accepts and returns one-based page numbers.
  *
  * @param {{page?: number, size?: number, signal?: AbortSignal}} params
  */
-export async function getPendingSettlements({
-  page = 0,
-  size = 20,
-  signal,
-} = {}) {
-  const response = await apiClient.get(
-    '/api/v1/admin/orders/settlements/pending',
-    {
-      params: { page, size },
-      signal,
-    },
-  )
+export async function getPendingSettlements({ page = 0, size = 20, signal } = {}) {
+  const response = await apiClient.get('/api/v1/admin/orders/settlements/pending', {
+    params: { page: page + 1, size },
+    signal,
+  })
 
-  return unwrap(response)
+  const data = unwrap(response)
+  return { ...data, page: data.page - 1 }
 }
 
 /**
@@ -54,6 +47,18 @@ export async function getSettlementDetail(orderId, { signal } = {}) {
     { signal },
   )
 
+  return unwrap(response)
+}
+
+export async function claimSettlement(orderId) {
+  await apiClient.post(`/api/v1/admin/orders/${encodeURIComponent(orderId)}/settlement/claim`)
+}
+
+export async function settleInvalidAccount(orderId, { reason, confirmedNotTransferred }) {
+  const response = await apiClient.post(
+    `/api/v1/admin/orders/${encodeURIComponent(orderId)}/settlement/invalid-account`,
+    { reason: reason.trim(), confirmedNotTransferred },
+  )
   return unwrap(response)
 }
 

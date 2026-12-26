@@ -24,6 +24,16 @@ export async function getAdminWithdrawals({ signal } = {}) {
   return unwrap(response) ?? []
 }
 
+export async function getWithdrawalDetail(id, { signal } = {}) {
+  return unwrap(
+    await apiClient.get(`/api/v1/withdrawals/admin/${encodeURIComponent(id)}`, { signal }),
+  )
+}
+
+export async function claimWithdrawal(id) {
+  await apiClient.post(`/api/v1/withdrawals/admin/${encodeURIComponent(id)}/claim`)
+}
+
 /**
  * Transitions REQUESTED -> PROCESSING.
  * @param {number} withdrawalId

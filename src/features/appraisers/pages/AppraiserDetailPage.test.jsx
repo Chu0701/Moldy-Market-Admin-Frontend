@@ -38,7 +38,7 @@ function installAdapter({ status = 'PENDING', change, allowed = true, statusErro
   }
   const submit = vi.fn()
   const statusRead = vi.fn()
-  const unknownDetailRead = vi.fn()
+  const detailRead = vi.fn()
   apiClient.defaults.adapter = async (config) => {
     expect(config.headers.get('Authorization')).toBe('Bearer appraiser-test-token')
     let data
@@ -48,11 +48,17 @@ function installAdapter({ status = 'PENDING', change, allowed = true, statusErro
       data = { content: [profile], number: 0, totalPages: 1 }
     } else if (config.url === `${root}/${id}/status`) {
       statusRead()
-      if (statusError) throw new ApiError(statusError)
-      data = statusData
+      throw new Error('A second status request is unnecessary')
     } else if (config.url === `${root}/${id}`) {
-      unknownDetailRead()
-      throw new Error('Unconfirmed detail endpoint must not be called')
+      detailRead()
+      if (statusError) throw new ApiError(statusError)
+      const { rejectionReason, suspensionReason, suspensionUntil, ...current } = statusData
+      data = {
+        profile: { ...profile, ...current },
+        rejectionReason,
+        suspensionReason,
+        suspensionUntil,
+      }
     } else if (config.url.startsWith(`${root}/${id}/`)) {
       const action = config.url.split('/').at(-1)
       const body = config.data ? JSON.parse(config.data) : undefined
@@ -67,7 +73,7 @@ function installAdapter({ status = 'PENDING', change, allowed = true, statusErro
     }
     return { status: 200, data: { success: true, code: 'SUCCESS', data }, config }
   }
-  return { submit, statusRead, unknownDetailRead }
+  return { submit, statusRead, detailRead }
 }
 
 async function openAction(user, label) {
@@ -82,29 +88,27 @@ afterEach(() => {
 
 it('opens detail from the list with profile data and reads status by Profile ID', async () => {
   const user = userEvent.setup()
-  const { statusRead, unknownDetailRead } = installAdapter()
+  const { statusRead, detailRead } = installAdapter()
   renderWithProviders(<AppRoutes />, { route: '/appraisers' })
   await user.click(await screen.findByRole('link', { name: profile.fullName }))
   expect(await screen.findByRole('heading', { name: profile.fullName })).toBeInTheDocument()
   expect(screen.getByText(profile.bio)).toBeInTheDocument()
   expect(screen.getByText('Máy ảnh')).toBeInTheDocument()
-  expect(statusRead).toHaveBeenCalledTimes(1)
-  expect(unknownDetailRead).not.toHaveBeenCalled()
+  expect(statusRead).not.toHaveBeenCalled()
+  expect(detailRead).toHaveBeenCalledTimes(1)
 })
 
-it('supports direct URL reload with status actions and unavailable profile fields', async () => {
-  const { statusRead, unknownDetailRead } = installAdapter()
+it('supports direct URL reload with status actions and fresh profile fields', async () => {
+  const { statusRead, detailRead } = installAdapter()
   renderWithProviders(<AppRoutes />, { route })
-  expect(
-    await screen.findByRole('heading', { name: 'Chi tiết chuyên gia thẩm định' }),
-  ).toBeInTheDocument()
-  expect(screen.getAllByText('Chưa có dữ liệu').length).toBeGreaterThan(0)
+  expect(await screen.findByRole('heading', { name: profile.fullName })).toBeInTheDocument()
+  expect(screen.getByText(profile.bio)).toBeInTheDocument()
   expect(await screen.findByRole('button', { name: 'Duyệt hồ sơ' })).toBeEnabled()
-  expect(statusRead).toHaveBeenCalledTimes(1)
-  expect(unknownDetailRead).not.toHaveBeenCalled()
+  expect(statusRead).not.toHaveBeenCalled()
+  expect(detailRead).toHaveBeenCalledTimes(1)
 })
 
-it('shows not found when the status API returns 404', async () => {
+it('shows not found when the detail API returns 404', async () => {
   installAdapter({
     statusError: { status: 404, code: 'RESOURCE_NOT_FOUND', message: 'Not found' },
   })
@@ -112,13 +116,13 @@ it('shows not found when the status API returns 404', async () => {
   expect(await screen.findByText('Không tìm thấy hồ sơ')).toBeInTheDocument()
 })
 
-it('shows forbidden when the status API returns 403', async () => {
+it('shows forbidden when the detail API returns 403', async () => {
   installAdapter({ statusError: { status: 403, code: 'ACCESS_DENIED', message: 'Forbidden' } })
   renderWithProviders(<AppRoutes />, { route })
   expect(await screen.findByRole('alert')).toHaveTextContent('Không đủ quyền truy cập')
 })
 
-it('keeps the existing 401 session error handling for the status API', async () => {
+it('keeps the existing 401 session error handling for the detail API', async () => {
   installAdapter({ statusError: { status: 401, code: 'UNAUTHENTICATED', message: 'Unauthorized' } })
   renderWithProviders(<AppRoutes />, { route })
   expect(await screen.findByText('Không tải được chi tiết hồ sơ')).toBeInTheDocument()

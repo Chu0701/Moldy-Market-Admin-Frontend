@@ -1,4 +1,25 @@
 {
+  "invalidAccount": {
+    "check": "Đối chiếu ngân hàng, số tài khoản và tên người thụ hưởng. Có thể chuyển liên ngân hàng. Chỉ xử lý tài khoản không hợp lệ khi đã xác minh tiền chưa được chuyển.",
+    "action": "Tài khoản không hợp lệ",
+    "warning": "Đơn {{code}} sẽ được quyết toán bằng cách cộng {{amount}} vào ví của chủ shop {{holder}}. Thao tác này kết thúc lệnh chuyển khoản. Nếu tiền đã chuyển hoặc đang chờ ngân hàng xử lý, hãy dừng lại và đối soát.",
+    "reason": "Lý do gửi cho chủ shop (5–255 ký tự, không ghi số tài khoản)",
+    "attestation": "Tôi đã đối chiếu sao kê và xác nhận chưa chuyển tiền, không có giao dịch đang chờ xử lý.",
+    "confirm": "Cộng vào ví chủ shop",
+    "paidToWallet": "Đã cộng vào ví chủ shop",
+    "result": "{{amount}} đã vào ví. Không chuyển khoản thêm cho đơn này.",
+    "error": "Chưa xác nhận được kết quả. Tải lại chi tiết và kiểm tra giao dịch ví trước khi tiếp tục."
+  },
+  "transferClaim": {
+    "claim": "Nhận xử lý",
+    "open": "Xem lệnh chuyển",
+    "busy": "Khoản này đã có người xử lý. Không chuyển tiền.",
+    "warning": "Đối chiếu người nhận và lịch sử ngân hàng trước khi chuyển. Nếu đã chuyển, chỉ bổ sung minh chứng. Không chuyển lại khi tải tệp lỗi.",
+    "failed": "Chưa xác nhận được quyền xử lý. Tải lại trước khi tiếp tục.",
+    "ref": "Mã đối chiếu",
+    "close": "Đóng",
+    "deadline": "Hạn xác nhận của bên bán"
+  },
   "confirmation": {
     "discardVoucher": {
       "title": "Bỏ bản nháp voucher?",
@@ -60,6 +81,9 @@
         "APPRAISER_REJECT": "Từ chối hồ sơ chuyên gia",
         "APPRAISER_SUSPEND": "Đình chỉ chuyên gia",
         "APPRAISER_RESUME": "Khôi phục chuyên gia",
+        "ORDER_ADMIN_CANCEL": "Hủy đơn quản trị",
+        "PAYMENT_TX_REFUND": "Hoàn giao dịch chuyển khoản",
+        "WITHDRAWAL_ACCOUNT_VIEW": "Xem tài khoản rút tiền",
         "ORDER_COD_COLLECT": "Xác nhận đã thu COD",
         "PRODUCT_REPORT_REMOVE": "Xử lý báo cáo và gỡ bài",
         "PRODUCT_REPORT_DISMISS": "Bỏ qua báo cáo"
@@ -404,6 +428,8 @@
       "actions": "Thao tác"
     },
     "states": {
+      "BANK_TRANSFER_COMPLETED": "Đã chuyển khoản",
+      "BANK_ACCOUNT_INVALID": "Tài khoản không hợp lệ · Đã cộng ví",
       "PENDING_BANK_TRANSFER": "Chờ chuyển khoản"
     },
     "detail": {
@@ -822,6 +848,42 @@
     "lockUntilAuto": "Tự mở khóa lúc {{time}}",
     "lockPermanent": "Khóa vĩnh viễn"
   },
+  "reconcile": {
+    "title": "Đối soát giao dịch",
+    "subtitle": "Các khoản chuyển cần kiểm tra trước khi hoàn vào ví người mua.",
+    "cancelOrder": "Hủy đơn COD",
+    "refundOrder": "Hủy và hoàn tiền",
+    "paidWarning": "Đơn {{code}} sẽ được hoàn {{amount}} vào ví người mua. Kiểm tra tình trạng hàng trước khi xác nhận.",
+    "codWarning": "Đơn {{code}} chưa thu tiền. Hủy đơn sẽ giải phóng hàng. Hãy xác minh hàng đã được thu hồi nếu đã giao vận.",
+    "lockedOnly": "Chỉ áp dụng khi tài khoản người bán hoặc chủ shop đã bị khóa vĩnh viễn.",
+    "reason": "Lý do xử lý",
+    "refundTransfer": "Hoàn giao dịch",
+    "confirm": "Xác nhận hoàn vào ví",
+    "transferWarning": "Hoàn {{amount}} của giao dịch {{code}}. Kiểm tra người nhận theo chứng từ gốc trước khi xác nhận.",
+    "recipient": "Mã người nhận (UUID)",
+    "verified": "Tôi đã đối chiếu người nhận và số tiền.",
+    "loadError": "Không tải được danh sách đối soát",
+    "empty": "Không còn giao dịch cần đối soát trên trang này.",
+    "done": "Đã hoàn giao dịch {{code}} vào ví.",
+    "reference": "Mã giao dịch",
+    "received": "Thời điểm nhận",
+    "amount": "Số tiền",
+    "status": "Trạng thái",
+    "action": "Thao tác",
+    "LATE": "Chuyển muộn",
+    "DUPLICATE": "Trùng giao dịch",
+    "AMOUNT_MISMATCH": "Lệch số tiền",
+    "UNMATCHED": "Chưa khớp",
+    "previous": "Trang trước",
+    "next": "Trang sau",
+    "refundStatus": "Kết quả hoàn tiền",
+    "RECONCILIATION_REQUIRED": "Cần đối soát",
+    "REFUNDED": "Đã hoàn tiền",
+    "cancelledBy": "Bên hủy",
+    "ADMIN": "Quản trị viên",
+    "BUYER": "Người mua",
+    "SELLER": "Bên bán"
+  },
   "adminOrders": {
     "title": "Đơn hàng",
     "subtitle": "Tra cứu trạng thái vận chuyển, thu hộ COD và xuất dữ liệu đối soát",
@@ -1080,12 +1142,17 @@
     "tooltips": {
       "gmv": "Tổng giá trị tất cả đơn hàng đã đặt (trước khi trừ hủy/hoàn) trong kỳ.",
       "completedRevenue": "Tổng doanh thu từ các đơn hàng đã giao thành công và hoàn tất.",
-      "platformFee": "Phí nền tảng thu từ các giao dịch ký quỹ chuyển khoản đã giải ngân (đơn COD không tính phí ký quỹ)."
+      "platformFee": "Phí nền tảng bằng tiền người mua đã trả trừ khoản người bán được nhận, tính cho các đơn đã giải ngân trong kỳ."
     },
     "finance": {
       "title": "Dòng tiền & ký quỹ hiện tại",
       "escrowHeld": "Đang giữ ký quỹ (Escrow)",
       "escrowDisputed": "Ký quỹ đang khiếu nại",
+      "pendingBank": "Chờ chuyển khoản cho người bán",
+      "completedBank": "Đã chuyển qua ngân hàng",
+      "walletPaid": "Đã cộng ví người bán",
+      "refunded": "Đã hoàn cho người mua",
+      "totalSettled": "Tổng đã giải ngân",
       "pendingWithdrawals": "Chờ giải ngân rút tiền",
       "completedWithdrawals": "Đã chi trả rút tiền",
       "countHint": "{{count}} lệnh",

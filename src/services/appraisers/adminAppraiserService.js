@@ -12,6 +12,14 @@ export async function getAdminAppraisers({ page, size, status, signal }) {
   return unwrap(response)
 }
 
+export async function getAdminAppraiserDetail(appraiserId, { signal } = {}) {
+  const response = await apiClient.get(
+    `/api/v1/admin/appraisers/${encodeURIComponent(appraiserId)}`,
+    { signal },
+  )
+  return unwrap(response)
+}
+
 export async function getAdminAppraiserStatus(appraiserId, { signal } = {}) {
   const response = await apiClient.get(
     `/api/v1/admin/appraisers/${encodeURIComponent(appraiserId)}/status`,

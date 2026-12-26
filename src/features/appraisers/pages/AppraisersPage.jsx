@@ -149,7 +149,6 @@ export default function AppraisersPage() {
                           to={{
                             pathname: `/appraisers/${appraiser.id}`,
                             search: searchParams.toString(),
-                            state: { appraiser },
                           }}
                           className="font-medium underline-offset-4 hover:underline"
                         >

@@ -1,4 +1,3 @@
-
 import { useMemo, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
@@ -9,10 +8,7 @@ import { FormField } from '@/components/common/FormField'
 import { createWithdrawalReasonSchema } from '@/features/withdrawals/schemas/withdrawalReasonSchema'
 import { formatVnd } from '@/lib/formatters'
 import { getApiErrorMessage } from '@/services/api/apiErrorMessage'
-import {
-  uploadTransferEvidence,
-  validateProofFile,
-} from '@/services/files/fileUploadService'
+import { uploadTransferEvidence, validateProofFile } from '@/services/files/fileUploadService'
 
 /**
  * @param {{
@@ -38,8 +34,7 @@ export function WithdrawalActionDialog({
 }) {
   const { t, i18n } = useTranslation()
 
-  const needsReason =
-    pendingAction?.action === 'reject' || pendingAction?.action === 'fail'
+  const needsReason = pendingAction?.action === 'reject' || pendingAction?.action === 'fail'
 
   const needsEvidence = pendingAction?.action === 'complete'
 
@@ -65,9 +60,7 @@ export function WithdrawalActionDialog({
   const isDestructive = needsReason
   const amountText = formatVnd(withdrawal.amount, i18n.language)
 
-  const errorText = submitError
-    ? getApiErrorMessage(submitError, t)
-    : uploadError || null
+  const errorText = submitError ? getApiErrorMessage(submitError, t) : uploadError || null
 
   function handleEvidenceChange(event) {
     const selectedFiles = Array.from(event.target.files ?? [])
@@ -97,9 +90,7 @@ export function WithdrawalActionDialog({
   }
 
   function handleRemoveEvidence(index) {
-    setEvidenceFiles((current) =>
-      current.filter((_, fileIndex) => fileIndex !== index),
-    )
+    setEvidenceFiles((current) => current.filter((_, fileIndex) => fileIndex !== index))
     setUploadError('')
   }
 
@@ -188,9 +179,7 @@ export function WithdrawalActionDialog({
             id="withdrawal-reason"
             rows={3}
             aria-invalid={Boolean(errors.reason)}
-            aria-describedby={
-              errors.reason ? 'withdrawal-reason-error' : undefined
-            }
+            aria-describedby={errors.reason ? 'withdrawal-reason-error' : undefined}
             placeholder={t('withdrawals.dialog.reasonPlaceholder')}
             className="kn-input resize-y"
             {...register('reason')}
@@ -218,8 +207,7 @@ export function WithdrawalActionDialog({
 
             <p className="mt-1 text-xs text-muted-foreground">
               {t('withdrawals.dialog.evidenceHint', {
-                defaultValue:
-                  'JPG, PNG, WebP (max 5 MB) or PDF (max 20 MB). Up to 5 files.',
+                defaultValue: 'JPG, PNG, WebP (max 5 MB) or PDF (max 20 MB). Up to 5 files.',
               })}
             </p>
           </FormField>
@@ -277,9 +265,7 @@ export function WithdrawalActionDialog({
               })}
               className="kn-input resize-y"
             />
-            <p className="mt-1 text-right text-xs text-muted-foreground">
-              {note.length}/255
-            </p>
+            <p className="mt-1 text-right text-xs text-muted-foreground">{note.length}/255</p>
           </FormField>
         </div>
       )}

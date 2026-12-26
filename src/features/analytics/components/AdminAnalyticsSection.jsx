@@ -155,16 +155,10 @@ export function AdminAnalyticsSection({ adminId, canView }) {
           toneClass: 'bg-destructive',
         },
         {
-          key: 'pendingWithdrawal',
-          label: t('adminAnalytics.finance.pendingWithdrawals'),
-          amount: Number(finance.pendingWithdrawalAmount ?? 0),
+          key: 'pendingBank',
+          label: t('adminAnalytics.finance.pendingBank'),
+          amount: Number(finance.pendingBankTransferAmount ?? 0),
           toneClass: 'bg-warning',
-        },
-        {
-          key: 'completedWithdrawal',
-          label: t('adminAnalytics.finance.completedWithdrawals'),
-          amount: Number(finance.completedWithdrawalAmount ?? 0),
-          toneClass: 'bg-success',
         },
       ]
     : []
@@ -368,10 +362,33 @@ export function AdminAnalyticsSection({ adminId, canView }) {
                 label={t('adminAnalytics.finance.completedWithdrawals')}
                 value={fmtMoney(finance.completedWithdrawalAmount)}
                 accent="escrow"
-                hint={t('adminAnalytics.finance.escrowCapturedHint', {
-                  amount: fmtMoney(finance.escrowCapturedAmount),
-                })}
+
                 to="/withdrawals?status=COMPLETED"
+              />
+              <MetricCard
+                label={t('adminAnalytics.finance.pendingBank')}
+                value={fmtMoney(finance.pendingBankTransferAmount)}
+                hint={t('adminAnalytics.finance.countHint', {
+                  count: fmtNumber(finance.pendingBankTransferCount ?? 0),
+                })}
+                to="/settlements"
+                accent="warning"
+              />
+              <MetricCard
+                label={t('adminAnalytics.finance.totalSettled')}
+                value={fmtMoney(finance.escrowCapturedAmount)}
+                hint={`${t('adminAnalytics.finance.walletPaid')} · ${fmtMoney(finance.walletPayoutAmount)}`}
+                accent="escrow"
+              />
+              <MetricCard
+                label={t('adminAnalytics.finance.completedBank')}
+                value={fmtMoney(finance.completedBankTransferAmount)}
+                accent="escrow"
+              />
+              <MetricCard
+                label={t('adminAnalytics.finance.refunded')}
+                value={fmtMoney(finance.escrowReleasedAmount)}
+                accent="escrow"
               />
             </div>
           </div>

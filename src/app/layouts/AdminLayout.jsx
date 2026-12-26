@@ -22,7 +22,7 @@ import {
   ChevronDown,
   Flag,
   History,
-  Landmark
+  Landmark,
 } from 'lucide-react'
 
 import { LanguageSwitcher } from '@/components/common/LanguageSwitcher'

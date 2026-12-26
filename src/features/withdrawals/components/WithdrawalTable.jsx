@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
+import { WithdrawalTransfer } from './WithdrawalTransfer'
 import { StatusBadge } from '@/components/common/StatusBadge'
 import { Button } from '@/components/ui/button'
 import { formatDateTime, formatVnd } from '@/lib/formatters'
@@ -97,23 +98,7 @@ export function WithdrawalTable({ withdrawals, onSelectAction }) {
                     )}
 
                     {item.status === 'PROCESSING' && (
-                      <>
-                        <Button
-                          type="button"
-                          size="sm"
-                          onClick={() => onSelectAction({ action: 'complete', withdrawal: item })}
-                        >
-                          {t('withdrawals.actions.complete')}
-                        </Button>
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="destructive"
-                          onClick={() => onSelectAction({ action: 'fail', withdrawal: item })}
-                        >
-                          {t('withdrawals.actions.fail')}
-                        </Button>
-                      </>
+                      <WithdrawalTransfer item={item} onSelectAction={onSelectAction} />
                     )}
 
                     {item.status !== 'REQUESTED' && item.status !== 'PROCESSING' && (

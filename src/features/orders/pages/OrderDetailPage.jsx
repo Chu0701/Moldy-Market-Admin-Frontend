@@ -10,6 +10,7 @@ import { ErrorState } from '@/components/feedback/ErrorState'
 import { ForbiddenState } from '@/components/feedback/ForbiddenState'
 import { RouteLoading } from '@/components/feedback/RouteLoading'
 import { Button } from '@/components/ui/button'
+import { AdminOrderCancellation } from '@/features/orders/components/AdminOrderCancellation'
 import { OrderShippingAction } from '@/features/orders/components/OrderShippingAction'
 import { formatDateTime, formatVnd } from '@/lib/formatters'
 import { getApiErrorMessage } from '@/services/api/apiErrorMessage'
@@ -93,6 +94,22 @@ export default function OrderDetailPage() {
     ['detail.paymentStatusLabel', paymentLabel('paymentStatus')],
   ]
 
+  if (order.cancelledBy)
+    summary.push([
+      'cancelledBy',
+      t('reconcile.' + order.cancelledBy, { defaultValue: order.cancelledBy }),
+    ])
+  if (order.cancelReason) summary.push(['reason', order.cancelReason])
+  if (order.refundStatus && order.refundStatus !== 'NOT_APPLICABLE') {
+    const refund = t('reconcile.' + order.refundStatus, { defaultValue: order.refundStatus })
+    summary.push([
+      'refundStatus',
+      order.refundedAmount != null
+        ? refund + ' · ' + formatVnd(order.refundedAmount, i18n.language)
+        : refund,
+    ])
+  }
+
   return (
     <section className="admin-page" aria-labelledby="order-detail-heading">
       <div className="space-y-2">
@@ -103,6 +120,20 @@ export default function OrderDetailPage() {
           actions={
             <>
               <StatusBadge type="order" value={order.status} />
+              {order.confirmationDeadline && (
+                <span className="text-sm">
+                  {t('transferClaim.deadline')} ·{' '}
+                  {formatDateTime(order.confirmationDeadline, i18n.language)}
+                </span>
+              )}
+              {profile.roles?.includes('ADMIN') && (
+                <AdminOrderCancellation
+                  key={order.id + ':' + order.status + ':' + order.paidAt}
+                  order={order}
+                  adminId={profile.id}
+                  refreshing={detail.isFetching}
+                />
+              )}
               <OrderShippingAction
                 key={order.id}
                 order={order}
@@ -120,7 +151,13 @@ export default function OrderDetailPage() {
             <dl className="admin-dl">
               {summary.map(([key, value]) => (
                 <div key={key}>
-                  <dt>{t(`adminOrders.${key}`)}</dt>
+                  <dt>
+                    {t(
+                      ['cancelledBy', 'reason', 'refundStatus'].includes(key)
+                        ? 'reconcile.' + key
+                        : 'adminOrders.' + key,
+                    )}
+                  </dt>
                   <dd className="font-medium">{value}</dd>
                 </div>
               ))}

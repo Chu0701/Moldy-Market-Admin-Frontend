@@ -1,4 +1,3 @@
-
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import {
@@ -9,18 +8,8 @@ import {
 
 export const adminSettlementKeys = {
   all: ['admin', 'settlements'],
-  pending: (page = 0, size = 20) => [
-    'admin',
-    'settlements',
-    'pending',
-    { page, size },
-  ],
-  detail: (orderId) => [
-    'admin',
-    'settlements',
-    'detail',
-    orderId,
-  ],
+  pending: (page = 0, size = 20) => ['admin', 'settlements', 'pending', { page, size }],
+  detail: (orderId) => ['admin', 'settlements', 'detail', orderId],
 }
 
 /**
@@ -28,15 +17,10 @@ export const adminSettlementKeys = {
  *
  * @param {{page?: number, size?: number, enabled?: boolean}} options
  */
-export function usePendingSettlements({
-  page = 0,
-  size = 20,
-  enabled = true,
-} = {}) {
+export function usePendingSettlements({ page = 0, size = 20, enabled = true } = {}) {
   return useQuery({
     queryKey: adminSettlementKeys.pending(page, size),
-    queryFn: ({ signal }) =>
-      getPendingSettlements({ page, size, signal }),
+    queryFn: ({ signal }) => getPendingSettlements({ page, size, signal }),
     enabled,
   })
 }
@@ -49,9 +33,10 @@ export function usePendingSettlements({
 export function useSettlementDetail(orderId) {
   return useQuery({
     queryKey: adminSettlementKeys.detail(orderId),
-    queryFn: ({ signal }) =>
-      getSettlementDetail(orderId, { signal }),
+    queryFn: ({ signal }) => getSettlementDetail(orderId, { signal }),
     enabled: Boolean(orderId),
+    gcTime: 0,
+    staleTime: 0,
   })
 }
 
@@ -71,8 +56,7 @@ export function useCompleteBankTransfer() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ orderId, payload }) =>
-      completeBankTransfer(orderId, payload),
+    mutationFn: ({ orderId, payload }) => completeBankTransfer(orderId, payload),
 
     onSuccess: (_data, variables) => {
       // Refresh every pending queue pagination.

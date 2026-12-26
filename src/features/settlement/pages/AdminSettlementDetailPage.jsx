@@ -1,4 +1,5 @@
-
+import { useMutation } from '@tanstack/react-query'
+import { claimSettlement } from '@/services/settlements/adminSettlementService'
 import { useState } from 'react'
 import { ArrowLeft, CheckCircle2, RefreshCw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -47,16 +48,14 @@ export function AdminSettlementDetailPage() {
   const [successMessage, setSuccessMessage] = useState('')
   const [uploadError, setUploadError] = useState(null)
 
-  const {
-    data,
-    isPending,
-    isFetching,
-    isError,
-    error,
-    refetch,
-  } = useSettlementDetail(orderId)
+  const { data, isPending, isFetching, isError, error, refetch } = useSettlementDetail(orderId)
 
   const completeMutation = useCompleteBankTransfer()
+  const claim = useMutation({
+    mutationFn: claimSettlement,
+    retry: false,
+    onSettled: () => refetch(),
+  })
 
   const settlement = data?.settlement
   const evidence = data?.evidence
@@ -127,7 +126,8 @@ export function AdminSettlementDetailPage() {
     )
   }
 
-  const canComplete = settlement.state === 'PENDING_BANK_TRANSFER'
+  const pending = settlement.state === 'PENDING_BANK_TRANSFER'
+  const canComplete = pending && settlement.claimedByMe
 
   return (
     <section className="admin-page" aria-labelledby="settlement-detail-heading">
@@ -171,9 +171,7 @@ export function AdminSettlementDetailPage() {
       <div className="admin-detail-grid">
         <div className="admin-detail-main space-y-4">
           <section className="admin-card">
-            <h2 className="admin-card-title">
-              {t('settlements.detail.infoTitle')}
-            </h2>
+            <h2 className="admin-card-title">{t('settlements.detail.infoTitle')}</h2>
 
             <dl className="admin-dl mt-4">
               <DetailRow label={t('settlements.detail.orderId')}>
@@ -203,10 +201,7 @@ export function AdminSettlementDetailPage() {
               </DetailRow>
 
               <DetailRow label={t('settlements.detail.requestedAt')}>
-                {formatDateTime(
-                  settlement.settlementRequestedAt,
-                  i18n.language,
-                )}
+                {formatDateTime(settlement.settlementRequestedAt, i18n.language)}
               </DetailRow>
 
               <DetailRow label={t('settlements.detail.returnDeadline')}>
@@ -220,14 +215,10 @@ export function AdminSettlementDetailPage() {
           </section>
 
           <section className="admin-card">
-            <h2 className="admin-card-title">
-              {t('settlements.detail.bankInfoTitle')}
-            </h2>
+            <h2 className="admin-card-title">{t('settlements.detail.bankInfoTitle')}</h2>
 
             <dl className="admin-dl mt-4">
-              <DetailRow label={t('settlements.detail.bankName')}>
-                {settlement.bankName}
-              </DetailRow>
+              <DetailRow label={t('settlements.detail.bankName')}>{settlement.bankName}</DetailRow>
 
               <DetailRow label={t('settlements.detail.accountNumber')}>
                 {settlement.bankAccountNumber}
@@ -239,21 +230,55 @@ export function AdminSettlementDetailPage() {
             </dl>
           </section>
 
-          <SettlementEvidenceGallery evidence={evidence} />
+          {settlement.state !== 'BANK_ACCOUNT_INVALID' && (
+            <SettlementEvidenceGallery evidence={evidence} />
+          )}
         </div>
 
         <div className="admin-detail-side">
+          {pending && (
+            <section className="admin-card space-y-3">
+              <p>
+                {t('transferClaim.ref')} · {settlement.orderCode}
+              </p>
+              {settlement.claimed && !canComplete ? (
+                <p role="alert">{t('transferClaim.busy')}</p>
+              ) : (
+                <p>{t('transferClaim.warning')}</p>
+              )}
+              {canComplete && <p>{t('invalidAccount.check')}</p>}
+              {!settlement.claimed && (
+                <Button
+                  disabled={claim.isPending || isFetching}
+                  onClick={() => claim.mutate(orderId)}
+                >
+                  {t('transferClaim.claim')}
+                </Button>
+              )}
+              {claim.isError && !settlement.claimed && (
+                <p role="alert">{t('transferClaim.failed')}</p>
+              )}
+            </section>
+          )}
           {canComplete ? (
             <SettlementEvidenceUpload
+              key={orderId}
+              storeSettlement={data.storeSettlement && !evidence ? settlement : null}
               onSubmit={handleComplete}
               isSubmitting={isUploading || completeMutation.isPending}
               submitError={uploadError || completeMutation.error}
             />
+          ) : pending ? null : settlement.state === 'BANK_ACCOUNT_INVALID' ? (
+            <section className="admin-card space-y-2" role="status">
+              <h2 className="admin-card-title">{t('invalidAccount.paidToWallet')}</h2>
+              <p>
+                {t('invalidAccount.result', { amount: formatVnd(settlement.sellerPayoutAmount) })}
+              </p>
+              <p className="break-words">{data.invalidBankReason}</p>
+            </section>
           ) : (
             <section className="admin-card">
-              <h2 className="admin-card-title">
-                {t('settlements.detail.completedTitle')}
-              </h2>
+              <h2 className="admin-card-title">{t('settlements.detail.completedTitle')}</h2>
               <p className="mt-3 text-sm text-muted-foreground">
                 {t('settlements.detail.notPending')}
               </p>

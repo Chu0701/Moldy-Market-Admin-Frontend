@@ -1,6 +1,34 @@
 import { apiClient } from '@/services/api/client'
 import { unwrap } from '@/services/api/unwrap'
 
+export async function cancelAdminOrder(orderId, reason) {
+  const response = await apiClient.post(
+    `/api/v1/orders/admin/${encodeURIComponent(orderId)}/cancel`,
+    { reason },
+  )
+  return unwrap(response)
+}
+
+const transactionsPath = '/api/v1/admin/payment-transactions'
+
+export async function getPendingPayments({ page, signal }) {
+  return unwrap(
+    await apiClient.get(transactionsPath, {
+      params: { pendingReconciliationOnly: true, page, size: 20 },
+      signal,
+    }),
+  )
+}
+
+export async function refundPayment(transactionId, { buyerId, note }) {
+  return unwrap(
+    await apiClient.post(`${transactionsPath}/${encodeURIComponent(transactionId)}/refund`, {
+      buyerId,
+      note,
+    }),
+  )
+}
+
 const EXPORT_PAGE_SIZE = 100
 export const MAX_EXPORT_PAGES = 50
 

@@ -228,6 +228,11 @@ export default function OrdersPage() {
         description={t('adminOrders.subtitle')}
         actions={
           <>
+            {profile.roles?.includes('ADMIN') && (
+              <Button asChild variant="outline" size="sm">
+                <Link to="/orders/reconciliation">{t('reconcile.title')}</Link>
+              </Button>
+            )}
             <Button
               type="button"
               variant="outline"

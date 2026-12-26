@@ -1,4 +1,3 @@
-
 import { FileText, ImageOff } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
@@ -10,25 +9,14 @@ export function SettlementEvidenceGallery({ evidence }) {
 
   return (
     <section className="admin-card">
-      <h2 className="admin-card-title">
-        {t('settlements.detail.evidenceTitle')}
-      </h2>
+      <h2 className="admin-card-title">{t('settlements.detail.evidenceTitle')}</h2>
 
-      {evidence?.note && (
-        <p className="mt-3 text-sm text-muted-foreground">
-          {evidence.note}
-        </p>
-      )}
+      {evidence?.note && <p className="mt-3 text-sm text-muted-foreground">{evidence.note}</p>}
 
       {media.length === 0 ? (
         <div className="admin-feedback-box admin-feedback-empty mt-4 py-8">
-          <ImageOff
-            aria-hidden="true"
-            className="size-6 text-muted-foreground"
-          />
-          <p className="mt-2 text-xs text-muted-foreground">
-            {t('settlements.detail.noEvidence')}
-          </p>
+          <ImageOff aria-hidden="true" className="size-6 text-muted-foreground" />
+          <p className="mt-2 text-xs text-muted-foreground">{t('settlements.detail.noEvidence')}</p>
         </div>
       ) : (
         <div className="admin-evidence-grid mt-4">
@@ -79,9 +67,7 @@ export function SettlementEvidenceGallery({ evidence }) {
                 className="flex min-h-24 items-center gap-3 rounded-lg border border-border p-3 text-sm hover:bg-surface-subtle"
               >
                 <FileText className="size-6 shrink-0 text-muted-foreground" />
-                <span className="min-w-0 break-all">
-                  {item.fileName || 'Evidence.pdf'}
-                </span>
+                <span className="min-w-0 break-all">{item.fileName || 'Evidence.pdf'}</span>
               </a>
             )
           })}

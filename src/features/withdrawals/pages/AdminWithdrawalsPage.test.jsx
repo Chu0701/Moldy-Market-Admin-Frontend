@@ -11,6 +11,8 @@ import { renderWithProviders } from '@/test/testUtils'
 
 vi.mock('@/services/withdrawals/adminWithdrawalService', () => ({
   getAdminWithdrawals: vi.fn(),
+  getWithdrawalDetail: vi.fn(),
+  claimWithdrawal: vi.fn(),
   approveWithdrawal: vi.fn(),
   completeWithdrawal: vi.fn(),
   rejectWithdrawal: vi.fn(),
@@ -70,7 +72,7 @@ describe('AdminWithdrawalsPage', () => {
 
     expect(await screen.findByText('Vietcombank')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Duyệt' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Hoàn tất' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Hoàn tất' })).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Từ chối' }))
     expect(await screen.findByRole('dialog')).toBeInTheDocument()
@@ -88,6 +90,27 @@ describe('AdminWithdrawalsPage', () => {
         reason: 'Sai tên chủ tài khoản',
       })
     })
+  })
+
+  it('reveals the account and the two transfer actions only to the claimant', async () => {
+    const withdrawal = sampleWithdrawals.find((row) => row.status === 'PROCESSING')
+    vi.mocked(withdrawalService.getAdminWithdrawals).mockResolvedValue([withdrawal])
+    vi.mocked(withdrawalService.getWithdrawalDetail)
+      .mockResolvedValueOnce({ withdrawal, claimed: false, claimedByMe: false })
+      .mockResolvedValue({
+        withdrawal,
+        claimed: true,
+        claimedByMe: true,
+        bankAccountNumber: '0012345678',
+      })
+    const user = userEvent.setup()
+    renderWithProviders(<AdminWithdrawalsPage />)
+    await user.click(await screen.findByRole('button', { name: 'Xem lệnh chuyển' }))
+    expect(screen.queryByText('0012345678')).not.toBeInTheDocument()
+    await user.click(await screen.findByRole('button', { name: 'Nhận xử lý' }))
+    expect(await screen.findByText('0012345678')).toBeVisible()
+    expect(withdrawalService.claimWithdrawal).toHaveBeenCalledWith(withdrawal.id)
+    expect(screen.getByRole('button', { name: 'Hoàn tất' })).toBeVisible()
   })
 
   it('opens directly on REQUESTED tab from URL query, syncs tab switches, and supports Back', async () => {

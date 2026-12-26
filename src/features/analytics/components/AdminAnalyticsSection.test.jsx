@@ -32,7 +32,11 @@ const sampleOverview = {
     escrowHeldCount: 2,
     escrowDisputedAmount: 750000,
     escrowDisputedCount: 1,
-    escrowCapturedAmount: 7600000,
+    escrowCapturedAmount: 7800000,
+    walletPayoutAmount: 7600000,
+    pendingBankTransferAmount: 300000,
+    pendingBankTransferCount: 2,
+    completedBankTransferAmount: 200000,
     escrowReleasedAmount: 500000,
     pendingWithdrawalAmount: 2000000,
     pendingWithdrawalCount: 3,
@@ -116,6 +120,10 @@ it('renders KPIs, finance balances, daily chart, breakdowns, rankings, and switc
     await screen.findByRole('heading', { name: 'Thống kê kinh doanh & dòng tiền toàn sàn' }),
   ).toBeInTheDocument()
   expect(await screen.findByText('3.530.000 ₫')).toBeInTheDocument()
+  expect(screen.getByText('7.800.000 ₫')).toBeInTheDocument()
+  expect(screen.getByText('300.000 ₫')).toBeInTheDocument()
+  expect(screen.getByText('200.000 ₫')).toBeInTheDocument()
+  expect(screen.getByText(/Đã cộng ví người bán.*7.600.000/)).toBeInTheDocument()
   expect(screen.getByText('3.000.000 ₫')).toBeInTheDocument()
   expect(screen.getByText('Chuyển khoản (SePay)')).toBeInTheDocument()
   expect(screen.getByText('Máy ảnh')).toBeInTheDocument()

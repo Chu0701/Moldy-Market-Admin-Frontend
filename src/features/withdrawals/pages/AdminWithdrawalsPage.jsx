@@ -99,10 +99,7 @@ export function AdminWithdrawalsPage() {
       actionParams.note = payload?.note ?? ''
     }
 
-    if (
-      pendingAction.action === 'reject' ||
-      pendingAction.action === 'fail'
-    ) {
+    if (pendingAction.action === 'reject' || pendingAction.action === 'fail') {
       actionParams.reason = payload ?? ''
     }
 
@@ -241,6 +238,7 @@ export function AdminWithdrawalsPage() {
       )}
 
       <WithdrawalActionDialog
+        key={pendingAction ? `${pendingAction.withdrawal.id}-${pendingAction.action}` : 'closed'}
         pendingAction={pendingAction}
         isSubmitting={actionMutation.isPending}
         submitError={actionMutation.error}
