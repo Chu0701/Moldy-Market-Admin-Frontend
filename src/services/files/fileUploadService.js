@@ -25,9 +25,16 @@ export function validateProofFile(file) {
   if (file.size <= 0 || file.size > max) throw invalid('FE_FILE_TOO_LARGE', 'FE_FILE_TOO_LARGE')
 }
 
-function isHttpsUrl(value) {
+function isUploadUrl(value) {
   try {
-    return new URL(value).protocol === 'https:'
+    const url = new URL(value)
+    if (url.username || url.password) return false
+    return (
+      url.protocol === 'https:' ||
+      (import.meta.env.DEV &&
+        url.origin === 'http://127.0.0.1:8333' &&
+        url.pathname.startsWith('/moldy-market-local/'))
+    )
   } catch {
     return false
   }
@@ -78,7 +85,7 @@ async function uploadValidatedFile(file, purpose) {
       message: error?.message ?? 'Could not request upload URL',
     })
   }
-  if (!presigned?.fileId || !isHttpsUrl(presigned.uploadUrl)) {
+  if (!presigned?.fileId || !isUploadUrl(presigned.uploadUrl)) {
     throw new ApiError({ status: 0, code: 'FILE_PRESIGN_FAILED', message: 'Invalid upload URL' })
   }
 
@@ -87,6 +94,8 @@ async function uploadValidatedFile(file, purpose) {
     // fetch trực tiếp để interceptor gắn Authorization không chạm vào request tới S3.
     put = await fetch(presigned.uploadUrl, {
       method: 'PUT',
+      redirect: 'error',
+      credentials: 'omit',
       headers: { 'Content-Type': file.type },
       body: file,
     })
